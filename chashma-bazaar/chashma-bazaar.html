@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chashma Bazaar — چشمہ بازار</title>
+<!--
+  CHASHMA BAZAAR v1.1 — single-file app for APK (WebView) + browser testing.
+  Backend: two modes.
+    (a) LOCAL demo mode (default): all data in localStorage on this device.
+    (b) FIREBASE mode: fill FIREBASE_CONFIG below (free Spark plan project
+        created by the owner) and the app switches to shared Firestore data
+        so every phone sees the same listings. Photos are compressed in the
+        browser (~150KB) and stored as base64 inside Firestore documents —
+        no paid Storage bucket needed.
+  Auth is custom (mobile number + 4-digit PIN, SHA-256 hashed) — no paid OTP.
+-->
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--green:#0b6b3a;--green2:#0e8a4c;--gold:#c9a227;--gold2:#e6c85a;--ink:#14231a;--mut:#5c6b60;--bg:#f4f6f1;--card:#fff;--line:#e2e8dc;--red:#b3261e;--amber:#9a6a00}
+html,body{height:100%}
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
+.urdu{font-family:'Noto Nastaliq Urdu',serif;line-height:2}
+body.ur{font-family:'Noto Nastaliq Urdu',serif}
+body.ur .card,body.ur .panel,body.ur input,body.ur select,body.ur textarea,body.ur button{line-height:1.9}
+#app{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);position:relative}
+header{background:linear-gradient(135deg,var(--green),#084d29);color:#fff;padding:8px 12px 7px;position:sticky;top:0;z-index:30;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.hrow{display:flex;align-items:center;gap:8px}
+.logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(160deg,var(--gold2),var(--gold));display:flex;align-items:center;justify-content:center;font-size:19px;flex:none}
+.htitle{flex:1;min-width:0;cursor:pointer;user-select:none}
+.htitle .t1{font-weight:800;font-size:17px;letter-spacing:.2px;white-space:nowrap}
+.htitle .t2{font-size:11px;opacity:.9;white-space:nowrap}
+.hbtn{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:8px;padding:5px 9px;font-size:12px;font-weight:700;cursor:pointer;flex:none}
+.bhaostrip{background:#073d21;color:#ffe9a8;font-size:11.5px;padding:4px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.searchrow{padding:8px 12px 4px;display:flex;gap:8px}
+.searchrow input{flex:1;padding:9px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:#fff;min-width:0}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:6px 12px 8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:6px 11px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:12.5px;font-weight:600;cursor:pointer}
+.chip.on{background:var(--green);color:#fff;border-color:var(--green)}
+main{flex:1;padding:2px 12px 86px;overflow-x:hidden}
+.sec{margin-top:12px}
+.sech{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
+.sech h2{font-size:15.5px;font-weight:800}
+.sech .more{font-size:12px;color:var(--green);font-weight:700;cursor:pointer}
+.featrow{display:flex;gap:9px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.featrow::-webkit-scrollbar{display:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:13px;overflow:hidden;cursor:pointer;position:relative}
+.card.feat{border:2px solid var(--gold);flex:none;width:158px}
+.ph{height:96px;background:linear-gradient(150deg,#dcefe2,#f7ecc8);display:flex;align-items:center;justify-content:center;font-size:40px;position:relative}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.badge{position:absolute;top:6px;left:6px;background:var(--gold);color:#3d2f00;font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px}
+.badge.demo{background:#666;color:#fff}
+.badge.type{left:auto;right:6px;background:var(--green);color:#fff}
+.badge.type.want{background:#7a4fb5}.badge.type.free{background:#0e7c86}.badge.type.rent{background:#b35c1e}
+.heart{position:absolute;bottom:6px;right:6px;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.92);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer}
+.heart.on{color:#d32f2f}
+.cb{padding:7px 9px 9px}
+.price{font-weight:800;color:var(--green);font-size:14.5px}
+.price .old{color:var(--mut);text-decoration:line-through;font-weight:500;font-size:11.5px;margin-left:4px}
+.ct{font-size:13px;font-weight:600;line-height:1.3;margin:2px 0 3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{font-size:11px;color:var(--mut)}
+.drop{color:var(--red);font-weight:700;font-size:11px}
+.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;border-top:1px solid var(--line);display:flex;z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+.tab{flex:1;text-align:center;padding:7px 2px 6px;font-size:10.5px;font-weight:700;color:var(--mut);cursor:pointer}
+.tab .ic{font-size:19px;display:block;line-height:1.15}
+.tab.on{color:var(--green)}
+.tab.sell .ic{background:var(--green);color:#fff;width:38px;height:38px;border-radius:50%;margin:-16px auto 1px;display:flex;align-items:center;justify-content:center;font-size:21px;box-shadow:0 3px 8px rgba(11,107,58,.4)}
+.screen{display:none}.screen.on{display:block}
+label.fl{display:block;font-size:12.5px;font-weight:700;margin:11px 0 4px;color:#2c3a30}
+input[type=text],input[type=tel],input[type=number],input[type=password],select,textarea{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:10px;font-size:14.5px;background:#fff;font-family:inherit}
+textarea{min-height:74px;resize:vertical}
+.btn{display:block;width:100%;padding:12px;border:none;border-radius:11px;background:var(--green);color:#fff;font-size:15px;font-weight:800;cursor:pointer;margin-top:14px}
+.btn.gold{background:linear-gradient(160deg,var(--gold2),var(--gold));color:#3d2f00}
+.btn.ghost{background:#fff;color:var(--green);border:1.5px solid var(--green)}
+.btn.red{background:var(--red)}
+.btn.sm{padding:8px 12px;font-size:13px;width:auto;display:inline-block;margin-top:0}
+.btn:disabled{opacity:.5}
+.rowbtns{display:flex;gap:8px;margin-top:12px}.rowbtns .btn{flex:1;margin-top:0}
+.note{background:#fff8e1;border:1px solid #eed98a;border-radius:11px;padding:10px 12px;font-size:13px;line-height:1.55;margin-top:12px}
+.note.err{background:#fdecea;border-color:#f3b8b3;color:#7c1d18}
+.note.ok{background:#e7f6ec;border-color:#a9dcbc;color:#0b5130}
+.panel{background:#fff;border:1px solid var(--line);border-radius:13px;padding:12px;margin-top:12px}
+.panel h3{font-size:14.5px;margin-bottom:8px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.kv:last-child{border-bottom:none}
+.kv b{font-weight:700}
+.stars{color:#e8a100;font-size:14px;letter-spacing:1px}
+.stars .off{color:#d8d8d8}
+.listrow{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px}
+.avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(150deg,#dcefe2,#f7ecc8);display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}
+.avail{color:var(--green2);font-weight:800;font-size:11px}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;background:#e7f6ec;color:var(--green)}
+.pill.pend{background:#fff3cd;color:var(--amber)}.pill.rej{background:#fdecea;color:var(--red)}.pill.gold{background:#fdf3d0;color:#7a5c00;border:1px solid var(--gold)}
+.modal{position:fixed;inset:0;background:rgba(10,25,16,.55);z-index:50;display:none;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}
+.sheet{background:#fff;width:100%;max-width:480px;max-height:92dvh;overflow-y:auto;border-radius:18px 18px 0 0;padding:16px 16px 26px}
+.sheet h3{font-size:16px;margin-bottom:4px}
+.x{float:right;font-size:20px;cursor:pointer;color:var(--mut);padding:2px 6px}
+.gal{display:flex;gap:8px;overflow-x:auto;margin:8px 0}
+.gal img,.gal .ph{width:220px;height:170px;border-radius:12px;flex:none}
+.gal img{object-fit:cover}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.thumb{width:64px;height:64px;border-radius:9px;object-fit:cover;border:1px solid var(--line)}
+.thumbwrap{position:relative}.thumbwrap button{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;border:none;background:var(--red);color:#fff;font-size:12px;cursor:pointer}
+.rulesbox{font-size:13.5px;line-height:1.75}
+.rulesbox li{margin:0 0 7px 18px}
+.chk{display:flex;gap:9px;align-items:flex-start;margin-top:14px;font-size:13.5px;line-height:1.5}
+.chk input{width:20px;height:20px;margin-top:2px;flex:none}
+.atabs{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
+.atabs::-webkit-scrollbar{display:none}
+.atab{flex:none;padding:7px 12px;border-radius:999px;background:#eef3ea;border:1px solid var(--line);font-size:12.5px;font-weight:700;cursor:pointer}
+.atab.on{background:var(--green);color:#fff}
+.dupwarn{background:#fdecea;border:1px solid #f3b8b3;border-radius:10px;padding:8px 10px;font-size:12.5px;margin-top:7px}
+footer{text-align:center;padding:16px 12px 8px;font-size:12px;color:var(--mut);line-height:1.7}
+footer a{color:var(--green);font-weight:700;text-decoration:none}
+#loadcard{position:fixed;inset:0;background:rgba(244,246,241,.96);z-index:100;display:flex;align-items:center;justify-content:center;transition:opacity .4s}
+#loadcard .lc{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px 26px;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.12);max-width:300px}
+#loadcard .durood{font-family:'Noto Nastaliq Urdu',serif;font-size:21px;color:var(--green);line-height:2.1}
+#loadcard .sub{font-size:12px;color:var(--mut);margin-top:6px}
+.spinner{width:26px;height:26px;border:3px solid #dcefe2;border-top-color:var(--green);border-radius:50%;margin:12px auto 0;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:86px;background:#14231a;color:#fff;padding:10px 16px;border-radius:11px;font-size:13.5px;z-index:80;display:none;max-width:88%;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.updbanner{background:linear-gradient(160deg,var(--gold2),var(--gold));color:#3d2f00;margin:10px 12px 0;border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:700;display:none}
+.empty{text-align:center;color:var(--mut);padding:26px 10px;font-size:13.5px;line-height:1.6}
+.ratepick span{font-size:26px;cursor:pointer;color:#d8d8d8}
+.ratepick span.on{color:#e8a100}
+small.hint{color:var(--mut);font-size:11.5px;display:block;margin-top:3px;line-height:1.5}
+</style>
+</head>
+<body>
+<div id="loadcard"><div class="lc"><div class="durood">صلی اللّٰہ علیہ وآلہ وسلّم</div><div class="sub">Chashma Bazaar khul raha hai…</div><div class="spinner"></div></div></div>
+<div id="app">
+<header>
+  <div class="hrow">
+    <div class="logo">🏪</div>
+    <div class="htitle" id="apptitle"><div class="t1">Chashma Bazaar</div><div class="t2 urdu">چشمہ بازار — Chashma, Mianwali</div></div>
+    <button class="hbtn" id="langbtn" onclick="toggleLang()">EN</button>
+    <button class="hbtn" id="authbtn" onclick="go('profile')">Login</button>
+  </div>
+</header>
+<div class="bhaostrip" id="bhaostrip"></div>
+<div class="updbanner" id="updbanner"></div>
+<main id="main"></main>
+<footer>
+  <div><b>Made by Hamza Habib Shah</b></div>
+  <div>WhatsApp: <a href="https://wa.me/923442805977">03442805977</a> · <a href="https://facebook.com/61550677255578">Facebook</a></div>
+  <div id="backendnote"></div>
+</footer>
+<nav class="tabbar" id="tabbar"></nav>
+</div>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div id="toast"></div>
+<script>
+'use strict';
+/* ================= CONFIG ================= */
+// === FIREBASE SETUP (owner: paste your free Firebase web config here) ===
+// Firebase Console -> Project settings -> Your apps -> Web app -> Config.
+// Until this is filled, the app runs in LOCAL demo mode on this device only.
+const FIREBASE_CONFIG = {apiKey:"AIzaSyD9Q5Z5dK7zZy1CJKPKLHzP0sqRuTMA0ac",authDomain:"chashma-bazaar.firebaseapp.com",projectId:"chashma-bazaar",storageBucket:"chashma-bazaar.firebasestorage.app",messagingSenderId:"658558218497",appId:"1:658558218497:web:3061ed26bb77976db06b00"}; // Firebase project chashma-bazaar (Spark free, Firestore asia-south1)
+const ADMIN_WHATSAPP = '923442805977';
+const CURRENT_VERSION_CODE = 2;
+const VERSION_JSON_URL = 'https://drive.google.com/uc?export=download&id=1seWSucC44SOa7gZSMni9SY7yoEQCDwJq'; // Drive version JSON (Hamza Apps Updates folder)
+const AREAS = ['Chashma Colony','Chashma Barrage','Kundian','Piplan','Mianwali','Isa Khel','Kamarmushani','Other'];
+const CATS = [
+ {id:'mobile',icon:'📱',ru:'Mobile',en:'Mobile',ur:'موبائل'},
+ {id:'vehicle',icon:'🏍️',ru:'Bike / Car',en:'Bike / Car',ur:'بائیک / کار'},
+ {id:'janwar',icon:'🐐',ru:'Janwar',en:'Animals',ur:'جانور'},
+ {id:'ghar',icon:'🛋️',ru:'Ghar ka Saman',en:'Home Items',ur:'گھر کا سامان'},
+ {id:'property',icon:'🏠',ru:'Zameen / Property',en:'Land / Property',ur:'زمین / پراپرٹی'},
+ {id:'jobs',icon:'💼',ru:'Jobs',en:'Jobs',ur:'نوکریاں'},
+ {id:'services',icon:'🔧',ru:'Services',en:'Services',ur:'خدمات'},
+ {id:'electronics',icon:'📺',ru:'Electronics',en:'Electronics',ur:'الیکٹرانکس'},
+ {id:'others',icon:'📦',ru:'Others',en:'Others',ur:'دیگر'}];
+const TYPES = {sell:{ru:'Bechna hai',en:'For Sale',ur:'بیچنا ہے'},want:{ru:'Mujhe chahiye',en:'Wanted',ur:'مجھے چاہیے'},free:{ru:'Muft',en:'Free',ur:'مفت'},rent:{ru:'Kiraya',en:'For Rent',ur:'کرایہ'}};
+const KARIGAR_CATS = ['Mistri','Plumber','Electrician','Darzi','Mechanic','Painter','AC / Fridge Technician','Welder','Carpenter','Driver','Other'];
+const RULES = [
+ 'Sirf apni asli cheez bechein — kisi aur ki cheez ya tasveer lagana mana hai.',
+ 'Asli tasveer lagayein; internet se uthayi tasveer par post reject ho sakti hai.',
+ 'Qeemat wazeh likhein. "Qeemat inbox mein" wali post approve nahi hogi.',
+ 'Gali-galoch, bad-tameezi ya jhooti maloomat par account band ho sakta hai.',
+ 'Mana hai: nasha, hathyar, ghair-qanooni cheezein, jaali documents, dusron ki SIM — aisi post delete aur account ban hoga.',
+ 'Ek cheez ki ek hi post lagayein. Bik jaye to "Sold" mark karein.',
+ 'Advance payment fraud hai. Mil kar, aam jagah par deal karein, pehle cheez dekhein phir paisay dein.',
+ 'Sirf apna mobile number dein. Kisi aur ka number dena mana hai.',
+ 'Spam mana hai — dukaanon ke liye Shops section hai, roz roz wohi post na lagayein.',
+ 'App sirf kharidar aur bechne wale ko milata hai; deal ki zimmedari dono ki apni hai.',
+ 'Admin kisi bhi post ya account ko baghair notice hatane ka haq rakhta hai.',
+ 'Usool badal sakte hain; tabdeeli par dobara razamandi mangi jayegi.'];
+const RULES_UR = [
+ 'صرف اپنی اصل چیز بیچیں — کسی اور کی چیز یا تصویر لگانا منع ہے۔',
+ 'اصل تصویر لگائیں؛ انٹرنیٹ سے لی گئی تصویر پر پوسٹ مسترد ہو سکتی ہے۔',
+ 'قیمت واضح لکھیں۔ "قیمت ان باکس میں" والی پوسٹ منظور نہیں ہوگی۔',
+ 'گالی گلوچ، بدتمیزی یا جھوٹی معلومات پر اکاؤنٹ بند ہو سکتا ہے۔',
+ 'منع ہے: نشہ، ہتھیار، غیر قانونی چیزیں، جعلی دستاویزات، دوسروں کی سم — ایسی پوسٹ حذف اور اکاؤنٹ بند ہوگا۔',
+ 'ایک چیز کی ایک ہی پوسٹ لگائیں۔ بک جائے تو "Sold" نشان لگائیں۔',
+ 'ایڈوانس ادائیگی فراڈ ہے۔ مل کر، عوامی جگہ پر سودا کریں، پہلے چیز دیکھیں پھر پیسے دیں۔',
+ 'صرف اپنا موبائل نمبر دیں۔ کسی اور کا نمبر دینا منع ہے۔',
+ 'سپیم منع ہے — دکانوں کے لیے دکانیں والا حصہ ہے، روز روز وہی پوسٹ نہ لگائیں۔',
+ 'ایپ صرف خریدار اور بیچنے والے کو ملاتی ہے؛ سودے کی ذمہ داری دونوں کی اپنی ہے۔',
+ 'ایڈمن کسی بھی پوسٹ یا اکاؤنٹ کو بغیر اطلاع ہٹانے کا حق رکھتا ہے۔',
+ 'اصول بدل سکتے ہیں؛ تبدیلی پر دوبارہ رضامندی مانگی جائے گی۔'];
+const RULES_EN = [
+ 'Sell only your own genuine item — posting someone else\'s item or photo is not allowed.',
+ 'Use a real photo of the item; stock/internet photos may be rejected.',
+ 'Write a clear price. "Price in inbox" posts will not be approved.',
+ 'Abuse, bad language or false information can get your account closed.',
+ 'Banned: drugs, weapons, illegal goods, fake documents, others\' SIMs — such posts are deleted and the account banned.',
+ 'One post per item. Mark it "Sold" when sold.',
+ 'Advance payment is fraud. Meet in a public place, see the item first, then pay.',
+ 'Give only your own mobile number.',
+ 'No spam — shops use the Shops section; do not repost the same ad daily.',
+ 'The app only connects buyer and seller; the deal is their own responsibility.',
+ 'Admin may remove any post or account without notice.',
+ 'Rules may change; you will be asked to agree again when they do.'];
+</script>
+<script>
+/* ================= UTILS ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,9);
+const now=()=>Date.now();
+const fmtRs=n=>n==null?'':('Rs. '+Number(n).toLocaleString('en-PK'));
+const waNum=m=>{m=String(m||'').replace(/\D/g,'');if(m.startsWith('0'))m='92'+m.slice(1);return m};
+const waLink=(m,text)=>'https://wa.me/'+waNum(m)+(text?('?text='+encodeURIComponent(text)):'');
+function timeAgo(ts){const s=Math.floor((now()-ts)/1000);if(s<60)return L('abhi','just now');const m=Math.floor(s/60);if(m<60)return m+' '+L('minute pehle','min ago');const h=Math.floor(m/60);if(h<24)return h+' '+L('ghante pehle','hrs ago');const d=Math.floor(h/24);if(d<30)return d+' '+L('din pehle','days ago');return new Date(ts).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}
+function todayPKT(){return new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Karachi'})}
+async function sha256(str){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}return (h2>>>0).toString(16)+(h1>>>0).toString(16)+str.length}}
+function toast(msg){const t=$('#toast');t.textContent=msg;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',3200)}
+function starsHtml(avg,count){const f=Math.round(avg||0);let s='';for(let i=1;i<=5;i++)s+='<span class="'+(i<=f?'':'off')+'">★</span>';return '<span class="stars">'+s+'</span>'+(count?' <span class="meta">('+(avg?avg.toFixed(1):0)+' · '+count+')</span>':'')}
+function normTitle(t){return String(t||'').toLowerCase().replace(/[^a-z0-9\u0600-\u06FF ]/g,' ').replace(/\s+/g,' ').trim()}
+function titleSim(a,b){a=normTitle(a);b=normTitle(b);if(!a||!b)return 0;if(a===b)return 1;if(a.includes(b)||b.includes(a))return 0.85;const A=new Set(a.split(' ')),B=new Set(b.split(' '));let inter=0;A.forEach(w=>{if(B.has(w))inter++});return inter/(A.size+B.size-inter||1)}
+function priceNear(p1,p2){if(p1==null||p2==null)return true;const mx=Math.max(p1,p2);if(mx===0)return true;return Math.abs(p1-p2)<=mx*0.10}
+
+/* ================= I18N ================= */
+let lang=localStorage.getItem('cb-lang')||'ru';
+const STR={
+ home:{ru:'Home',en:'Home'},search:{ru:'Search',en:'Search'},sell:{ru:'Bech dein',en:'Sell'},shops:{ru:'Dukanein',en:'Shops'},profile:{ru:'Profile',en:'Profile'},
+ searchPh:{ru:'Cheez talash karein… (mobile, bakra, sofa)',en:'Search items… (mobile, goat, sofa)'},
+ featured:{ru:'★ Aaj ki Numayan Posts',en:'★ Featured Today'},latest:{ru:'Taza Posts',en:'Latest Posts'},jobs:{ru:'Rozgar / Jobs',en:'Jobs'},
+ karigar:{ru:'Karigar',en:'Tradesmen'},seeAll:{ru:'Sab dekhein',en:'See all'},cats:{ru:'Categories',en:'Categories'},
+ announcements:{ru:'Aelaanat',en:'Announcements'},noPosts:{ru:'Koi post nahi mili.',en:'No posts found.'},
+ login:{ru:'Login',en:'Login'},signup:{ru:'Account banayein',en:'Create account'},logout:{ru:'Logout',en:'Logout'},
+ fullName:{ru:'Poora naam',en:'Full name'},mobile:{ru:'Mobile number (03xxxxxxxxx)',en:'Mobile number (03xxxxxxxxx)'},pin:{ru:'4-digit PIN',en:'4-digit PIN'},
+ area:{ru:'Ilaqa',en:'Area'},refCode:{ru:'Referral code (agar hai)',en:'Referral code (optional)'},
+ agree:{ru:'Mein Usool-o-Zawabit se mutafiq hun',en:'I agree to the Rules'},readRules:{ru:'Mukammal usool parhein',en:'Read full rules'},
+ pendingNote:{ru:'Aap ka account manzoori ke liye bhej diya gaya hai. Jaldi manzoori chahiye to WhatsApp par bata dein (ikhtiyari hai) — warna admin khud dekh kar manzoor kar dega.',en:'Your account has been sent for approval. For faster approval you may message on WhatsApp (optional) — otherwise the admin will approve it after review.'},
+ verifyWa:{ru:'WhatsApp par bataein (ikhtiyari)',en:'Message on WhatsApp (optional)'},
+ postTitle:{ru:'Post ka title',en:'Post title'},price:{ru:'Qeemat (Rs.)',en:'Price (Rs.)'},desc:{ru:'Tafseel',en:'Description'},
+ category:{ru:'Category',en:'Category'},type:{ru:'Post ki qisam',en:'Post type'},photos:{ru:'Tasveerein (zyada se zyada 4)',en:'Photos (max 4)'},
+ addPhoto:{ru:'+ Tasveer lagayein',en:'+ Add photo'},submitPost:{ru:'Post lagayein',en:'Publish post'},editPost:{ru:'Post badlein',en:'Edit post'},
+ rulesRemind:{ru:'Post lagane se pehle usool yaad rakhein: asli tasveer, saaf qeemat, ek cheez ek post.',en:'Before posting: real photo, clear price, one post per item.'},
+ sold:{ru:'Bik Gayi',en:'Sold'},markSold:{ru:'Sold mark karein',en:'Mark sold'},del:{ru:'Delete',en:'Delete'},edit:{ru:'Edit',en:'Edit'},
+ myPosts:{ru:'Meri Posts',en:'My Posts'},favs:{ru:'Pasandeeda Posts',en:'Favorites'},alerts:{ru:'Alerts',en:'Alerts'},
+ feature:{ru:'★ Numayan karein',en:'★ Feature'},featuredUntil:{ru:'Numayan ta',en:'Featured until'},
+ contactWa:{ru:'WhatsApp karein',en:'WhatsApp'},call:{ru:'Call karein',en:'Call'},
+ safety:{ru:'Hifazati mashware',en:'Safety tips'},safetyText:{ru:'Public jagah par milein. Advance payment kabhi na dein. Pehle cheez achi tarah dekhein, phir paisay dein. Mashkook post ko report karein.',en:'Meet in a public place. Never pay in advance. Inspect the item first, then pay. Report suspicious posts.'},
+ report:{ru:'Report karein',en:'Report'},reportPh:{ru:'Wajah likhein (maslan: jaali tasveer)',en:'Reason (e.g. fake photo)'},
+ seller:{ru:'Bechne wala',en:'Seller'},trusted:{ru:'★ Bharosa-mand',en:'★ Trusted'},founding:{ru:'🏅 Founding Member',en:'🏅 Founding Member'},
+ memberSince:{ru:'Member',en:'Member since'},rateSeller:{ru:'Bechne wale ko rating dein',en:'Rate the seller'},
+ bhao:{ru:'Rozana Bhao',en:'Daily Rates'},bhaoStale:{ru:'Ye bhao purane hain — naye jald lagaye jayenge.',en:'These rates are old — new ones will be posted soon.'},
+ karigarDir:{ru:'Karigar Directory',en:'Tradesmen Directory'},availToday:{ru:'● Aaj dastiyab hai',en:'● Available today'},notAvail:{ru:'Aaj dastiyab nahi',en:'Not available today'},
+ regKarigar:{ru:'Karigar ke tor par naam likhwayein',en:'Register as a tradesman'},
+ transport:{ru:'Transport Timings',en:'Transport Timings'},transportSoon:{ru:'Timings jald lagaye jayenge.',en:'Timings will be posted soon.'},
+ donors:{ru:'Blood Donors',en:'Blood Donors'},donorNote:{ru:'Number sirf manzoor-shuda members ko nazar aate hain.',en:'Numbers are visible only to approved members.'},
+ addShop:{ru:'Apni dukaan jodein',en:'Add your shop'},shopName:{ru:'Dukaan ka naam',en:'Shop name'},
+ rules:{ru:'Usool-o-Zawabit',en:'Rules'},credits:{ru:'★ Free Numayan credits',en:'★ Free featured credits'},
+ refShare:{ru:'Dost ko bulayein — woh approve ho to aap ko 1 free Numayan credit milega.',en:'Invite a friend — when they are approved you get 1 free featured credit.'},
+ admin:{ru:'Admin Panel',en:'Admin Panel'},adminPin:{ru:'Admin PIN',en:'Admin PIN'},
+ dupFound:{ru:'Ye post pehle se maujood hai',en:'This post already exists'},dupText:{ru:'Aap ki isi jaisi post pehle se lagi hai. Nayi post ki bajaye purani ko edit karein ya delete karein.',en:'You already have a similar post. Edit or delete the old one instead.'},
+ pendingPost:{ru:'Post admin ki manzoori ke liye bhej di gayi hai.',en:'Post sent for admin approval.'},
+ livePost:{ru:'Mubarak! Aap ki post live ho gayi hai.',en:'Your post is live!'},
+ priceOnReq:{ru:'Qeemat rabte par',en:'Price on contact'},free:{ru:'Muft',en:'Free'},perMonth:{ru:'/mahana',en:'/month'},perDay:{ru:'/rozana',en:'/day'},
+ wage:{ru:'Tankhwah',en:'Wage'},allCats:{ru:'Sab',en:'All'},allAreas:{ru:'Sab ilaqay',en:'All areas'},allTypes:{ru:'Sab qisam',en:'All types'},
+ sortNew:{ru:'Nayi pehle',en:'Newest'},sortAsc:{ru:'Qeemat kam → zyada',en:'Price low → high'},sortDesc:{ru:'Qeemat zyada → kam',en:'Price high → low'},
+ minPrice:{ru:'Kam se kam',en:'Min'},maxPrice:{ru:'Zyada se zyada',en:'Max'},
+ statusPending:{ru:'Manzoori ke intezar mein',en:'Awaiting approval'},statusLive:{ru:'Live',en:'Live'},statusSold:{ru:'Bik Gayi',en:'Sold'},statusRej:{ru:'Reject',en:'Rejected'},
+ accountPending:{ru:'Account manzoori ke intezar mein',en:'Account awaiting approval'},accountApproved:{ru:'Manzoor-shuda member',en:'Approved member'},
+ suspended:{ru:'Account muattal hai. Admin se rabta karein.',en:'Account suspended. Contact admin.'},
+ rejected:{ru:'Account reject ho gaya hai.',en:'Account rejected.'},
+ loginFirst:{ru:'Pehle account banayein ya login karein.',en:'Please create an account or log in first.'},
+ needApproval:{ru:'Post lagane ke liye account ki manzoori zaroori hai.',en:'Account approval is required to post.'},
+ feat3:{ru:'3 din',en:'3 days'},feat7:{ru:'7 din',en:'7 days'},sendReq:{ru:'Darkhwast bhejein',en:'Send request'},
+ featCredit:{ru:'Aap ke paas free credit hai — credit istemal hoga.',en:'You have a free credit — it will be used.'},
+ featFree:{ru:'Launch offer: Numayan abhi muft hai.',en:'Launch offer: featuring is free right now.'},
+ featPay:{ru:'Fee Easypaisa/JazzCash par 03442805977 bhejein, phir screenshot WhatsApp karein. Admin tasdeeq ke baad Numayan karega.',en:'Send the fee via Easypaisa/JazzCash to 03442805977, then WhatsApp the screenshot. Admin will feature after confirmation.'},
+ featFull:{ru:'Numayan jagahen bhari hui hain — darkhwast intezar mein rahegi.',en:'Featured slots are full — your request will wait.'},
+ khoyaPaya:{ru:'Khoya-Paya elan lagayein',en:'Post a lost & found note'},
+ myAvail:{ru:'Aaj dastiyab hun',en:'I am available today'},
+ donorJoin:{ru:'Donor ke tor par naam likhwayein',en:'Register as a donor'},donorLeave:{ru:'Mera naam list se hatayein',en:'Remove me from the list'},
+ bloodGroup:{ru:'Blood group',en:'Blood group'},
+ markSeen:{ru:'Sab parh liye',en:'Mark all read'},noAlerts:{ru:'Koi alert nahi.',en:'No alerts.'},
+ yourRef:{ru:'Aap ka referral code',en:'Your referral code'},
+ back:{ru:'Wapas',en:'Back'},save:{ru:'Save karein',en:'Save'},cancel:{ru:'Cancel',en:'Cancel'},
+ demo:{ru:'DEMO',en:'DEMO'},
+};
+const UR={"home": "ہوم", "search": "تلاش", "sell": "بیچ دیں", "shops": "دکانیں", "profile": "پروفائل", "searchPh": "چیز تلاش کریں… (موبائل، بکرا، صوفہ)", "featured": "★ آج کی نمایاں پوسٹیں", "latest": "تازہ پوسٹیں", "jobs": "روزگار / نوکریاں", "karigar": "کاریگر", "seeAll": "سب دیکھیں", "cats": "اقسام", "announcements": "اعلانات", "noPosts": "کوئی پوسٹ نہیں ملی۔", "login": "لاگ ان", "signup": "اکاؤنٹ بنائیں", "logout": "لاگ آؤٹ", "fullName": "پورا نام", "mobile": "موبائل نمبر (03xxxxxxxxx)", "pin": "4 ہندسوں کا PIN", "area": "علاقہ", "refCode": "ریفرل کوڈ (اگر ہے)", "agree": "میں اصول و ضوابط سے متفق ہوں", "readRules": "مکمل اصول پڑھیں", "pendingNote": "آپ کا اکاؤنٹ منظوری کے لیے بھیج دیا گیا ہے۔ جلدی منظوری چاہیے تو WhatsApp پر بتا دیں (اختیاری ہے) — ورنہ ایڈمن خود دیکھ کر منظور کر دے گا۔", "verifyWa": "WhatsApp پر بتائیں (اختیاری)", "postTitle": "پوسٹ کا عنوان", "price": "قیمت (روپے)", "desc": "تفصیل", "category": "قسم", "type": "پوسٹ کی قسم", "photos": "تصویریں (زیادہ سے زیادہ 4)", "addPhoto": "+ تصویر لگائیں", "submitPost": "پوسٹ لگائیں", "editPost": "پوسٹ بدلیں", "rulesRemind": "پوسٹ لگانے سے پہلے اصول یاد رکھیں: اصل تصویر، صاف قیمت، ایک چیز ایک پوسٹ۔", "sold": "بک گئی", "markSold": "بک گئی نشان لگائیں", "del": "حذف کریں", "edit": "بدلیں", "myPosts": "میری پوسٹیں", "favs": "پسندیدہ پوسٹیں", "alerts": "اطلاعات", "feature": "★ نمایاں کریں", "featuredUntil": "نمایاں تا", "contactWa": "WhatsApp کریں", "call": "کال کریں", "safety": "حفاظتی مشورے", "safetyText": "عوامی جگہ پر ملیں۔ ایڈوانس ادائیگی کبھی نہ دیں۔ پہلے چیز اچھی طرح دیکھیں، پھر پیسے دیں۔ مشکوک پوسٹ کی رپورٹ کریں۔", "report": "رپورٹ کریں", "reportPh": "وجہ لکھیں (مثلاً: جعلی تصویر)", "seller": "بیچنے والا", "trusted": "★ بھروسہ مند", "founding": "🏅 بانی رکن", "memberSince": "رکن", "rateSeller": "بیچنے والے کو درجہ دیں", "bhao": "روزانہ بھاؤ", "bhaoStale": "یہ بھاؤ پرانے ہیں — نئے جلد لگائے جائیں گے۔", "karigarDir": "کاریگر فہرست", "availToday": "● آج دستیاب ہے", "notAvail": "آج دستیاب نہیں", "regKarigar": "کاریگر کے طور پر نام لکھوائیں", "transport": "ٹرانسپورٹ اوقات", "transportSoon": "اوقات جلد لگائے جائیں گے۔", "donors": "خون عطیہ کرنے والے", "donorNote": "نمبر صرف منظور شدہ ارکان کو نظر آتے ہیں۔", "addShop": "اپنی دکان جوڑیں", "shopName": "دکان کا نام", "rules": "اصول و ضوابط", "credits": "★ مفت نمایاں کریڈٹ", "refShare": "دوست کو بلائیں — وہ منظور ہو تو آپ کو 1 مفت نمایاں کریڈٹ ملے گا۔", "admin": "ایڈمن پینل", "adminPin": "ایڈمن PIN", "dupFound": "یہ پوسٹ پہلے سے موجود ہے", "dupText": "آپ کی اسی جیسی پوسٹ پہلے سے لگی ہے۔ نئی پوسٹ کی بجائے پرانی کو بدلیں یا حذف کریں۔", "pendingPost": "پوسٹ ایڈمن کی منظوری کے لیے بھیج دی گئی ہے۔", "livePost": "مبارک! آپ کی پوسٹ لائیو ہو گئی ہے۔", "priceOnReq": "قیمت رابطے پر", "free": "مفت", "perMonth": "/مہینہ", "perDay": "/روزانہ", "wage": "تنخواہ", "allCats": "سب", "allAreas": "سب علاقے", "allTypes": "سب اقسام", "sortNew": "نئی پہلے", "sortAsc": "قیمت کم ← زیادہ", "sortDesc": "قیمت زیادہ ← کم", "minPrice": "کم سے کم", "maxPrice": "زیادہ سے زیادہ", "statusPending": "منظوری کے انتظار میں", "statusLive": "لائیو", "statusSold": "بک گئی", "statusRej": "مسترد", "accountPending": "اکاؤنٹ منظوری کے انتظار میں", "accountApproved": "منظور شدہ رکن", "suspended": "اکاؤنٹ معطل ہے۔ ایڈمن سے رابطہ کریں۔", "rejected": "اکاؤنٹ مسترد ہو گیا ہے۔", "loginFirst": "پہلے اکاؤنٹ بنائیں یا لاگ ان کریں۔", "needApproval": "پوسٹ لگانے کے لیے اکاؤنٹ کی منظوری ضروری ہے۔", "feat3": "3 دن", "feat7": "7 دن", "sendReq": "درخواست بھیجیں", "featCredit": "آپ کے پاس مفت کریڈٹ ہے — کریڈٹ استعمال ہوگا۔", "featFree": "لانچ آفر: نمایاں ابھی مفت ہے۔", "featPay": "فیس Easypaisa/JazzCash پر 03442805977 بھیجیں، پھر اسکرین شاٹ WhatsApp کریں۔ ایڈمن تصدیق کے بعد نمایاں کرے گا۔", "featFull": "نمایاں جگہیں بھری ہوئی ہیں — درخواست انتظار میں رہے گی۔", "khoyaPaya": "کھویا پایا اعلان لگائیں", "myAvail": "آج دستیاب ہوں", "donorJoin": "عطیہ کرنے والے کے طور پر نام لکھوائیں", "donorLeave": "میرا نام فہرست سے ہٹائیں", "bloodGroup": "بلڈ گروپ", "markSeen": "سب پڑھ لیے", "noAlerts": "کوئی اطلاع نہیں۔", "yourRef": "آپ کا ریفرل کوڈ", "back": "واپس", "save": "محفوظ کریں", "cancel": "منسوخ", "demo": "ڈیمو"};
+const UR_L={'Shared mode: sab phones par wohi data.':'مشترکہ موڈ: سب فونز پر وہی ڈیٹا۔','Test mode: data abhi sirf is phone par hai.':'ٹیسٹ موڈ: ڈیٹا ابھی صرف اس فون پر ہے۔','Storage bhar gayi — kuch tasveerein kam karein.':'اسٹوریج بھر گئی — کچھ تصویریں کم کریں۔','Number ya PIN ghalat hai.':'نمبر یا PIN غلط ہے۔'};
+function L(ru,en,ur){if(lang==='ur')return ur||UR_L[ru]||ru;return lang==='en'?(en||ru):ru}
+function T(k){const s=STR[k];if(!s)return k;if(lang==='ur')return UR[k]||s.ru;return lang==='en'?s.en:s.ru}
+function catName(id){const c=CATS.find(x=>x.id===id);return c?(c[lang]||c.ru):id}
+function catIcon(id){const c=CATS.find(x=>x.id===id);return c?c.icon:'📦'}
+function applyLangDir(){document.documentElement.dir=lang==='ur'?'rtl':'ltr';document.body.classList.toggle('ur',lang==='ur')}
+function toggleLang(){lang=lang==='ru'?'ur':(lang==='ur'?'en':'ru');localStorage.setItem('cb-lang',lang);applyLangDir();render()}
+applyLangDir();
+
+/* ================= DATA LAYER =================
+   DB is the single data-access point.
+   - LOCAL mode: whole state in localStorage (cb-db-v1).
+   - FIREBASE mode: Firestore collections mirror the same collections;
+     writes go to Firestore, onSnapshot keeps S in sync. */
+const COLLS=['accounts','listings','shops','karigars','karigarRatings','sellerRatings','rates','announcements','donors','reports','featureRequests','notices','favorites','photoHashes'];
+let S=null;           // in-memory state {collName:{id:doc}, settings:{}}
+let fb=null;          // firebase handles when active
+function emptyState(){const s={settings:{adminPinHash:'',feeOn:false,fee3:100,fee7:200,maxFeatured:5,ratesDate:'',transport:[]}};COLLS.forEach(c=>s[c]={});return s}
+function seedState(){
+  const s=emptyState();
+  const demoSeller={id:'demo-seller',name:'Demo Seller',mobile:'03000000000',pinHash:'demo',pinSalt:'',area:'Chashma Colony',status:'approved',trusted:true,dupAttempts:0,featuredCredits:0,founding:true,referralCode:'CB-DEMO',referredBy:null,referralRewarded:false,rulesVersion:1,isDemo:true,createdAt:now()-86400000*20};
+  s.accounts[demoSeller.id]=demoSeller;
+  const demos=[
+    {id:'demo-1',type:'sell',category:'mobile',title:'Infinix Smart 8 — 4GB/64GB, full box',price:18500,area:'Chashma Colony',desc:'Demo post hai — asal posts aisi nazar aayengi. Phone bilkul saaf halat mein, box aur charger sath.',featured:true,createdAt:now()-3600000*5},
+    {id:'demo-2',type:'sell',category:'vehicle',title:'Honda CG 125 — 2021 model',price:185000,area:'Kundian',desc:'Demo post hai. Bike ki halat achi, kagaz mukammal, pehla malik.',featured:true,createdAt:now()-3600000*9},
+    {id:'demo-3',type:'sell',category:'janwar',title:'Safed bakra — sehatmand, 1 saal',price:42000,area:'Piplan',desc:'Demo post hai. Bakra sehatmand hai, qurbani ke liye munasib.',featured:false,createdAt:now()-3600000*26},
+    {id:'demo-4',type:'sell',category:'ghar',title:'Sofa set 5 seater — sheesham',price:28000,area:'Mianwali',desc:'Demo post hai. Sheesham lakri ka mazboot sofa set, ghar ki safai ki wajah se bech rahe hain.',featured:false,createdAt:now()-3600000*50}];
+  demos.forEach(d=>{s.listings[d.id]={...d,accountId:'demo-seller',wagePeriod:null,photos:[],photoHashes:[],status:'live',featuredUntil:d.featured?now()+86400000*7:null,isDemo:true}});
+  s.shops['shop-green-perfumers']={id:'shop-green-perfumers',name:'Green Perfumers',category:'Attar / Khushboo',area:'Chashma Colony',whatsapp:'03442805977',desc:'Al Jannah attars aur khushboo ki dukaan — Chashma. 6ml attar Rs. 250–300, 5 par khaas riayat, tasbeeh muft.',requestedBy:null,status:'approved',createdAt:now()-86400000*10};
+  const seedRates=[['Sabzi','Tamatar','kg'],['Sabzi','Pyaaz','kg'],['Sabzi','Aalu','kg'],['Gosht','Murghi','kg'],['Gosht','Bara gosht','kg'],['Doodh','Doodh','liter'],['Sona','Sona (24K)','tola'],['Eendhan','Petrol','liter'],['Eendhan','Diesel','liter']];
+  seedRates.forEach((r,i)=>{const id='rate-'+i;s.rates[id]={id,category:r[0],item:r[1],price:0,prevPrice:null,unit:r[2],updatedAt:now()}});
+  s.settings.transport=[{route:'Chashma → Mianwali',timings:'',note:''},{route:'Chashma → Sargodha',timings:'',note:''},{route:'Chashma → Rawalpindi',timings:'',note:''}];
+  return s;
+}
+const DB={
+  mode:'local',
+  async init(){
+    if(FIREBASE_CONFIG&&FIREBASE_CONFIG.projectId){try{await this.initFirebase();return}catch(e){this.mode='local';setTimeout(()=>toast(L('Internet nahi mila — app abhi test mode mein hai. Internet par dobara kholein.','No internet — app is in test mode. Reopen with internet.','انٹرنیٹ نہیں ملا — ایپ ابھی ٹیسٹ موڈ میں ہے۔ انٹرنیٹ پر دوبارہ کھولیں۔')),800)}}
+    try{S=JSON.parse(localStorage.getItem('cb-db-v1')||'null')}catch(e){S=null}
+    if(!S||!S.accounts){S=seedState();this.saveLocal()}
+    if(!S.settings.adminPinHash){S.settings.adminPinHash=await sha256('cb-admin-salt:1234');this.saveLocal()}
+  },
+  saveLocal(){try{localStorage.setItem('cb-db-v1',JSON.stringify(S))}catch(e){toast(L('Storage bhar gayi — kuch tasveerein kam karein.','Storage full — use fewer photos.'))}},
+  async initFirebase(){
+    this.mode='firebase';S=emptyState();
+    await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
+    await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js');
+    firebase.initializeApp(FIREBASE_CONFIG);fb={db:firebase.firestore()};
+    await new Promise(res=>{
+      let pending=COLLS.length+1;const done=()=>{if(--pending===0)res()};
+      COLLS.forEach(c=>{let first=true;fb.db.collection(c).onSnapshot(snap=>{S[c]={};snap.forEach(d=>S[c][d.id]={id:d.id,...d.data()});if(first){first=false;done()}else render()},()=>{if(first){first=false;done()}})});
+      let firstS=true;fb.db.collection('settings').doc('main').onSnapshot(d=>{if(d.exists)S.settings={...S.settings,...d.data()};if(firstS){firstS=false;done()}else render()},()=>{if(firstS){firstS=false;done()}});
+    });
+    if(!Object.keys(S.accounts).length){const seed=seedState();for(const c of COLLS)for(const id in seed[c])await this.put(c,seed[c][id]);await this.putSettings(seed.settings)}
+    if(!S.settings.adminPinHash){S.settings.adminPinHash=await sha256('cb-admin-salt:1234');await this.putSettings(S.settings)}
+  },
+  async put(coll,doc){S[coll][doc.id]=doc;if(this.mode==='firebase'){await fb.db.collection(coll).doc(doc.id).set(stripId(doc))}else this.saveLocal()},
+  async del(coll,id){delete S[coll][id];if(this.mode==='firebase'){await fb.db.collection(coll).doc(id).delete()}else this.saveLocal()},
+  async putSettings(st){S.settings=st;if(this.mode==='firebase'){await fb.db.collection('settings').doc('main').set(st)}else this.saveLocal()},
+};
+function stripId(d){const o={...d};delete o.id;return o}
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+const all=c=>Object.values(S[c]||{});
+const byId=(c,id)=>(S[c]||{})[id];
+const accountByMobile=m=>all('accounts').find(a=>a.mobile===m);
+</script>
+<script>
+/* ================= SESSION ================= */
+let meId=localStorage.getItem('cb-me')||null;
+let adminOn=sessionStorage.getItem('cb-admin')==='1';
+const me=()=>meId?byId('accounts',meId):null;
+const isApproved=()=>{const m=me();return m&&m.status==='approved'};
+function setMe(id){meId=id;if(id)localStorage.setItem('cb-me',id);else localStorage.removeItem('cb-me')}
+function sellerOf(l){return byId('accounts',l.accountId)}
+function visibleListing(l){const s=sellerOf(l);return l.status==='live'&&s&&s.status!=='suspended'}
+function isFeatured(l){return l.featured&&l.featuredUntil&&l.featuredUntil>now()}
+function priceLabel(l){
+  if(l.type==='free')return T('free');
+  if(l.price==null)return T('priceOnReq');
+  let p=fmtRs(l.price);
+  if(l.type==='rent')p+=T('perMonth');
+  if(l.category==='jobs'&&l.wagePeriod)p+=(l.wagePeriod==='rozana'?T('perDay'):T('perMonth'));
+  return p;
+}
+function sellerAvg(sellerId){const r=all('sellerRatings').filter(x=>x.sellerId===sellerId);if(!r.length)return{avg:0,count:0,recent:[]};return{avg:r.reduce((a,b)=>a+b.stars,0)/r.length,count:r.length,recent:r.sort((a,b)=>b.createdAt-a.createdAt).slice(0,3)}}
+function karigarAvg(kid){const r=all('karigarRatings').filter(x=>x.karigarId===kid);if(!r.length)return{avg:0,count:0};return{avg:r.reduce((a,b)=>a+b.stars,0)/r.length,count:r.length}}
+function myFavs(){if(!meId)return[];return all('favorites').filter(f=>f.accountId===meId)}
+function isFav(lid){return myFavs().some(f=>f.listingId===lid)}
+async function notify(accountId,listingId,kind,text){if(accountId===meId)return;const n={id:uid(),accountId,listingId,kind,text,seen:false,createdAt:now()};await DB.put('notices',n)}
+async function notifyFavoriters(listing,kind,text){for(const f of all('favorites').filter(f=>f.listingId===listing.id)){if(f.accountId!==listing.accountId)await notify(f.accountId,listing.id,kind,text)}}
+
+/* ================= AUTH ================= */
+async function doSignup(){
+  const name=$('#su-name').value.trim(),mobile=$('#su-mobile').value.trim(),pin=$('#su-pin').value.trim(),area=$('#su-area').value,ref=$('#su-ref').value.trim().toUpperCase();
+  if(name.length<3)return toast(L('Poora naam likhein.','Enter your full name.'));
+  if(!/^03\d{9}$/.test(mobile))return toast(L('Sahi mobile number likhein (03xxxxxxxxx).','Enter a valid mobile number.'));
+  if(!/^\d{4}$/.test(pin))return toast(L('PIN 4 hindsay ka hona chahiye.','PIN must be 4 digits.'));
+  if(!$('#su-agree').checked)return toast(L('Usool-o-Zawabit se ittefaq zaroori hai.','You must agree to the rules.'));
+  if(accountByMobile(mobile))return toast(L('Ye number pehle se registered hai — login karein.','This number is already registered — log in.'));
+  let referredBy=null;
+  if(ref){const inv=all('accounts').find(a=>a.referralCode===ref);if(!inv)return toast(L('Referral code ghalat hai.','Invalid referral code.'));referredBy=inv.id}
+  const salt=uid();const pinHash=await sha256(salt+':'+pin);
+  const acc={id:uid(),name,mobile,pinHash,pinSalt:salt,area,status:'pending',trusted:false,dupAttempts:0,featuredCredits:0,founding:false,referralCode:'CB-'+Math.random().toString(36).slice(2,6).toUpperCase(),referredBy,referralRewarded:false,rulesVersion:1,isDemo:false,createdAt:now()};
+  await DB.put('accounts',acc);setMe(acc.id);
+  toast(L('Account ban gaya — ab WhatsApp tasdeeq bhejein.','Account created — now send WhatsApp verification.'));
+  go('profile');
+}
+async function doLogin(){
+  const mobile=$('#li-mobile').value.trim(),pin=$('#li-pin').value.trim();
+  const acc=accountByMobile(mobile);
+  if(!acc||acc.isDemo)return toast(L('Number ya PIN ghalat hai.','Wrong number or PIN.'));
+  const h=await sha256(acc.pinSalt+':'+pin);
+  if(h!==acc.pinHash)return toast(L('Number ya PIN ghalat hai.','Wrong number or PIN.'));
+  setMe(acc.id);toast(L('Khush aamdeed, ','Welcome, ')+acc.name);go('profile');
+}
+function doLogout(){setMe(null);adminOn=false;sessionStorage.removeItem('cb-admin');go('home')}
+
+/* ================= PHOTOS ================= */
+async function compressPhoto(file){
+  const bmp=await createImageBitmap(file);
+  const max=800;const scale=Math.min(1,max/Math.max(bmp.width,bmp.height));
+  const w=Math.round(bmp.width*scale),h=Math.round(bmp.height*scale);
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+  cv.getContext('2d').drawImage(bmp,0,0,w,h);
+  const dataUrl=cv.toDataURL('image/jpeg',0.72);
+  // 8x8 average hash for duplicate detection
+  const hc=document.createElement('canvas');hc.width=8;hc.height=8;const hx=hc.getContext('2d');hx.drawImage(bmp,0,0,8,8);
+  const px=hx.getImageData(0,0,8,8).data;const grays=[];let sum=0;
+  for(let i=0;i<64;i++){const g=(px[i*4]+px[i*4+1]+px[i*4+2])/3;grays.push(g);sum+=g}
+  const avg=sum/64;let bits='';grays.forEach(g=>bits+=(g>avg?'1':'0'));
+  const hash=await sha256(bits+'|'+Math.round(bmp.width/10)+'x'+Math.round(bmp.height/10));
+  return{dataUrl,hash};
+}
+let formPhotos=[]; // [{dataUrl,hash}]
+async function onPhotoPick(input){
+  for(const f of input.files){
+    if(formPhotos.length>=4){toast(L('Zyada se zyada 4 tasveerein.','Maximum 4 photos.'));break}
+    try{formPhotos.push(await compressPhoto(f))}catch(e){toast(L('Tasveer load nahi hui.','Could not load photo.'))}
+  }
+  input.value='';renderThumbs();
+}
+function renderThumbs(){const el=$('#thumbs');if(!el)return;el.innerHTML=formPhotos.map((p,i)=>'<span class="thumbwrap"><img class="thumb" src="'+p.dataUrl+'"><button onclick="formPhotos.splice('+i+',1);renderThumbs()">×</button></span>').join('')}
+
+/* ================= LISTINGS ================= */
+function findDuplicate(candidate,accountId,excludeId){
+  const mine=all('listings').filter(l=>l.accountId===accountId&&(l.status==='live'||l.status==='pending')&&l.id!==excludeId);
+  for(const l of mine){
+    if(candidate.photoHashes&&candidate.photoHashes.length&&(l.photoHashes||[]).some(h=>candidate.photoHashes.includes(h)))return l;
+    if(l.category===candidate.category&&titleSim(l.title,candidate.title)>=0.6&&priceNear(l.price,candidate.price))return l;
+  }
+  return null;
+}
+function crossSellerDup(l){
+  for(const o of all('listings')){
+    if(o.id===l.id||o.accountId===l.accountId||o.status!=='live')continue;
+    if((o.photoHashes||[]).some(h=>(l.photoHashes||[]).includes(h)))return o;
+    if(titleSim(o.title,l.title)>=0.6&&priceNear(o.price,l.price))return o;
+  }
+  return null;
+}
+let editId=null;
+async function submitListing(){
+  const m=me();if(!m)return toast(T('loginFirst'));
+  if(m.status==='suspended')return toast(T('suspended'));
+  if(m.status!=='approved')return toast(T('needApproval'));
+  const type=selType,category=$('#lf-cat').value,title=$('#lf-title').value.trim(),desc=$('#lf-desc').value.trim(),area=$('#lf-area').value;
+  let price=null,wagePeriod=null;
+  if(type==='free')price=0;
+  else{const pv=$('#lf-price').value.trim();if(pv!==''){price=parseInt(pv,10);if(isNaN(price)||price<0)return toast(L('Sahi qeemat likhein.','Enter a valid price.'))}}
+  if(type!=='free'&&type!=='want'&&price==null)return toast(L('Qeemat zaroor likhein.','Price is required.'));
+  if(category==='jobs')wagePeriod=$('#lf-wage').value;
+  if(title.length<3)return toast(L('Title kam se kam 3 haroof ka ho.','Title must be at least 3 characters.'));
+  if(title.length>90)return toast(L('Title zyada lamba hai.','Title too long.'));
+  const cand={id:editId||uid(),accountId:m.id,type,category,title,price,wagePeriod,desc,area,photos:formPhotos.map(p=>p.dataUrl),photoHashes:formPhotos.map(p=>p.hash),createdAt:editId?(byId('listings',editId)||{}).createdAt||now():now(),isDemo:false};
+  const dup=findDuplicate(cand,m.id,editId);
+  if(dup){
+    m.dupAttempts=(m.dupAttempts||0)+1;await DB.put('accounts',m);
+    showDupAlert(dup);return;
+  }
+  const old=editId?byId('listings',editId):null;
+  let status;
+  if(old&&old.status==='sold')status='sold';
+  else status=m.trusted?'live':'pending';
+  const listing={...cand,status,featured:old?old.featured:false,featuredUntil:old?old.featuredUntil:null};
+  await DB.put('listings',listing);
+  for(const p of formPhotos){await DB.put('photoHashes',{id:p.hash,hash:p.hash,accountId:m.id,createdAt:now()})}
+  if(old&&old.status==='live'&&price!=null&&old.price!=null&&price<old.price){
+    await notifyFavoriters(listing,'price_drop',L('Qeemat kam ho gayi: ','Price dropped: ')+title+' — '+fmtRs(old.price)+' → '+fmtRs(price));
+  }
+  toast(status==='live'?T('livePost'):T('pendingPost'));
+  editId=null;formPhotos=[];go('profile');
+}
+function showDupAlert(dup){
+  openSheet('<span class="x" onclick="closeSheet()">×</span><h3>'+T('dupFound')+'</h3><div class="dupwarn">'+T('dupText')+'</div>'+
+  '<div class="listrow"><div class="avatar">'+catIcon(dup.category)+'</div><div style="flex:1"><b>'+esc(dup.title)+'</b><div class="meta">'+priceLabel(dup)+' · '+esc(dup.area)+'</div></div></div>'+
+  '<div class="rowbtns"><button class="btn ghost" onclick="closeSheet();startEdit(\''+dup.id+'\')">'+T('edit')+'</button><button class="btn red" onclick="closeSheet();deleteListing(\''+dup.id+'\')">'+T('del')+'</button></div>');
+}
+async function deleteListing(id){if(!confirm(L('Post delete kar dein?','Delete this post?')))return;await DB.del('listings',id);toast(L('Post delete ho gayi.','Post deleted.'));render()}
+async function markSold(id){const l=byId('listings',id);if(!l)return;l.status='sold';l.featured=false;await DB.put('listings',l);await notifyFavoriters(l,'sold',L('Ye post bik gayi: ','This item is sold: ')+l.title);toast(T('sold'));render()}
+async function toggleFav(id){
+  if(!meId)return toast(T('loginFirst'));
+  const ex=myFavs().find(f=>f.listingId===id);
+  if(ex)await DB.del('favorites',ex.id);
+  else{const l=byId('listings',id);await DB.put('favorites',{id:uid(),accountId:meId,listingId:id,priceAtFav:l?l.price:null,createdAt:now()})}
+  render();
+}
+async function reportListing(id){
+  const reason=($('#rep-reason')||{}).value||'';
+  if(reason.trim().length<3)return toast(L('Wajah likhein.','Write a reason.'));
+  await DB.put('reports',{id:uid(),listingId:id,reporterAccountId:meId||null,reason:reason.trim(),createdAt:now()});
+  toast(L('Report admin ko bhej di gayi. Shukriya.','Report sent to admin. Thank you.'));closeSheet();
+}
+async function rateSeller(listingId){
+  const l=byId('listings',listingId);if(!l)return;
+  if(!isApproved())return toast(T('needApproval'));
+  if(l.accountId===meId)return;
+  if(all('sellerRatings').some(r=>r.listingId===listingId&&r.accountId===meId))return toast(L('Aap is post par rating de chuke hain.','You already rated this listing.'));
+  if(!ratePick)return toast(L('Stars chunein.','Pick stars.'));
+  await DB.put('sellerRatings',{id:uid(),sellerId:l.accountId,listingId,accountId:meId,stars:ratePick,comment:($('#rate-comment')||{}).value||'',createdAt:now()});
+  toast(L('Rating ka shukriya!','Thanks for rating!'));openListing(listingId);
+}
+let ratePick=0;
+function pickStars(n){ratePick=n;document.querySelectorAll('.ratepick span').forEach((s,i)=>s.classList.toggle('on',i<n))}
+
+/* ================= FEATURED ================= */
+function activeFeatured(){return all('listings').filter(l=>visibleListing(l)&&isFeatured(l)).sort((a,b)=>b.createdAt-a.createdAt)}
+async function requestFeature(listingId,days){
+  const m=me();const l=byId('listings',listingId);if(!m||!l)return;
+  if(all('featureRequests').some(r=>r.listingId===listingId&&r.status==='pending'))return toast(L('Darkhwast pehle se intezar mein hai.','A request is already pending.'));
+  const st=S.settings;let paidVia='free',fee=0;
+  if(m.featuredCredits>0){paidVia='credit';m.featuredCredits--;await DB.put('accounts',m)}
+  else if(st.feeOn){paidVia='payment';fee=days===7?st.fee7:st.fee3}
+  await DB.put('featureRequests',{id:uid(),listingId,accountId:m.id,days,paidVia,fee,status:'pending',createdAt:now()});
+  toast(L('Numayan darkhwast bhej di gayi.','Feature request sent.'));closeSheet();render();
+}
+</script>
+<script>
+/* ================= UI / ROUTING ================= */
+let view='home';let selType='sell';let searchState={q:'',cat:'all',area:'all',type:'all',sort:'new',min:'',max:''};let karigarFilter={trade:'all',area:'all'};let adminTab='accounts';let authMode='login';
+function go(v){view=v;if(v==='sell'&&!editId){formPhotos=[];selType='sell'}window.scrollTo(0,0);render()}
+function goSearch(cat){searchState.cat=cat||'all';go('search')}
+function render(){
+  $('#langbtn').textContent=lang==='ru'?'اردو':(lang==='ur'?'EN':'Roman');
+  const m=me();$('#authbtn').textContent=m?m.name.split(' ')[0]:T('login');
+  renderBhaoStrip();renderTabs();
+  const main=$('#main');
+  if(view==='home')main.innerHTML=homeHtml();
+  else if(view==='search')main.innerHTML=searchHtml();
+  else if(view==='sell')main.innerHTML=sellHtml();
+  else if(view==='shops')main.innerHTML=shopsHtml();
+  else if(view==='profile')main.innerHTML=profileHtml();
+  if(view==='sell'){renderThumbs();const ww=$('#wagewrap');const lc=$('#lf-cat');if(ww&&lc)ww.innerHTML=lc.value==='jobs'?'<label class="fl">'+T('wage')+'</label><select id="lf-wage"><option value="mahana">'+T('perMonth').replace('/','')+'</option><option value="rozana">'+T('perDay').replace('/','')+'</option></select>':'<select id="lf-wage" style="display:none"><option value="mahana"></option></select>'}
+  $('#backendnote').textContent=DB.mode==='firebase'?L('Shared mode: sab phones par wohi data.','Shared mode: same data on all phones.'):L('Test mode: data abhi sirf is phone par hai.','Test mode: data is only on this phone for now.');
+}
+function renderTabs(){
+  const tabs=[['home','⌂',T('home')],['search','⌕',T('search')],['sell','+',T('sell')],['shops','🏪',T('shops')],['profile','👤',T('profile')]];
+  $('#tabbar').innerHTML=tabs.map(t=>'<div class="tab'+(view===t[0]?' on':'')+(t[0]==='sell'?' sell':'')+'" onclick="go(\''+t[0]+'\')"><span class="ic">'+t[1]+'</span>'+t[2]+'</div>').join('');
+}
+function renderBhaoStrip(){
+  const rates=all('rates').filter(r=>r.price>0).slice(0,5);
+  const el=$('#bhaostrip');
+  if(!rates.length){el.textContent='🧺 '+T('bhao')+': '+L('aaj ke bhao jald lagaye jayenge','today\'s rates coming soon');return}
+  el.textContent='🧺 '+rates.map(r=>r.item+' '+fmtRs(r.price)).join(' · ')+(S.settings.ratesDate&&S.settings.ratesDate!==todayPKT()?'  ⚠ '+L('purane','old'):'');
+}
+function cardHtml(l,feat){
+  const fav=isFav(l.id);
+  const photo=l.photos&&l.photos.length?'<img src="'+l.photos[0]+'" alt="">':catIcon(l.category);
+  const favRec=myFavs().find(f=>f.listingId===l.id);
+  const dropped=favRec&&favRec.priceAtFav!=null&&l.price!=null&&l.price<favRec.priceAtFav;
+  return '<div class="card'+(feat?' feat':'')+'" onclick="openListing(\''+l.id+'\')"><div class="ph">'+photo+
+   (isFeatured(l)?'<span class="badge">★ Numayan</span>':'')+(l.isDemo?'<span class="badge demo" style="top:auto;bottom:6px;left:6px">DEMO</span>':'')+
+   '<span class="badge type '+(l.type==='want'?'want':l.type==='free'?'free':l.type==='rent'?'rent':'')+'">'+((TYPES[l.type][lang]||TYPES[l.type].ru))+'</span>'+
+   (l.status==='sold'?'<span class="badge" style="background:var(--red);color:#fff;top:34px">'+T('sold')+'</span>':'')+
+   '<span class="heart'+(fav?' on':'')+'" onclick="event.stopPropagation();toggleFav(\''+l.id+'\')">'+(fav?'♥':'♡')+'</span></div>'+
+   '<div class="cb"><div class="price">'+priceLabel(l)+(dropped?' <span class="old">'+fmtRs(favRec.priceAtFav)+'</span>':'')+'</div>'+
+   (dropped?'<div class="drop">▼ '+L('Qeemat kam hui!','Price dropped!')+'</div>':'')+
+   '<div class="ct">'+esc(l.title)+'</div><div class="meta">'+esc(l.area)+' · '+timeAgo(l.createdAt)+'</div></div></div>';
+}
+function homeHtml(){
+  const live=all('listings').filter(visibleListing).sort((a,b)=>b.createdAt-a.createdAt);
+  const feat=activeFeatured();
+  const pool=feat.length?feat:live;
+  const dayN=Math.floor(now()/86400000);const rot=pool.length?pool.slice(dayN%Math.max(1,pool.length)).concat(pool.slice(0,dayN%Math.max(1,pool.length))).slice(0,6):[];
+  const jobs=live.filter(l=>l.category==='jobs').slice(0,4);
+  const karigars=all('karigars').filter(k=>k.status==='approved').slice(0,6);
+  const anns=all('announcements').filter(a=>a.status==='approved'&&a.pinned).slice(0,3);
+  const shops=all('shops').filter(s=>s.status==='approved');
+  let h='<div class="searchrow"><input id="hq" placeholder="'+T('searchPh')+'" onkeydown="if(event.key===\'Enter\'){searchState.q=this.value;go(\'search\')}"></div>';
+  h+='<div class="chips">'+CATS.map(c=>'<span class="chip" onclick="goSearch(\''+c.id+'\')">'+c.icon+' '+catName(c.id)+'</span>').join('')+'</div>';
+  if(rot.length)h+='<div class="sec"><div class="sech"><h2>'+T('featured')+'</h2></div><div class="featrow">'+rot.map(l=>cardHtml(l,true)).join('')+'</div></div>';
+  if(anns.length)h+='<div class="sec"><div class="sech"><h2>📌 '+T('announcements')+'</h2><span class="more" onclick="openAelaanat()">'+T('seeAll')+'</span></div>'+anns.map(a=>annHtml(a)).join('')+'</div>';
+  h+='<div class="sec"><div class="sech"><h2>'+T('latest')+'</h2><span class="more" onclick="go(\'search\')">'+T('seeAll')+'</span></div>'+(live.length?'<div class="grid">'+live.slice(0,20).map(l=>cardHtml(l)).join('')+'</div>':'<div class="empty">'+T('noPosts')+'</div>')+'</div>';
+  if(jobs.length)h+='<div class="sec"><div class="sech"><h2>💼 '+T('jobs')+'</h2></div><div class="grid">'+jobs.map(l=>cardHtml(l)).join('')+'</div></div>';
+  if(karigars.length)h+='<div class="sec"><div class="sech"><h2>🔧 '+T('karigar')+'</h2><span class="more" onclick="openKarigar()">'+T('seeAll')+'</span></div>'+karigars.map(k=>karigarRow(k)).join('')+'</div>';
+  if(shops.length)h+='<div class="sec"><div class="sech"><h2>🏪 '+T('shops')+'</h2><span class="more" onclick="go(\'shops\')">'+T('seeAll')+'</span></div><div class="chips" style="padding-left:0">'+shops.map(s=>'<span class="chip" onclick="go(\'shops\')">'+esc(s.name)+'</span>').join('')+'</div></div>';
+  h+='<div class="sec"><div class="grid" style="grid-template-columns:1fr 1fr 1fr"><button class="btn ghost sm" onclick="openBhao()">🧺 '+T('bhao')+'</button><button class="btn ghost sm" onclick="openKarigar()">🔧 '+T('karigar')+'</button><button class="btn ghost sm" onclick="openAelaanat()">📢 '+T('announcements')+'</button></div></div>';
+  return h;
+}
+function annHtml(a){
+  const icons={masjid:'🕌',janaza:'🤲',lostfound:'🔍',bijli:'💡',admission:'🎓',general:'📢'};
+  return '<div class="panel" style="margin-top:8px"><b>'+(icons[a.kind]||'📢')+' '+esc(a.title)+'</b>'+(a.pinned?' <span class="pill gold">📌</span>':'')+'<div style="font-size:13.5px;line-height:1.6;margin-top:4px">'+esc(a.body)+'</div><div class="meta" style="margin-top:4px">'+esc(a.area||'')+' · '+timeAgo(a.createdAt)+'</div></div>';
+}
+function karigarRow(k){
+  const a=karigarAvg(k.id);
+  return '<div class="listrow"><div class="avatar">🔧</div><div style="flex:1;min-width:0"><b>'+esc(k.name)+'</b> <span class="meta">'+esc(k.trade)+' · '+esc(k.area)+'</span><div>'+starsHtml(a.avg,a.count)+'</div><div class="'+(k.availableToday?'avail':'meta')+'">'+(k.availableToday?T('availToday'):T('notAvail'))+'</div></div><div><a class="btn sm" style="background:#1faa55;text-decoration:none" href="'+waLink(k.mobile,L('Assalamualaikum, Chashma Bazaar Karigar Directory se aap ka number mila. Mujhe '+k.trade+' ka kaam karwana hai.','Assalamualaikum, I found your number in Chashma Bazaar Karigar Directory. I need '+k.trade+' work done.'))+'">WhatsApp</a></div></div>';
+}
+function searchHtml(){
+  const s=searchState;
+  let res=all('listings').filter(visibleListing);
+  if(s.q){const q=s.q.toLowerCase();res=res.filter(l=>(l.title+' '+l.desc).toLowerCase().includes(q))}
+  if(s.cat!=='all')res=res.filter(l=>l.category===s.cat);
+  if(s.area!=='all')res=res.filter(l=>l.area===s.area);
+  if(s.type!=='all')res=res.filter(l=>l.type===s.type);
+  if(s.min!=='')res=res.filter(l=>l.price!=null&&l.price>=+s.min);
+  if(s.max!=='')res=res.filter(l=>l.price!=null&&l.price<=+s.max);
+  if(s.sort==='asc')res.sort((a,b)=>(a.price==null?1e12:a.price)-(b.price==null?1e12:b.price));
+  else if(s.sort==='desc')res.sort((a,b)=>(b.price||0)-(a.price||0));
+  else res.sort((a,b)=>b.createdAt-a.createdAt);
+  res=res.slice(0,40);
+  return '<div class="searchrow"><input value="'+esc(s.q)+'" placeholder="'+T('searchPh')+'" oninput="searchState.q=this.value;renderSearchResults()"></div>'+
+  '<div class="chips"><span class="chip'+(s.cat==='all'?' on':'')+'" onclick="searchState.cat=\'all\';render()">'+T('allCats')+'</span>'+CATS.map(c=>'<span class="chip'+(s.cat===c.id?' on':'')+'" onclick="searchState.cat=\''+c.id+'\';render()">'+c.icon+' '+catName(c.id)+'</span>').join('')+'</div>'+
+  '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;padding:0 2px">'+
+  '<select onchange="searchState.area=this.value;render()"><option value="all">'+T('allAreas')+'</option>'+AREAS.map(a=>'<option'+(s.area===a?' selected':'')+'>'+a+'</option>').join('')+'</select>'+
+  '<select onchange="searchState.type=this.value;render()"><option value="all">'+T('allTypes')+'</option>'+Object.keys(TYPES).map(t=>'<option value="'+t+'"'+(s.type===t?' selected':'')+'>'+((TYPES[t][lang]||TYPES[t].ru))+'</option>').join('')+'</select>'+
+  '<select onchange="searchState.sort=this.value;render()"><option value="new"'+(s.sort==='new'?' selected':'')+'>'+T('sortNew')+'</option><option value="asc"'+(s.sort==='asc'?' selected':'')+'>'+T('sortAsc')+'</option><option value="desc"'+(s.sort==='desc'?' selected':'')+'>'+T('sortDesc')+'</option></select>'+
+  '<input type="number" placeholder="'+T('minPrice')+'" value="'+esc(s.min)+'" onchange="searchState.min=this.value;render()">'+
+  '<input type="number" placeholder="'+T('maxPrice')+'" value="'+esc(s.max)+'" onchange="searchState.max=this.value;render()">'+
+  '<button class="btn sm ghost" onclick="searchState={q:\'\',cat:\'all\',area:\'all\',type:\'all\',sort:\'new\',min:\'\',max:\'\'};render()">Reset</button></div>'+
+  '<div id="sres" class="sec">'+(res.length?'<div class="grid">'+res.map(l=>cardHtml(l)).join('')+'</div>':'<div class="empty">'+T('noPosts')+'</div>')+'</div>';
+}
+function renderSearchResults(){const m=$('#main');const st=document.activeElement;const pos=st&&st.selectionStart;m.innerHTML=searchHtml();const inp=m.querySelector('input');if(inp){inp.focus();try{inp.setSelectionRange(pos,pos)}catch(e){}}}
+function sellHtml(){
+  const m=me();
+  if(!m)return '<div class="panel"><h3>'+T('sell')+'</h3><div class="note">'+T('loginFirst')+'</div><button class="btn" onclick="go(\'profile\')">'+T('login')+' / '+T('signup')+'</button></div>';
+  if(m.status==='pending')return pendingCard(m);
+  if(m.status==='suspended')return '<div class="note err">'+T('suspended')+'</div>';
+  if(m.status==='rejected')return '<div class="note err">'+T('rejected')+'</div>';
+  const l=editId?byId('listings',editId):null;
+  if(l&&formPhotos.length===0&&l.photos)formPhotos=l.photos.map((d,i)=>({dataUrl:d,hash:(l.photoHashes||[])[i]||''}));
+  if(l)selType=l.type;
+  return '<div class="note" onclick="openRules()" style="cursor:pointer">⚖ '+T('rulesRemind')+'</div>'+
+  '<div class="panel"><h3>'+(editId?T('editPost'):T('submitPost'))+'</h3>'+
+  '<label class="fl">'+T('type')+'</label><div class="chips" style="padding:0">'+Object.keys(TYPES).map(t=>'<span class="chip'+(selType===t?' on':'')+'" onclick="selType=\''+t+'\';render()">'+((TYPES[t][lang]||TYPES[t].ru))+'</span>').join('')+'</div>'+
+  '<label class="fl">'+T('category')+'</label><select id="lf-cat" onchange="render()">'+CATS.map(c=>'<option value="'+c.id+'"'+(l&&l.category===c.id?' selected':'')+'>'+c.icon+' '+catName(c.id)+'</option>').join('')+'</select>'+
+  '<label class="fl">'+T('postTitle')+'</label><input type="text" id="lf-title" maxlength="90" value="'+(l?esc(l.title):'')+'" placeholder="'+L('Maslan: Infinix Note 12 — 8GB/128GB','e.g. Infinix Note 12 — 8GB/128GB')+'">'+
+  (selType!=='free'?'<label class="fl">'+(selType==='rent'?L('Mahana kiraya (Rs.)','Monthly rent (Rs.)'):T('price'))+'</label><input type="number" id="lf-price" min="0" value="'+(l&&l.price!=null?l.price:'')+'" placeholder="18500">':'<input type="hidden" id="lf-price" value="">')+
+  '<div id="wagewrap"></div>'+
+  '<label class="fl">'+T('desc')+'</label><textarea id="lf-desc" maxlength="1000">'+(l?esc(l.desc):'')+'</textarea>'+
+  '<label class="fl">'+T('area')+'</label><select id="lf-area">'+AREAS.map(a=>'<option'+((l?l.area:m.area)===a?' selected':'')+'>'+a+'</option>').join('')+'</select>'+
+  '<label class="fl">'+T('photos')+'</label><label class="btn ghost" style="text-align:center;cursor:pointer">'+T('addPhoto')+'<input type="file" accept="image/*" multiple style="display:none" onchange="onPhotoPick(this)"></label><div class="thumbs" id="thumbs"></div>'+
+  '<button class="btn" onclick="submitListing()">'+(editId?T('editPost'):T('submitPost'))+'</button>'+
+  (editId?'<button class="btn ghost" onclick="editId=null;formPhotos=[];go(\'profile\')">'+T('cancel')+'</button>':'')+
+  '</div>';
+}
+function startEdit(id){editId=id;formPhotos=[];go('sell')}
+function pendingCard(m){
+  return '<div class="panel"><h3>'+T('accountPending')+'</h3><div class="note">'+T('pendingNote')+'</div>'+
+  '<a class="btn" style="background:#1faa55;text-align:center;text-decoration:none" href="'+waLink(ADMIN_WHATSAPP,L('Assalamualaikum, main ne Chashma Bazaar par account banaya hai. Mera naam: '+m.name+', number: '+m.mobile+'. Baraye meharbani mera account approve kar dein.','Assalamualaikum, I created a Chashma Bazaar account. Name: '+m.name+', number: '+m.mobile+'. Please approve my account.'))+'">'+T('verifyWa')+'</a></div>';
+}
+function shopsHtml(){
+  const shops=all('shops').filter(s=>s.status==='approved');
+  const m=me();
+  let h='<div class="sec"><div class="sech"><h2>🏪 '+T('shops')+'</h2></div>'+shops.map(s=>'<div class="listrow"><div class="avatar" style="font-weight:800;color:var(--green)">'+esc(s.name[0]||'S')+'</div><div style="flex:1;min-width:0"><b>'+esc(s.name)+'</b><div class="meta">'+esc(s.category)+' · '+esc(s.area)+'</div><div style="font-size:12.5px;line-height:1.5">'+esc(s.desc)+'</div></div><a class="btn sm" style="background:#1faa55;text-decoration:none" href="'+waLink(s.whatsapp,L('Assalamualaikum, Chashma Bazaar se aap ki dukaan dekhi.','Assalamualaikum, I saw your shop on Chashma Bazaar.'))+'">WhatsApp</a></div>').join('')+'</div>';
+  if(isApproved())h+='<div class="panel"><h3>'+T('addShop')+'</h3><label class="fl">'+T('shopName')+'</label><input type="text" id="sh-name"><label class="fl">'+T('category')+'</label><input type="text" id="sh-cat" placeholder="'+L('Maslan: Attar / Khushboo','e.g. Attar / Perfume')+'"><label class="fl">'+T('area')+'</label><select id="sh-area">'+AREAS.map(a=>'<option'+(m.area===a?' selected':'')+'>'+a+'</option>').join('')+'</select><label class="fl">WhatsApp</label><input type="tel" id="sh-wa" value="'+esc(m.mobile)+'"><label class="fl">'+T('desc')+'</label><textarea id="sh-desc" maxlength="300"></textarea><button class="btn" onclick="submitShop()">'+T('sendReq')+'</button></div>';
+  else h+='<div class="note">'+T('loginFirst')+'</div>';
+  return h;
+}
+async function submitShop(){
+  const name=$('#sh-name').value.trim(),cat=$('#sh-cat').value.trim(),wa=$('#sh-wa').value.trim();
+  if(name.length<3||cat.length<2)return toast(L('Dukaan ka naam aur category likhein.','Enter shop name and category.'));
+  if(!/^03\d{9}$/.test(wa))return toast(L('Sahi WhatsApp number likhein.','Enter a valid WhatsApp number.'));
+  await DB.put('shops',{id:uid(),name,category:cat,area:$('#sh-area').value,whatsapp:wa,desc:$('#sh-desc').value.trim(),requestedBy:meId,status:'pending',createdAt:now()});
+  toast(L('Dukaan ki darkhwast bhej di gayi.','Shop request sent.'));render();
+}
+</script>
+<script>
+function profileHtml(){
+  const m=me();
+  if(!m){
+    if(authMode==='signup')return '<div class="panel"><h3>'+T('signup')+'</h3>'+
+    '<label class="fl">'+T('fullName')+'</label><input type="text" id="su-name">'+
+    '<label class="fl">'+T('mobile')+'</label><input type="tel" id="su-mobile" placeholder="03xxxxxxxxx">'+
+    '<label class="fl">'+T('pin')+'</label><input type="password" id="su-pin" inputmode="numeric" maxlength="4" placeholder="••••">'+
+    '<label class="fl">'+T('area')+'</label><select id="su-area">'+AREAS.map(a=>'<option>'+a+'</option>').join('')+'</select>'+
+    '<label class="fl">'+T('refCode')+'</label><input type="text" id="su-ref" placeholder="CB-XXXX">'+
+    '<div class="note" style="font-size:12.5px">'+L('Usool ka khulasa: asli cheez, asli tasveer, saaf qeemat, advance payment fraud hai, ek cheez ek post.','Rules summary: genuine items, real photos, clear prices, advance payment is fraud, one post per item.')+' <a href="#" onclick="openRules();return false" style="color:var(--green);font-weight:700">'+T('readRules')+'</a></div>'+
+    '<label class="chk"><input type="checkbox" id="su-agree"><span>'+T('agree')+'</span></label>'+
+    '<button class="btn" onclick="doSignup()">'+T('signup')+'</button>'+
+    '<button class="btn ghost" onclick="authMode=\'login\';render()">'+T('login')+'</button></div>'+menuHtml()+adminGateHtml();
+    return '<div class="panel"><h3>'+T('login')+'</h3>'+
+    '<label class="fl">'+T('mobile')+'</label><input type="tel" id="li-mobile" placeholder="03xxxxxxxxx">'+
+    '<label class="fl">'+T('pin')+'</label><input type="password" id="li-pin" inputmode="numeric" maxlength="4" placeholder="••••">'+
+    '<button class="btn" onclick="doLogin()">'+T('login')+'</button>'+
+    '<button class="btn ghost" onclick="authMode=\'signup\';render()">'+T('signup')+'</button></div>'+menuHtml()+adminGateHtml();
+  }
+  const myPosts=all('listings').filter(l=>l.accountId===m.id).sort((a,b)=>b.createdAt-a.createdAt);
+  const notices=all('notices').filter(n=>n.accountId===m.id).sort((a,b)=>b.createdAt-a.createdAt).slice(0,10);
+  const favList=myFavs().map(f=>byId('listings',f.listingId)).filter(Boolean);
+  const statusChip=m.status==='approved'?'<span class="pill">'+T('accountApproved')+'</span>':m.status==='pending'?'<span class="pill pend">'+T('statusPending')+'</span>':'<span class="pill rej">'+esc(m.status)+'</span>';
+  let h='<div class="panel"><h3>'+esc(m.name)+' '+statusChip+'</h3>'+
+  '<div class="meta">'+esc(m.mobile)+' · '+esc(m.area)+' · '+T('memberSince')+' '+new Date(m.createdAt).toLocaleDateString('en-GB',{month:'short',year:'numeric'})+'</div>'+
+  (m.trusted?'<div style="margin-top:5px"><span class="pill gold">'+T('trusted')+'</span></div>':'')+
+  (m.founding?'<div style="margin-top:5px"><span class="pill gold">'+T('founding')+'</span></div>':'')+
+  '<div class="kv"><span>'+T('credits')+'</span><b>'+(m.featuredCredits||0)+'</b></div></div>';
+  if(m.status==='pending')h+=pendingCard(m);
+  if(m.status==='suspended')h+='<div class="note err">'+T('suspended')+'</div>';
+  if(m.status==='rejected')h+='<div class="note err">'+T('rejected')+'</div>';
+  if(m.status==='approved')h+='<div class="panel"><h3>'+T('yourRef')+': <span style="color:var(--green)">'+esc(m.referralCode||'')+'</span></h3><div style="font-size:13px;line-height:1.6">'+T('refShare')+'</div><a class="btn" style="background:#1faa55;text-align:center;text-decoration:none" href="'+waLink('',L('Chashma Bazaar app par account banayein aur referral code likhein: '+m.referralCode,'Join Chashma Bazaar and use my referral code: '+m.referralCode))+'">WhatsApp par bhejein</a></div>';
+  if(notices.length)h+='<div class="panel"><h3>🔔 '+T('alerts')+'</h3>'+notices.map(n=>'<div class="kv" style="'+(n.seen?'':'background:#fdf3d0;border-radius:8px;padding:6px')+'" onclick="openListing(\''+n.listingId+'\')"><span>'+(n.kind==='price_drop'?'🏷 ':'✅ ')+esc(n.text)+'</span></div>').join('')+'<button class="btn ghost sm" style="margin-top:8px" onclick="markSeen()">'+T('markSeen')+'</button></div>';
+  h+='<div class="sec"><div class="sech"><h2>'+T('myPosts')+'</h2></div>'+(myPosts.length?myPosts.map(l=>myPostRow(l)).join(''):'<div class="empty">'+T('noPosts')+'</div>')+'</div>';
+  if(favList.length)h+='<div class="sec"><div class="sech"><h2>♥ '+T('favs')+'</h2></div><div class="grid">'+favList.map(l=>cardHtml(l)).join('')+'</div></div>';
+  h+=menuHtml();
+  h+='<button class="btn red" onclick="doLogout()">'+T('logout')+'</button>';
+  h+=adminGateHtml();
+  return h;
+}
+function adminGateHtml(){
+  if(adminOn)return adminHtml();
+  if(adminRevealed)return '<div class="panel"><h3>🔐 '+T('admin')+'</h3><label class="fl">'+T('adminPin')+'</label><input type="password" id="adm-pin" inputmode="numeric"><button class="btn gold" onclick="adminLogin()">'+T('login')+'</button></div>';
+  return '';
+}
+function menuHtml(){
+  return '<div class="panel" style="padding:6px 12px">'+
+  [['🧺 '+T('bhao'),'openBhao()'],['🔧 '+T('karigarDir'),'openKarigar()'],['📢 '+T('announcements'),'openAelaanat()'],['🩸 '+T('donors'),'openDonors()'],['⚖ '+T('rules'),'openRules()']].map(r=>'<div class="kv" style="cursor:pointer" onclick="'+r[1]+'"><span>'+r[0]+'</span><span>›</span></div>').join('')+'</div>';
+}
+function myPostRow(l){
+  const chip=l.status==='live'?'<span class="pill">'+T('statusLive')+'</span>':l.status==='pending'?'<span class="pill pend">'+T('statusPending')+'</span>':l.status==='sold'?'<span class="pill rej">'+T('statusSold')+'</span>':'<span class="pill rej">'+T('statusRej')+'</span>';
+  return '<div class="listrow"><div class="avatar">'+catIcon(l.category)+'</div><div style="flex:1;min-width:0"><b>'+esc(l.title)+'</b> '+chip+'<div class="meta">'+priceLabel(l)+' · '+esc(l.area)+(isFeatured(l)?' · '+T('featuredUntil')+' '+new Date(l.featuredUntil).toLocaleDateString('en-GB'):'')+'</div>'+
+  '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">'+
+  (l.status==='live'?'<button class="btn sm ghost" onclick="markSold(\''+l.id+'\')">'+T('markSold')+'</button>':'')+
+  '<button class="btn sm ghost" onclick="startEdit(\''+l.id+'\')">'+T('edit')+'</button>'+
+  (l.status==='live'&&!isFeatured(l)?'<button class="btn sm gold" onclick="featureSheet(\''+l.id+'\')">'+T('feature')+'</button>':'')+
+  '<button class="btn sm red" onclick="deleteListing(\''+l.id+'\')">'+T('del')+'</button></div></div></div>';
+}
+function featureSheet(id){
+  const m=me();const st=S.settings;
+  const feeTxt=m.featuredCredits>0?T('featCredit'):st.feeOn?T('featPay')+'<br><b>3 din: '+fmtRs(st.fee3)+' · 7 din: '+fmtRs(st.fee7)+'</b>':T('featFree');
+  openSheet('<span class="x" onclick="closeSheet()">×</span><h3>★ '+T('feature')+'</h3><div class="note">'+feeTxt+(activeFeatured().length>=st.maxFeatured?'<br>'+T('featFull'):'')+'</div>'+
+  '<div class="rowbtns"><button class="btn gold" onclick="requestFeature(\''+id+'\',3)">'+T('feat3')+'</button><button class="btn gold" onclick="requestFeature(\''+id+'\',7)">'+T('feat7')+'</button></div>');
+}
+async function markSeen(){for(const n of all('notices').filter(n=>n.accountId===meId&&!n.seen)){n.seen=true;await DB.put('notices',n)}render()}
+
+/* ================= DETAIL + SHEETS ================= */
+function openSheet(html){$('#sheet').innerHTML=html;$('#modal').classList.add('on')}
+function closeSheet(){$('#modal').classList.remove('on')}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeSheet()});
+function openListing(id){
+  const l=byId('listings',id);if(!l)return;
+  const s=sellerOf(l);const sa=sellerAvg(l.accountId);ratePick=0;
+  const own=l.accountId===meId;
+  const gal=l.photos&&l.photos.length?'<div class="gal">'+l.photos.map(p=>'<img src="'+p+'">').join('')+'</div>':'<div class="ph" style="height:170px;border-radius:12px;font-size:64px">'+catIcon(l.category)+'</div>';
+  let h='<span class="x" onclick="closeSheet()">×</span>'+gal+
+  '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0"><span class="pill">'+((TYPES[l.type][lang]||TYPES[l.type].ru))+'</span><span class="pill">'+catName(l.category)+'</span>'+(isFeatured(l)?'<span class="pill gold">★ Numayan</span>':'')+(l.isDemo?'<span class="pill rej">DEMO</span>':'')+(l.status==='sold'?'<span class="pill rej">'+T('sold')+'</span>':'')+'</div>'+
+  '<div class="price" style="font-size:21px">'+priceLabel(l)+'</div><h3 style="font-size:17px;margin-top:3px">'+esc(l.title)+'</h3>'+
+  '<div class="meta">'+esc(l.area)+' · '+timeAgo(l.createdAt)+'</div>'+
+  '<div style="font-size:14px;line-height:1.65;margin-top:9px;white-space:pre-wrap">'+esc(l.desc||'')+'</div>';
+  if(s)h+='<div class="panel"><h3>'+T('seller')+'</h3><b>'+esc(s.name)+'</b>'+(s.trusted?' <span class="pill gold">'+T('trusted')+'</span>':'')+(s.founding?' <span class="pill gold">'+T('founding')+'</span>':'')+'<div class="meta">'+esc(s.area)+' · '+T('memberSince')+' '+new Date(s.createdAt).toLocaleDateString('en-GB',{month:'short',year:'numeric'})+'</div><div style="margin-top:4px">'+starsHtml(sa.avg,sa.count)+'</div>'+
+  sa.recent.map(r=>{const rater=byId('accounts',r.accountId);return '<div class="kv"><span>'+starsHtml(r.stars,0)+' '+esc(r.comment||'')+'</span><span class="meta">'+esc(rater?rater.name:'')+'</span></div>'}).join('')+'</div>';
+  if(!own&&s)h+='<div class="rowbtns"><a class="btn" style="background:#1faa55;text-align:center;text-decoration:none" href="'+waLink(s.mobile,L('Assalamualaikum, Chashma Bazaar par aap ki post "'+l.title+'" dekhi. Kya ye abhi maujood hai?','Assalamualaikum, I saw your post "'+l.title+'" on Chashma Bazaar. Is it still available?'))+'">'+T('contactWa')+'</a><a class="btn ghost" style="text-align:center;text-decoration:none" href="tel:'+esc(s.mobile)+'">'+T('call')+'</a></div>';
+  if(!own&&isApproved()&&!all('sellerRatings').some(r=>r.listingId===id&&r.accountId===meId))
+    h+='<div class="panel"><h3>'+T('rateSeller')+'</h3><div class="ratepick">'+[1,2,3,4,5].map(n=>'<span onclick="pickStars('+n+')">★</span>').join('')+'</div><input type="text" id="rate-comment" maxlength="200" placeholder="'+L('Tabsara (ikhtiyari)','Comment (optional)')+'" style="margin-top:8px"><button class="btn sm" style="margin-top:9px" onclick="rateSeller(\''+id+'\')">'+T('save')+'</button></div>';
+  h+='<div class="note"><b>'+T('safety')+':</b> '+T('safetyText')+'</div>';
+  if(!own)h+='<div class="panel"><h3>'+T('report')+'</h3><input type="text" id="rep-reason" maxlength="300" placeholder="'+T('reportPh')+'"><button class="btn red sm" style="margin-top:9px" onclick="reportListing(\''+id+'\')">'+T('report')+'</button></div>';
+  openSheet(h);
+}
+function openRules(){
+  const rules=lang==='en'?RULES_EN:(lang==='ur'?RULES_UR:RULES);
+  openSheet('<span class="x" onclick="closeSheet()">×</span><h3>⚖ '+T('rules')+'</h3><ol class="rulesbox">'+rules.map(r=>'<li>'+esc(r)+'</li>').join('')+'</ol>');
+}
+function openBhao(){
+  const rates=all('rates');const cats=[...new Set(rates.map(r=>r.category))];
+  const stale=S.settings.ratesDate&&S.settings.ratesDate!==todayPKT();
+  let h='<span class="x" onclick="closeSheet()">×</span><h3>🧺 '+T('bhao')+'</h3><div class="meta">'+(S.settings.ratesDate||'')+'</div>'+(stale?'<div class="note err">'+T('bhaoStale')+'</div>':'');
+  cats.forEach(c=>{h+='<div class="panel"><h3>'+esc(c)+'</h3>'+rates.filter(r=>r.category===c).map(r=>{
+    let d='';if(r.prevPrice&&r.price){if(r.price>r.prevPrice)d=' <span style="color:var(--red);font-weight:700">▲ '+fmtRs(r.price-r.prevPrice)+'</span>';else if(r.price<r.prevPrice)d=' <span style="color:var(--green2);font-weight:700">▼ '+fmtRs(r.prevPrice-r.price)+'</span>'}
+    return '<div class="kv"><span>'+esc(r.item)+'</span><span><b>'+(r.price?fmtRs(r.price):'—')+'</b> / '+esc(r.unit)+d+'</span></div>'}).join('')+'</div>'});
+  openSheet(h);
+}
+function openKarigar(){
+  const f=karigarFilter;
+  let list=all('karigars').filter(k=>k.status==='approved');
+  if(f.trade!=='all')list=list.filter(k=>k.trade===f.trade);
+  if(f.area!=='all')list=list.filter(k=>k.area===f.area);
+  let h='<span class="x" onclick="closeSheet()">×</span><h3>🔧 '+T('karigarDir')+'</h3>'+
+  '<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px"><select onchange="karigarFilter.trade=this.value;openKarigar()"><option value="all">'+L('Sab kaam','All trades')+'</option>'+KARIGAR_CATS.map(t=>'<option'+(f.trade===t?' selected':'')+'>'+t+'</option>').join('')+'</select>'+
+  '<select onchange="karigarFilter.area=this.value;openKarigar()"><option value="all">'+T('allAreas')+'</option>'+AREAS.map(a=>'<option'+(f.area===a?' selected':'')+'>'+a+'</option>').join('')+'</select></div>'+
+  (list.length?list.map(k=>karigarFullRow(k)).join(''):'<div class="empty">'+T('noPosts')+'</div>');
+  if(isApproved()){
+    const mine=all('karigars').find(k=>k.accountId===meId);
+    if(mine)h+='<div class="panel"><h3>'+esc(mine.name)+' — '+esc(mine.trade)+'</h3><div class="meta">'+(mine.status==='approved'?T('statusLive'):T('statusPending'))+'</div><label class="chk"><input type="checkbox" '+(mine.availableToday?'checked':'')+' onchange="setAvail(this.checked)"><span>'+T('myAvail')+'</span></label></div>';
+    else h+='<div class="panel"><h3>'+T('regKarigar')+'</h3><label class="fl">'+T('fullName')+'</label><input type="text" id="kg-name" value="'+esc(me().name)+'"><label class="fl">'+L('Kaam','Trade')+'</label><select id="kg-trade">'+KARIGAR_CATS.map(t=>'<option>'+t+'</option>').join('')+'</select><label class="fl">'+T('area')+'</label><select id="kg-area">'+AREAS.map(a=>'<option'+(me().area===a?' selected':'')+'>'+a+'</option>').join('')+'</select><button class="btn" onclick="regKarigar()">'+T('sendReq')+'</button></div>';
+  }
+  openSheet(h);
+}
+function karigarFullRow(k){
+  const a=karigarAvg(k.id);
+  let h=karigarRow(k);
+  if(isApproved()&&k.accountId!==meId){
+    const my=all('karigarRatings').find(r=>r.karigarId===k.id&&r.accountId===meId);
+    h+='<div style="display:flex;gap:6px;align-items:center;padding:4px 2px"><span class="ratepick" style="font-size:19px">'+[1,2,3,4,5].map(n=>'<span class="'+(my&&n<=my.stars?'on':'')+'" onclick="rateKarigar(\''+k.id+'\','+n+')">★</span>').join('')+'</span><span class="meta">'+L('rating dein','rate')+'</span></div>';
+  }
+  return h;
+}
+async function rateKarigar(kid,stars){
+  const ex=all('karigarRatings').find(r=>r.karigarId===kid&&r.accountId===meId);
+  if(ex){ex.stars=stars;await DB.put('karigarRatings',ex)}else await DB.put('karigarRatings',{id:uid(),karigarId:kid,accountId:meId,stars,comment:'',createdAt:now()});
+  toast(L('Rating ka shukriya!','Thanks for rating!'));openKarigar();
+}
+async function setAvail(v){const k=all('karigars').find(k=>k.accountId===meId);if(k){k.availableToday=v;await DB.put('karigars',k);openKarigar()}}
+async function regKarigar(){
+  const name=$('#kg-name').value.trim();if(name.length<3)return toast(L('Naam likhein.','Enter name.'));
+  await DB.put('karigars',{id:uid(),accountId:meId,name,trade:$('#kg-trade').value,area:$('#kg-area').value,mobile:me().mobile,availableToday:true,status:'pending',createdAt:now()});
+  toast(L('Darkhwast bhej di gayi — admin approve karega.','Request sent — admin will approve.'));openKarigar();
+}
+function openAelaanat(){
+  const anns=all('announcements').filter(a=>a.status==='approved').sort((a,b)=>(b.pinned-a.pinned)||(b.createdAt-a.createdAt));
+  const tr=S.settings.transport||[];
+  let h='<span class="x" onclick="closeSheet()">×</span><h3>📢 '+T('announcements')+'</h3>'+(anns.length?anns.map(a=>annHtml(a)).join(''):'<div class="empty">'+T('noPosts')+'</div>');
+  h+='<div class="panel"><h3>🚌 '+T('transport')+'</h3>'+(tr.some(t=>t.timings)?tr.filter(t=>t.timings).map(t=>'<div class="kv"><span>'+esc(t.route)+'</span><span>🕐 '+esc(t.timings)+(t.note?' · '+esc(t.note):'')+'</span></div>').join(''):'<div class="meta">'+T('transportSoon')+'</div>')+'</div>';
+  if(isApproved())h+='<div class="panel"><h3>🔍 '+T('khoyaPaya')+'</h3><label class="fl">'+T('postTitle')+'</label><input type="text" id="an-title"><label class="fl">'+T('desc')+'</label><textarea id="an-body" maxlength="500"></textarea><label class="fl">'+T('area')+'</label><select id="an-area">'+AREAS.map(a=>'<option>'+a+'</option>').join('')+'</select><button class="btn" onclick="submitAnn()">'+T('sendReq')+'</button></div>';
+  openSheet(h);
+}
+async function submitAnn(){
+  const title=$('#an-title').value.trim();if(title.length<4)return toast(L('Title likhein.','Enter a title.'));
+  await DB.put('announcements',{id:uid(),kind:'lostfound',title,body:$('#an-body').value.trim(),area:$('#an-area').value,pinned:false,status:'pending',submittedBy:meId,createdAt:now()});
+  toast(L('Elan bhej diya gaya — admin approve karega.','Announcement sent for approval.'));openAelaanat();
+}
+function openDonors(){
+  if(!isApproved()){openSheet('<span class="x" onclick="closeSheet()">×</span><h3>🩸 '+T('donors')+'</h3><div class="note">'+T('donorNote')+' '+T('loginFirst')+'</div>');return}
+  const groups=['A+','A-','B+','B-','O+','O-','AB+','AB-'];
+  const donors=all('donors').sort((a,b)=>a.bloodGroup.localeCompare(b.bloodGroup));
+  const mine=donors.find(d=>d.accountId===meId);
+  let h='<span class="x" onclick="closeSheet()">×</span><h3>🩸 '+T('donors')+'</h3><div class="note">'+T('donorNote')+'</div>'+
+  (donors.length?donors.map(d=>{const a=byId('accounts',d.accountId);return '<div class="listrow"><span class="pill rej" style="font-size:13px">'+esc(d.bloodGroup)+'</span><div style="flex:1"><b>'+esc(a?a.name:'')+'</b><div class="meta">'+esc(d.area)+' · '+esc(d.mobile)+'</div></div><a class="btn sm" style="background:#1faa55;text-decoration:none" href="'+waLink(d.mobile,L('Assalamualaikum, khoon ki zaroorat hai. Kya aap donor ban sakte hain?','Assalamualaikum, blood is needed. Can you donate?'))+'">WhatsApp</a></div>'}).join(''):'<div class="empty">'+T('noPosts')+'</div>');
+  if(mine)h+='<button class="btn red" onclick="leaveDonor()">'+T('donorLeave')+'</button>';
+  else h+='<div class="panel"><h3>'+T('donorJoin')+'</h3><label class="fl">'+T('bloodGroup')+'</label><select id="dn-group">'+groups.map(g=>'<option>'+g+'</option>').join('')+'</select><label class="fl">'+T('area')+'</label><select id="dn-area">'+AREAS.map(a=>'<option'+(me().area===a?' selected':'')+'>'+a+'</option>').join('')+'</select><button class="btn" onclick="joinDonor()">'+T('save')+'</button></div>';
+  openSheet(h);
+}
+async function joinDonor(){await DB.put('donors',{id:uid(),accountId:meId,bloodGroup:$('#dn-group').value,area:$('#dn-area').value,mobile:me().mobile,createdAt:now()});toast(L('Shukriya! Naam shamil ho gaya.','Thank you! You are listed.'));openDonors()}
+async function leaveDonor(){const d=all('donors').find(d=>d.accountId===meId);if(d)await DB.del('donors',d.id);openDonors()}
+</script>
+<script>
+/* ================= ADMIN ================= */
+let adminRevealed=false;let titleTaps=[];
+$('#apptitle').addEventListener('click',()=>{const t=now();titleTaps=titleTaps.filter(x=>t-x<1600);titleTaps.push(t);if(titleTaps.length>=5){titleTaps=[];adminRevealed=true;go('profile');toast('Admin: PIN likhein')}});
+async function adminLogin(){
+  const pin=($('#adm-pin')||{}).value||'';
+  const h=await sha256('cb-admin-salt:'+pin);
+  if(h===S.settings.adminPinHash){adminOn=true;sessionStorage.setItem('cb-admin','1');toast('Admin login ho gaya');render()}
+  else toast(L('PIN ghalat hai.','Wrong PIN.'));
+}
+function adminHtml(){
+  const tabs=[['accounts','Accounts'],['posts','Posts'],['sellers','Sellers'],['featured','Numayan'],['shops','Shops'],['rates','Bhao'],['ann','Aelaanat'],['karigar','Karigar'],['reports','Reports'],['settings','Settings']];
+  let h='<div class="panel"><h3>🔐 '+T('admin')+'</h3><div class="atabs">'+tabs.map(t=>'<span class="atab'+(adminTab===t[0]?' on':'')+'" onclick="adminTab=\''+t[0]+'\';render()">'+t[1]+'</span>').join('')+'</div>';
+  if(adminTab==='accounts'){
+    const pend=all('accounts').filter(a=>a.status==='pending');
+    h+='<h3 style="margin-top:10px">Pending Accounts ('+pend.length+')</h3>'+(pend.length?pend.map(a=>'<div class="listrow"><div style="flex:1"><b>'+esc(a.name)+'</b><div class="meta">'+esc(a.mobile)+' · '+esc(a.area)+' · '+timeAgo(a.createdAt)+'</div></div><a class="btn sm" style="background:#1faa55;text-decoration:none" href="'+waLink(a.mobile,'Assalamualaikum, Chashma Bazaar admin hun.')+'">WA</a><button class="btn sm" onclick="admAccount(\''+a.id+'\',\'approved\')">Approve</button><button class="btn sm red" onclick="admAccount(\''+a.id+'\',\'rejected\')">Reject</button></div>').join(''):'<div class="empty">Koi pending account nahi.</div>');
+  }
+  if(adminTab==='posts'){
+    const pend=all('listings').filter(l=>l.status==='pending');
+    h+='<h3 style="margin-top:10px">Pending Posts ('+pend.length+')</h3>'+(pend.length?pend.map(l=>{const s=sellerOf(l);const dup=crossSellerDup(l);return '<div class="listrow"><div class="avatar">'+catIcon(l.category)+'</div><div style="flex:1"><b>'+esc(l.title)+'</b><div class="meta">'+priceLabel(l)+' · '+esc(s?s.name:'')+' · '+esc(l.area)+'</div><div style="font-size:12.5px">'+esc(l.desc||'')+'</div>'+(dup?'<div class="dupwarn">⚠ Mumkinah Duplicate — milti julti live post: <a href="#" onclick="openListing(\''+dup.id+'\');return false">'+esc(dup.title)+'</a></div>':'')+'<div style="display:flex;gap:6px;margin-top:6px"><button class="btn sm" onclick="admPost(\''+l.id+'\',\'live\')">Approve</button><button class="btn sm red" onclick="admPost(\''+l.id+'\',\'rejected\')">Reject</button></div></div></div>'}).join(''):'<div class="empty">Koi pending post nahi.</div>');
+    const live=all('listings').filter(l=>l.status==='live'||l.status==='sold');
+    h+='<h3 style="margin-top:12px">Sab Posts ('+live.length+')</h3>'+live.map(l=>'<div class="listrow"><div style="flex:1"><b>'+esc(l.title)+'</b> <span class="pill">'+l.status+'</span>'+(isFeatured(l)?' <span class="pill gold">★</span>':'')+(l.isDemo?' <span class="pill rej">DEMO</span>':'')+'<div class="meta">'+priceLabel(l)+' · '+esc(l.area)+'</div></div>'+(isFeatured(l)?'<button class="btn sm ghost" onclick="admFeature(\''+l.id+'\',false)">Unfeature</button>':'<button class="btn sm gold" onclick="admFeature(\''+l.id+'\',true)">Feature</button>')+'<button class="btn sm red" onclick="admDeletePost(\''+l.id+'\')">Delete</button></div>').join('');
+  }
+  if(adminTab==='sellers'){
+    const sellers=all('accounts').filter(a=>a.status==='approved'||a.status==='suspended');
+    h+='<h3 style="margin-top:10px">Sellers ('+sellers.length+')</h3>'+sellers.map(a=>'<div class="listrow"><div style="flex:1"><b>'+esc(a.name)+'</b>'+(a.trusted?' <span class="pill gold">★ Trusted</span>':'')+(a.status==='suspended'?' <span class="pill rej">Suspended</span>':'')+'<div class="meta">'+esc(a.mobile)+' · Credits: '+(a.featuredCredits||0)+((a.dupAttempts||0)>0?' · ⚠ '+a.dupAttempts+' duplicate koshishein':'')+'</div></div><button class="btn sm ghost" onclick="admTrusted(\''+a.id+'\')">'+(a.trusted?'Trusted off':'Trusted on')+'</button><button class="btn sm gold" onclick="admCredit(\''+a.id+'\')">+1 Credit</button>'+(a.status==='suspended'?'<button class="btn sm" onclick="admAccount(\''+a.id+'\',\'approved\')">Restore</button>':'<button class="btn sm red" onclick="admAccount(\''+a.id+'\',\'suspended\')">Suspend</button>')+'</div>').join('');
+  }
+  if(adminTab==='featured'){
+    const reqs=all('featureRequests').filter(r=>r.status==='pending');
+    h+='<h3 style="margin-top:10px">Numayan Darkhwastein ('+reqs.length+')</h3>'+(reqs.length?reqs.map(r=>{const l=byId('listings',r.listingId);const a=byId('accounts',r.accountId);return '<div class="listrow"><div style="flex:1"><b>'+esc(l?l.title:'')+'</b><div class="meta">'+esc(a?a.name:'')+' · '+r.days+' din · '+r.paidVia+(r.fee?' · '+fmtRs(r.fee):'')+'</div></div><button class="btn sm" onclick="admResolveFeature(\''+r.id+'\',true)">Approve</button><button class="btn sm red" onclick="admResolveFeature(\''+r.id+'\',false)">Reject</button></div>'}).join(''):'<div class="empty">Koi darkhwast nahi.</div>');
+    const act=activeFeatured();
+    h+='<h3 style="margin-top:12px">Abhi Numayan ('+act.length+'/'+S.settings.maxFeatured+')</h3>'+act.map(l=>'<div class="kv"><span>'+esc(l.title)+'</span><span>'+new Date(l.featuredUntil).toLocaleDateString('en-GB')+' <button class="btn sm ghost" onclick="admFeature(\''+l.id+'\',false)">Unfeature</button></span></div>').join('');
+    h+='<h3 style="margin-top:12px">Numayan Settings</h3><label class="chk"><input type="checkbox" id="fs-on" '+(S.settings.feeOn?'checked':'')+'><span>Fee ON (band = launch muft)</span></label><label class="fl">Fee 3 din (Rs.)</label><input type="number" id="fs-3" value="'+S.settings.fee3+'"><label class="fl">Fee 7 din (Rs.)</label><input type="number" id="fs-7" value="'+S.settings.fee7+'"><label class="fl">Zyada se zyada Numayan</label><input type="number" id="fs-max" value="'+S.settings.maxFeatured+'"><button class="btn" onclick="admFeatureSettings()">'+T('save')+'</button>';
+  }
+  if(adminTab==='shops'){
+    const pend=all('shops').filter(s=>s.status==='pending');const ok=all('shops').filter(s=>s.status==='approved');
+    h+='<h3 style="margin-top:10px">Pending Shops ('+pend.length+')</h3>'+pend.map(s=>'<div class="listrow"><div style="flex:1"><b>'+esc(s.name)+'</b><div class="meta">'+esc(s.category)+' · '+esc(s.area)+' · '+esc(s.whatsapp)+'</div></div><button class="btn sm" onclick="admShop(\''+s.id+'\',\'approved\')">Approve</button><button class="btn sm red" onclick="admShop(\''+s.id+'\',\'rejected\')">Reject</button></div>').join('');
+    h+='<h3 style="margin-top:12px">Approved Shops</h3>'+ok.map(s=>'<div class="kv"><span>'+esc(s.name)+'</span><button class="btn sm red" onclick="admDeleteShop(\''+s.id+'\')">Delete</button></div>').join('');
+    h+='<h3 style="margin-top:12px">Dukaan jodein</h3><label class="fl">'+T('shopName')+'</label><input type="text" id="as-name"><label class="fl">'+T('category')+'</label><input type="text" id="as-cat"><label class="fl">WhatsApp</label><input type="tel" id="as-wa"><button class="btn" onclick="admAddShop()">'+T('save')+'</button>';
+  }
+  if(adminTab==='rates'){
+    const rates=all('rates');
+    h+='<h3 style="margin-top:10px">Rozana Bhao Editor</h3><div id="rate-rows">'+rates.map((r,i)=>rateRowHtml(r,i)).join('')+'</div><button class="btn ghost" onclick="addRateRow()">+ Row</button><button class="btn" onclick="admSaveRates()">'+T('save')+'</button>';
+    const tr=S.settings.transport||[];
+    h+='<h3 style="margin-top:14px">Transport Editor</h3><div id="tr-rows">'+tr.map((t,i)=>'<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px"><input type="text" class="tr-route" value="'+esc(t.route)+'" placeholder="Route"><input type="text" class="tr-time" value="'+esc(t.timings)+'" placeholder="Timings"><input type="text" class="tr-note" value="'+esc(t.note||'')+'" placeholder="Note" style="grid-column:1/3"></div>').join('')+'</div><button class="btn" onclick="admSaveTransport()">'+T('save')+'</button>';
+  }
+  if(adminTab==='ann'){
+    const anns=all('announcements').sort((a,b)=>b.createdAt-a.createdAt);
+    h+='<h3 style="margin-top:10px">Naya Elan</h3><label class="fl">Qisam</label><select id="aa-kind"><option value="masjid">🕌 Masjid</option><option value="janaza">🤲 Janaza</option><option value="lostfound">🔍 Khoya-Paya</option><option value="bijli">💡 Bijli Bandish</option><option value="admission">🎓 Dakhla</option><option value="general">📢 Aam</option></select><label class="fl">'+T('postTitle')+'</label><input type="text" id="aa-title"><label class="fl">'+T('desc')+'</label><textarea id="aa-body"></textarea><label class="fl">'+T('area')+'</label><select id="aa-area">'+AREAS.map(a=>'<option>'+a+'</option>').join('')+'</select><label class="chk"><input type="checkbox" id="aa-pin"><span>Pin karein (upar dikhayein)</span></label><button class="btn" onclick="admPostAnn()">'+T('save')+'</button>';
+    h+='<h3 style="margin-top:12px">Sab Aelaanat</h3>'+anns.map(a=>'<div class="listrow"><div style="flex:1"><b>'+esc(a.title)+'</b> <span class="pill '+(a.status==='pending'?'pend':'')+'">'+a.status+'</span>'+(a.pinned?' 📌':'')+'<div class="meta">'+esc(a.kind)+' · '+timeAgo(a.createdAt)+'</div></div>'+(a.status==='pending'?'<button class="btn sm" onclick="admAnn(\''+a.id+'\',\'approved\')">Approve</button>':'')+'<button class="btn sm ghost" onclick="admPin(\''+a.id+'\')">'+(a.pinned?'Unpin':'Pin')+'</button><button class="btn sm red" onclick="admDeleteAnn(\''+a.id+'\')">Delete</button></div>').join('');
+  }
+  if(adminTab==='karigar'){
+    const pend=all('karigars').filter(k=>k.status==='pending');const ok=all('karigars').filter(k=>k.status==='approved');
+    h+='<h3 style="margin-top:10px">Karigar Darkhwastein ('+pend.length+')</h3>'+pend.map(k=>'<div class="listrow"><div style="flex:1"><b>'+esc(k.name)+'</b><div class="meta">'+esc(k.trade)+' · '+esc(k.area)+' · '+esc(k.mobile)+'</div></div><button class="btn sm" onclick="admKarigar(\''+k.id+'\',\'approved\')">Approve</button><button class="btn sm red" onclick="admKarigar(\''+k.id+'\',\'rejected\')">Reject</button></div>').join('');
+    h+='<h3 style="margin-top:12px">Approved Karigar</h3>'+ok.map(k=>{const a=karigarAvg(k.id);return '<div class="kv"><span>'+esc(k.name)+' · '+esc(k.trade)+' '+starsHtml(a.avg,a.count)+'</span><button class="btn sm red" onclick="admDeleteKarigar(\''+k.id+'\')">Remove</button></div>'}).join('');
+    const sr=all('sellerRatings').sort((a,b)=>b.createdAt-a.createdAt).slice(0,10);const kr=all('karigarRatings').sort((a,b)=>b.createdAt-a.createdAt).slice(0,10);
+    h+='<h3 style="margin-top:12px">Ratings (moderation)</h3>'+sr.map(r=>'<div class="kv"><span>Seller '+starsHtml(r.stars,0)+' '+esc(r.comment||'')+'</span><button class="btn sm red" onclick="admDeleteRating(\'sellerRatings\',\''+r.id+'\')">Delete</button></div>').join('')+kr.map(r=>'<div class="kv"><span>Karigar '+starsHtml(r.stars,0)+' '+esc(r.comment||'')+'</span><button class="btn sm red" onclick="admDeleteRating(\'karigarRatings\',\''+r.id+'\')">Delete</button></div>').join('');
+  }
+  if(adminTab==='reports'){
+    const reps=all('reports').sort((a,b)=>b.createdAt-a.createdAt);
+    h+='<h3 style="margin-top:10px">Reports ('+reps.length+')</h3>'+(reps.length?reps.map(r=>{const l=byId('listings',r.listingId);return '<div class="listrow"><div style="flex:1"><b>'+esc(l?l.title:'(deleted)')+'</b><div style="font-size:12.5px">'+esc(r.reason)+'</div><div class="meta">'+timeAgo(r.createdAt)+'</div></div>'+(l?'<button class="btn sm red" onclick="admDeletePost(\''+l.id+'\')">Post Delete</button>':'')+'<button class="btn sm ghost" onclick="admDismissReport(\''+r.id+'\')">Dismiss</button></div>'}).join(''):'<div class="empty">Koi report nahi.</div>');
+  }
+  if(adminTab==='settings'){
+    h+='<h3 style="margin-top:10px">Admin PIN badlein</h3><label class="fl">Naya PIN (kam se kam 4)</label><input type="password" id="np-pin"><button class="btn gold" onclick="admChangePin()">'+T('save')+'</button>'+
+    '<div class="note">Backend mode: <b>'+DB.mode+'</b>'+(DB.mode==='local'?'<br>Firebase config lagne par sab phones par wohi data hoga.':'')+'</div>'+
+    '<button class="btn ghost" onclick="adminOn=false;sessionStorage.removeItem(\'cb-admin\');render()">Admin Logout</button>';
+  }
+  return h+'</div>';
+}
+function rateRowHtml(r,i){return '<div class="rate-row" style="display:grid;grid-template-columns:1fr 1fr 70px 60px;gap:5px;margin-top:6px"><input type="text" class="rr-cat" value="'+esc(r?r.category:'')+'" placeholder="Category"><input type="text" class="rr-item" value="'+esc(r?r.item:'')+'" placeholder="Item"><input type="number" class="rr-price" value="'+(r?r.price:'')+'" placeholder="Rs."><input type="text" class="rr-unit" value="'+esc(r?r.unit:'')+'" placeholder="Unit"></div>'}
+function addRateRow(){$('#rate-rows').insertAdjacentHTML('beforeend',rateRowHtml(null,0))}
+async function admAccount(id,status){
+  const a=byId('accounts',id);if(!a)return;
+  const wasPending=a.status==='pending';a.status=status;
+  if(status==='approved'&&wasPending){
+    const approvedCount=all('accounts').filter(x=>x.status==='approved').length;
+    if(!a.founding&&approvedCount<=100){a.founding=true;a.featuredCredits=(a.featuredCredits||0)+1}
+    if(a.referredBy&&!a.referralRewarded){const inv=byId('accounts',a.referredBy);if(inv){inv.featuredCredits=(inv.featuredCredits||0)+1;await DB.put('accounts',inv)}a.referralRewarded=true}
+  }
+  await DB.put('accounts',a);toast('Account: '+status);render();
+}
+async function admTrusted(id){const a=byId('accounts',id);a.trusted=!a.trusted;await DB.put('accounts',a);render()}
+async function admCredit(id){const a=byId('accounts',id);a.featuredCredits=(a.featuredCredits||0)+1;await DB.put('accounts',a);toast('+1 credit');render()}
+async function admPost(id,status){const l=byId('listings',id);l.status=status;await DB.put('listings',l);toast('Post: '+status);render()}
+async function admDeletePost(id){if(!confirm('Post delete kar dein?'))return;await DB.del('listings',id);render()}
+async function admFeature(id,on){const l=byId('listings',id);l.featured=on;l.featuredUntil=on?now()+86400000*7:null;await DB.put('listings',l);render()}
+async function admResolveFeature(id,ok){
+  const r=byId('featureRequests',id);if(!r)return;
+  if(ok){
+    if(activeFeatured().length>=S.settings.maxFeatured)return toast('Numayan jagahen bhari hain.');
+    const l=byId('listings',r.listingId);if(l){l.featured=true;l.featuredUntil=now()+86400000*r.days;await DB.put('listings',l)}
+    r.status='approved';
+  }else{
+    r.status='rejected';
+    if(r.paidVia==='credit'){const a=byId('accounts',r.accountId);if(a){a.featuredCredits=(a.featuredCredits||0)+1;await DB.put('accounts',a)}}
+  }
+  await DB.put('featureRequests',r);render();
+}
+async function admFeatureSettings(){S.settings.feeOn=$('#fs-on').checked;S.settings.fee3=+$('#fs-3').value||100;S.settings.fee7=+$('#fs-7').value||200;S.settings.maxFeatured=+$('#fs-max').value||5;await DB.putSettings(S.settings);toast('Settings save ho gayin');render()}
+async function admShop(id,status){const s=byId('shops',id);s.status=status;await DB.put('shops',s);render()}
+async function admDeleteShop(id){await DB.del('shops',id);render()}
+async function admAddShop(){const name=$('#as-name').value.trim();if(name.length<3)return toast('Naam likhein');await DB.put('shops',{id:uid(),name,category:$('#as-cat').value.trim(),area:'Chashma Colony',whatsapp:$('#as-wa').value.trim(),desc:'',requestedBy:null,status:'approved',createdAt:now()});render()}
+async function admSaveRates(){
+  const rows=[...document.querySelectorAll('.rate-row')];
+  const old={};all('rates').forEach(r=>old[r.category+'|'+r.item]=r.price);
+  for(const r of all('rates'))await DB.del('rates',r.id);
+  for(const row of rows){
+    const cat=row.querySelector('.rr-cat').value.trim(),item=row.querySelector('.rr-item').value.trim(),price=+row.querySelector('.rr-price').value||0,unit=row.querySelector('.rr-unit').value.trim();
+    if(!cat||!item)continue;
+    const prev=old[cat+'|'+item];
+    await DB.put('rates',{id:uid(),category:cat,item,price,prevPrice:(prev&&prev!==price)?prev:null,unit,updatedAt:now()});
+  }
+  S.settings.ratesDate=todayPKT();await DB.putSettings(S.settings);toast('Bhao save ho gaye');render();
+}
+async function admSaveTransport(){
+  const routes=[...document.querySelectorAll('.tr-route')].map((el,i)=>({route:el.value.trim(),timings:document.querySelectorAll('.tr-time')[i].value.trim(),note:document.querySelectorAll('.tr-note')[i].value.trim()})).filter(t=>t.route);
+  S.settings.transport=routes;await DB.putSettings(S.settings);toast('Transport save ho gaya');render();
+}
+async function admPostAnn(){const title=$('#aa-title').value.trim();if(title.length<3)return toast('Title likhein');await DB.put('announcements',{id:uid(),kind:$('#aa-kind').value,title,body:$('#aa-body').value.trim(),area:$('#aa-area').value,pinned:$('#aa-pin').checked,status:'approved',submittedBy:null,createdAt:now()});render()}
+async function admAnn(id,status){const a=byId('announcements',id);a.status=status;await DB.put('announcements',a);render()}
+async function admPin(id){const a=byId('announcements',id);a.pinned=!a.pinned;await DB.put('announcements',a);render()}
+async function admDeleteAnn(id){await DB.del('announcements',id);render()}
+async function admKarigar(id,status){const k=byId('karigars',id);k.status=status;await DB.put('karigars',k);render()}
+async function admDeleteKarigar(id){await DB.del('karigars',id);render()}
+async function admDeleteRating(coll,id){await DB.del(coll,id);render()}
+async function admDismissReport(id){await DB.del('reports',id);render()}
+async function admChangePin(){const p=$('#np-pin').value.trim();if(p.length<4)return toast('PIN kam se kam 4 haroof ka ho');S.settings.adminPinHash=await sha256('cb-admin-salt:'+p);await DB.putSettings(S.settings);toast('Admin PIN badal gaya');render()}
+
+/* ================= UPDATE CHECK + INIT ================= */
+async function checkUpdate(){
+  if(!VERSION_JSON_URL)return;
+  try{
+    let txt='';
+    if(window.AndroidBridge&&AndroidBridge.fetchVersionJson)txt=AndroidBridge.fetchVersionJson(VERSION_JSON_URL);
+    if(!txt){const r=await fetch(VERSION_JSON_URL);txt=await r.text()}
+    const j=JSON.parse(txt);
+    if(j.versionCode>CURRENT_VERSION_CODE){
+      const b=$('#updbanner');b.style.display='block';
+      const url='https://drive.usercontent.google.com/download?id='+j.apkFileId+'&export=download&confirm=t';
+      b.innerHTML='⬆ Nayi update aa gayi hai (v'+esc(j.versionName||'')+') — <a href="'+url+'" style="color:#3d2f00;font-weight:900">Update karein</a>'+(j.notes?'<div style="font-weight:500;font-size:12.5px">'+esc(j.notes)+'</div>':'');
+    }
+  }catch(e){}
+}
+(async function init(){
+  await DB.init();
+  render();
+  checkUpdate();
+  setTimeout(()=>{const lc=$('#loadcard');lc.style.opacity='0';setTimeout(()=>lc.style.display='none',450)},700);
+  // Test hooks (used for automated screenshots; no privileged shortcuts)
+  window.CB={go,openListing,openRules,openBhao,openKarigar,openAelaanat,openDonors,adminLogin,render,state:()=>S,setView:v=>{view=v;render()},revealAdmin:()=>{adminRevealed=true;go('profile')}};
+})();
+</script>
+</body>
+</html>
