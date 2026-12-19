@@ -1,0 +1,646 @@
+rules_version = '2';
+
+// ============================================================
+// Chashma Bazaar — Firestore Rules PHASE 2 (v1.4, asal taala)
+// Lagana: Firebase Console -> Firestore Database -> Rules ->
+// purani rules hata kar ye paste karein -> Publish.
+// TARTIB: pehle APK v1.4 publish karein, PHIR ye rules —
+// purani app (v1.3) in rules par nahi chalegi.
+//
+// PHASE 2 kya karta hai (Firebase Auth ke sath):
+//  - Har member ki asal pehchan: email = <mobile>@chashmabazaar.app,
+//    password = 6-digit PIN. Admin: hhamzaa644@gmail.com.
+//  - Account sirf apna banta hai (authUid + email-number match),
+//    status hamesha pending. Khud ko approve/trusted/credits — band.
+//  - Member sirf apna naam/ilaqa badal sakta hai. Credit sirf -1,
+//    wo bhi nayi featureRequest ke badle (proof lazmi).
+//  - Ad sirf approved member, apne naam par; live sirf trusted ka
+//    ya admin approve kare. Featured sirf admin.
+//  - Rates/settings sirf admin. Reports sirf admin parh sakta hai.
+//  - Donor ka NUMBER alag collection (donorContacts) mein hai jo
+//    sirf approved members parh sakte hain. Naam/blood group sab ko.
+//  - Notices/favorites sirf apne. Ratings apni, khud ko rating band.
+//  - Purane (v1.3) accounts: sahi email wala Auth user ek dafa
+//    authUid jod kar pinHash/pinSalt hata sakta hai (migration).
+//    Us ke baad PIN sirf Firebase Auth ke paas hai, data mein nahi.
+//  - PIN reset: admin pinResets mein aarzi PIN ka hash rakhta hai
+//    (24 ghante, ek dafa); member naya Auth account (alias email)
+//    bana kar batch mein authUid badalta hai — rules getAfter se
+//    jaanchti hain ke aarzi PIN usi batch mein used hua.
+//
+// Note: accounts parhna sab ke liye khula hai kyunke seller ka
+// naam/number ad par rabte (WhatsApp/Call) ke liye waisay hi
+// public hai. PIN doc mein hota hi nahi (Auth mein hai).
+// ============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function s(v, max) { return v is string && v.size() <= max; }
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn() && request.auth.token.email == 'hhamzaa644@gmail.com';
+    }
+    function emailFor(mobile) { return mobile + '@chashmabazaar.app'; }
+    function acctPath(id) { return /databases/$(database)/documents/accounts/$(id); }
+    function acctExists(id) { return exists(acctPath(id)); }
+    function acct(id) { return get(acctPath(id)).data; }
+    function hasAcct() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/uidMap/$(request.auth.uid));
+    }
+    function myAcctId() {
+      return get(/databases/$(database)/documents/uidMap/$(request.auth.uid)).data.accountId;
+    }
+    function myAcct() { return acct(myAcctId()); }
+    function isMember() { return hasAcct(); }
+    function isApproved() { return hasAcct() && myAcct().status == 'approved'; }
+    function isMine(id) { return hasAcct() && myAcctId() == id; }
+    function settingsData() {
+      return exists(/databases/$(database)/documents/settings/main)
+        ? get(/databases/$(database)/documents/settings/main).data
+        : {'feeOn': false, 'fee3': 100, 'fee7': 200};
+    }
+    // Credit -1 ka proof: nayi pending featureRequest (paidVia credit)
+    // jo is member ki ho, aur wohi request dobara istemal na ho.
+    function creditProof(oldReq, newReq) {
+      return newReq is string
+        && oldReq != newReq
+        && exists(/databases/$(database)/documents/featureRequests/$(newReq))
+        && get(/databases/$(database)/documents/featureRequests/$(newReq)).data.accountId == myAcctId()
+        && get(/databases/$(database)/documents/featureRequests/$(newReq)).data.paidVia == 'credit'
+        && get(/databases/$(database)/documents/featureRequests/$(newReq)).data.status == 'pending';
+    }
+    function listingShape(d) {
+      return d.type in ['sell', 'want', 'free', 'rent']
+        && d.category in ['mobile', 'vehicle', 'janwar', 'ghar', 'property', 'jobs', 'services', 'electronics', 'others']
+        && s(d.title, 90) && d.title.size() >= 3
+        && s(d.desc, 2000)
+        && s(d.area, 40)
+        && d.photos is list && d.photos.size() <= 4
+        && (d.price == null
+            || (d.price is number && d.price >= 0 && d.price <= 100000000))
+        && d.get('isDemo', false) == false;
+    }
+
+    // ---------- UID MAP (Auth uid -> accountId) ----------
+    match /uidMap/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow create: if signedIn() && request.auth.uid == uid
+        && acctExists(request.resource.data.accountId)
+        && (acct(request.resource.data.accountId).authUid == request.auth.uid
+            || getAfter(acctPath(request.resource.data.accountId)).data.authUid == request.auth.uid);
+      allow update: if false;
+      // PIN reset ke baad purani mapping naye malik ke batch mein hat ti hai
+      allow delete: if isAdmin()
+        || (signedIn() && uid != request.auth.uid
+          && acctExists(resource.data.accountId)
+          && getAfter(acctPath(resource.data.accountId)).data.authUid == request.auth.uid);
+    }
+
+    // ---------- ACCOUNTS ----------
+    match /accounts/{id} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.authUid == request.auth.uid
+        && request.auth.token.email == emailFor(request.resource.data.mobile)
+        && request.resource.data.status == 'pending'
+        && request.resource.data.trusted == false
+        && request.resource.data.featuredCredits == 0
+        && request.resource.data.founding == false
+        && request.resource.data.referralRewarded == false
+        && request.resource.data.dupAttempts == 0
+        && request.resource.data.mobile.matches('^03[0-9]{9}$')
+        && s(request.resource.data.name, 60) && request.resource.data.name.size() >= 3
+        && s(request.resource.data.get('firstName', ''), 30)
+        && s(request.resource.data.get('lastName', ''), 30)
+        && s(request.resource.data.area, 40)
+        && s(request.resource.data.get('photo', ''), 90000)
+        && s(request.resource.data.referralCode, 12)
+        && request.resource.data.get('isDemo', false) == false
+        && !('pinHash' in request.resource.data)
+        && !('pinSalt' in request.resource.data)
+        && (request.resource.data.referredBy == null
+            || acctExists(request.resource.data.referredBy));
+      allow update: if
+        // ADMIN: approve/reject/suspend/trusted/credits/founding.
+        // Pehchan (mobile, createdAt, authUid) fix rehti hai.
+        (isAdmin()
+          && request.resource.data.mobile == resource.data.mobile
+          && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.get('authUid', null) == resource.data.get('authUid', null)
+          && request.resource.data.get('authEmail', null) == resource.data.get('authEmail', null)
+          && request.resource.data.status in ['pending', 'approved', 'rejected', 'suspended']
+          && request.resource.data.featuredCredits is int
+          && request.resource.data.featuredCredits >= 0
+          && request.resource.data.featuredCredits <= 1000
+          && s(request.resource.data.name, 60)
+          && s(request.resource.data.get('firstName', ''), 30)
+          && s(request.resource.data.get('lastName', ''), 30)
+          && s(request.resource.data.area, 40)
+          && s(request.resource.data.get('photo', ''), 90000))
+        // MIGRATION: purana account (authUid nahi hai) — usi number ke
+        // email wala Auth user authUid jodta hai aur pinHash/pinSalt
+        // hatata hai. Baqi sab kuch bilkul waisa hi.
+        || (signedIn()
+          && !('authUid' in resource.data)
+          && request.resource.data.authUid == request.auth.uid
+          && request.auth.token.email == emailFor(resource.data.mobile)
+          && !('pinHash' in request.resource.data)
+          && !('pinSalt' in request.resource.data)
+          && request.resource.data.mobile == resource.data.mobile
+          && request.resource.data.status == resource.data.status
+          && request.resource.data.trusted == resource.data.trusted
+          && request.resource.data.featuredCredits == resource.data.featuredCredits
+          && request.resource.data.founding == resource.data.founding
+          && request.resource.data.dupAttempts == resource.data.dupAttempts
+          && request.resource.data.referralCode == resource.data.referralCode
+          && request.resource.data.referralRewarded == resource.data.referralRewarded
+          && request.resource.data.get('referredBy', null) == resource.data.get('referredBy', null)
+          && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.name == resource.data.name
+          && s(request.resource.data.get('firstName', ''), 30)
+          && s(request.resource.data.get('lastName', ''), 30)
+          && request.resource.data.area == resource.data.area)
+        // PIN RESET: admin ka diya aarzi PIN (pinResets) active ho to
+        // naya Auth user (alias email <mobile>.r<rand>@chashmabazaar.app)
+        // sirf authUid/authEmail badal sakta hai aur purana
+        // pinHash/pinSalt HATA sakta hai (purana pre-Auth account bhi
+        // isi raaste se migrate hota hai; pinHash lagana mana hai) —
+        // aur usi batch mein pinResets.used true hona lazmi hai
+        // (getAfter jaanch). Aarzi PIN ka hash match app karti hai;
+        // hash iterated hai, PIN 24 ghante aur sirf ek dafa chalta hai.
+        || (signedIn()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['authUid', 'authEmail', 'pinHash', 'pinSalt'])
+          && !('pinHash' in request.resource.data)
+          && !('pinSalt' in request.resource.data)
+          && request.resource.data.authUid == request.auth.uid
+          && resource.data.get('authUid', null) != request.auth.uid
+          && request.auth.token.email == request.resource.data.authEmail
+          && request.resource.data.authEmail.matches('^03[0-9]{9}\\.r[a-z0-9]{6,}@chashmabazaar\\.app$')
+          && request.resource.data.authEmail.split('.r')[0] == resource.data.mobile
+          && exists(/databases/$(database)/documents/pinResets/$(id))
+          && get(/databases/$(database)/documents/pinResets/$(id)).data.used == false
+          && get(/databases/$(database)/documents/pinResets/$(id)).data.exp > request.time.toMillis()
+          && getAfter(/databases/$(database)/documents/pinResets/$(id)).data.used == true)
+        // MEMBER apna account: naam/ilaqa; dupAttempts sirf +1;
+        // credit sirf -1 nayi featureRequest ke proof ke sath.
+        || (isMine(id)
+          && request.resource.data.mobile == resource.data.mobile
+          && request.resource.data.authUid == resource.data.authUid
+          && request.resource.data.get('authEmail', null) == resource.data.get('authEmail', null)
+          && request.resource.data.status == resource.data.status
+          && request.resource.data.trusted == resource.data.trusted
+          && request.resource.data.founding == resource.data.founding
+          && request.resource.data.referralCode == resource.data.referralCode
+          && request.resource.data.referralRewarded == resource.data.referralRewarded
+          && request.resource.data.get('referredBy', null) == resource.data.get('referredBy', null)
+          && request.resource.data.createdAt == resource.data.createdAt
+          && s(request.resource.data.name, 60) && request.resource.data.name.size() >= 3
+          && s(request.resource.data.get('firstName', ''), 30)
+          && s(request.resource.data.get('lastName', ''), 30)
+          && s(request.resource.data.area, 40)
+          && s(request.resource.data.get('photo', ''), 90000)
+          && !('pinHash' in request.resource.data)
+          && !('pinSalt' in request.resource.data)
+          && request.resource.data.dupAttempts >= resource.data.dupAttempts
+          && request.resource.data.dupAttempts <= resource.data.dupAttempts + 1
+          && (request.resource.data.featuredCredits == resource.data.featuredCredits
+              || (request.resource.data.featuredCredits == resource.data.featuredCredits - 1
+                  && request.resource.data.featuredCredits >= 0
+                  && creditProof(resource.data.get('lastCreditReq', null),
+                                 request.resource.data.get('lastCreditReq', null)))));
+      allow delete: if false;
+    }
+
+    // ---------- LISTINGS (ads) ----------
+    match /listings/{id} {
+      allow read: if true;
+      allow create: if isApproved()
+        && request.resource.data.accountId == myAcctId()
+        && (request.resource.data.status == 'pending'
+            || (request.resource.data.status == 'live' && myAcct().trusted == true))
+        && request.resource.data.featured == false
+        && listingShape(request.resource.data);
+      allow update: if
+        // ADMIN: approve/reject/featured — malik aur createdAt fix.
+        (isAdmin()
+          && request.resource.data.accountId == resource.data.accountId
+          && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.status in ['pending', 'live', 'sold', 'rejected']
+          && listingShape(request.resource.data))
+        // MALIK: edit (pending ya trusted-live), sold mark.
+        // Featured/featuredUntil admin ke hain; dupFlag saaf nahi kar sakta.
+        || (isApproved() && isMine(resource.data.accountId)
+          && request.resource.data.accountId == resource.data.accountId
+          && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.featured == resource.data.featured
+          && request.resource.data.get('featuredUntil', null) == resource.data.get('featuredUntil', null)
+          && (request.resource.data.status == 'pending'
+              || (request.resource.data.status == 'live' && myAcct().trusted == true)
+              || request.resource.data.status == 'sold')
+          && (resource.data.get('dupFlag', false) == false
+              || request.resource.data.get('dupFlag', false) == true)
+          && listingShape(request.resource.data));
+      allow delete: if isAdmin() || isMine(resource.data.accountId);
+    }
+
+    // ---------- SHOPS ----------
+    match /shops/{id} {
+      allow read: if true;
+      allow create: if
+        (isAdmin()
+          && request.resource.data.status in ['pending', 'approved']
+          && s(request.resource.data.name, 80)
+          && s(request.resource.data.category, 60)
+          && s(request.resource.data.desc, 300)
+          && s(request.resource.data.whatsapp, 20)
+          && s(request.resource.data.get('photo', ''), 90000))
+        || (isApproved()
+          && request.resource.data.status == 'pending'
+          && request.resource.data.requestedBy == myAcctId()
+          && s(request.resource.data.name, 80)
+          && s(request.resource.data.category, 60)
+          && s(request.resource.data.desc, 300)
+          && s(request.resource.data.whatsapp, 20)
+          && s(request.resource.data.get('photo', ''), 90000));
+      allow update: if
+        (isAdmin()
+          && request.resource.data.status in ['pending', 'approved', 'rejected']
+          && s(request.resource.data.name, 80)
+          && s(request.resource.data.desc, 300)
+          && s(request.resource.data.get('photo', ''), 90000))
+        // dukaan ka malik sirf apni dukaan ki tasveer badal sakta hai
+        || (isApproved() && isMine(resource.data.get('requestedBy', ''))
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['photo'])
+          && s(request.resource.data.get('photo', ''), 90000));
+      allow delete: if isAdmin();
+    }
+
+    // ---------- KARIGARS ----------
+    match /karigars/{id} {
+      allow read: if true;
+      allow create: if isApproved()
+        && request.resource.data.accountId == myAcctId()
+        && request.resource.data.status == 'pending'
+        && s(request.resource.data.name, 60)
+        && s(request.resource.data.trade, 40)
+        && request.resource.data.mobile.matches('^03[0-9]{9}$');
+      allow update: if
+        (isAdmin()
+          && request.resource.data.accountId == resource.data.accountId
+          && request.resource.data.status in ['pending', 'approved', 'rejected'])
+        || (isMine(resource.data.accountId)
+          && request.resource.data.accountId == resource.data.accountId
+          && request.resource.data.status == resource.data.status
+          && s(request.resource.data.name, 60)
+          && s(request.resource.data.trade, 40)
+          && request.resource.data.mobile.matches('^03[0-9]{9}$'));
+      allow delete: if isAdmin();
+    }
+
+    // ---------- RATINGS ----------
+    match /sellerRatings/{id} {
+      allow read: if true;
+      allow create: if isApproved()
+        && request.resource.data.accountId == myAcctId()
+        && request.resource.data.sellerId != myAcctId()
+        && acctExists(request.resource.data.sellerId)
+        && exists(/databases/$(database)/documents/listings/$(request.resource.data.listingId))
+        && get(/databases/$(database)/documents/listings/$(request.resource.data.listingId)).data.accountId == request.resource.data.sellerId
+        && request.resource.data.stars is int
+        && request.resource.data.stars >= 1 && request.resource.data.stars <= 5
+        && s(request.resource.data.comment, 500)
+        && !('replyText' in request.resource.data);
+      allow update: if isAdmin()
+        || (isMine(resource.data.accountId)
+          && request.resource.data.accountId == resource.data.accountId
+          && request.resource.data.sellerId == resource.data.sellerId
+          && request.resource.data.listingId == resource.data.listingId
+          && request.resource.data.stars is int
+          && request.resource.data.stars >= 1 && request.resource.data.stars <= 5
+          && s(request.resource.data.comment, 500)
+          && request.resource.data.get('replyText', '') == resource.data.get('replyText', ''))
+        // bechne wala apne comment ka jawab de sakta hai (sirf reply fields)
+        || (isApproved() && resource.data.sellerId == myAcctId()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['replyText', 'replyAt'])
+          && s(request.resource.data.replyText, 500));
+      allow delete: if isAdmin() || isMine(resource.data.accountId);
+    }
+    match /karigarRatings/{id} {
+      allow read: if true;
+      allow create: if isApproved()
+        && request.resource.data.accountId == myAcctId()
+        && exists(/databases/$(database)/documents/karigars/$(request.resource.data.karigarId))
+        && get(/databases/$(database)/documents/karigars/$(request.resource.data.karigarId)).data.accountId != myAcctId()
+        && request.resource.data.stars is int
+        && request.resource.data.stars >= 1 && request.resource.data.stars <= 5
+        && s(request.resource.data.get('comment', ''), 500)
+        && !('replyText' in request.resource.data);
+      allow update: if isAdmin()
+        || (isMine(resource.data.accountId)
+          && request.resource.data.accountId == resource.data.accountId
+          && request.resource.data.karigarId == resource.data.karigarId
+          && request.resource.data.stars is int
+          && request.resource.data.stars >= 1 && request.resource.data.stars <= 5
+          && s(request.resource.data.get('comment', ''), 500)
+          && request.resource.data.get('replyText', '') == resource.data.get('replyText', ''))
+        // karigar apne comment ka jawab de sakta hai (sirf reply fields)
+        || (isApproved()
+          && get(/databases/$(database)/documents/karigars/$(resource.data.karigarId)).data.accountId == myAcctId()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['replyText', 'replyAt'])
+          && s(request.resource.data.replyText, 500));
+      allow delete: if isAdmin() || isMine(resource.data.accountId);
+    }
+
+    // ---------- RATES (rozana bhao) — sirf admin ----------
+    match /rates/{id} {
+      allow read: if true;
+      allow create, update: if isAdmin()
+        && s(request.resource.data.category, 40)
+        && s(request.resource.data.item, 60)
+        && s(request.resource.data.unit, 20)
+        && request.resource.data.price is number
+        && request.resource.data.price >= 0
+        && request.resource.data.price <= 10000000;
+      allow delete: if isAdmin();
+    }
+
+    // ---------- ANNOUNCEMENTS ----------
+    match /announcements/{id} {
+      allow read: if true;
+      allow create: if
+        (isAdmin()
+          && request.resource.data.status in ['pending', 'approved']
+          && s(request.resource.data.title, 120)
+          && s(request.resource.data.body, 2000))
+        || (isApproved()
+          && request.resource.data.status == 'pending'
+          && request.resource.data.pinned == false
+          && request.resource.data.submittedBy == myAcctId()
+          && s(request.resource.data.title, 120)
+          && s(request.resource.data.body, 2000));
+      allow update: if isAdmin()
+        && request.resource.data.status in ['pending', 'approved', 'rejected']
+        && s(request.resource.data.title, 120)
+        && s(request.resource.data.body, 2000);
+      allow delete: if isAdmin();
+    }
+
+    // ---------- DONORS (naam/group public, number donorContacts mein) ----------
+    match /donors/{id} {
+      allow read: if true;
+      allow create: if isApproved()
+        && request.resource.data.accountId == myAcctId()
+        && !('mobile' in request.resource.data)
+        && request.resource.data.bloodGroup in ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-']
+        && s(request.resource.data.area, 40);
+      allow update: if false;
+      allow delete: if isAdmin() || isMine(resource.data.accountId);
+    }
+    match /donorContacts/{id} {
+      allow read: if isAdmin() || isApproved();
+      allow create: if isApproved()
+        && request.resource.data.accountId == myAcctId()
+        && request.resource.data.mobile.matches('^03[0-9]{9}$')
+        && exists(/databases/$(database)/documents/donors/$(request.resource.data.donorId))
+        && get(/databases/$(database)/documents/donors/$(request.resource.data.donorId)).data.accountId == myAcctId();
+      allow update: if isMine(resource.data.accountId)
+        && request.resource.data.accountId == resource.data.accountId
+        && request.resource.data.donorId == resource.data.donorId
+        && request.resource.data.mobile.matches('^03[0-9]{9}$');
+      allow delete: if isAdmin() || isMine(resource.data.accountId);
+    }
+
+    // ---------- REPORTS — parhna sirf admin ----------
+    match /reports/{id} {
+      allow read: if isAdmin();
+      allow create: if isApproved()
+        && request.resource.data.reporterAccountId == myAcctId()
+        && s(request.resource.data.reason, 500)
+        && ((request.resource.data.get('listingId', '') != ''
+              && exists(/databases/$(database)/documents/listings/$(request.resource.data.listingId)))
+            || (request.resource.data.get('threadId', '') != ''
+              && exists(/databases/$(database)/documents/threads/$(request.resource.data.threadId))
+              && (get(/databases/$(database)/documents/threads/$(request.resource.data.threadId)).data.buyerId == myAcctId()
+                  || get(/databases/$(database)/documents/threads/$(request.resource.data.threadId)).data.sellerId == myAcctId())));
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    // ---------- FEATURE REQUESTS ----------
+    match /featureRequests/{id} {
+      allow read: if isAdmin() || isMine(resource.data.accountId);
+      allow create: if isApproved()
+        && request.resource.data.accountId == myAcctId()
+        && request.resource.data.status == 'pending'
+        && request.resource.data.days in [3, 7]
+        && exists(/databases/$(database)/documents/listings/$(request.resource.data.listingId))
+        && get(/databases/$(database)/documents/listings/$(request.resource.data.listingId)).data.accountId == myAcctId()
+        && get(/databases/$(database)/documents/listings/$(request.resource.data.listingId)).data.status == 'live'
+        && ((request.resource.data.paidVia == 'credit'
+              && request.resource.data.fee == 0
+              && myAcct().featuredCredits > 0)
+            || (request.resource.data.paidVia == 'free'
+              && request.resource.data.fee == 0
+              && settingsData().feeOn == false)
+            || (request.resource.data.paidVia == 'payment'
+              && settingsData().feeOn == true
+              && request.resource.data.fee == (request.resource.data.days == 7 ? settingsData().fee7 : settingsData().fee3)));
+      allow update: if isAdmin()
+        && request.resource.data.status in ['pending', 'approved', 'rejected']
+        && request.resource.data.fee == resource.data.fee
+        && request.resource.data.days == resource.data.days
+        && request.resource.data.listingId == resource.data.listingId
+        && request.resource.data.accountId == resource.data.accountId;
+      allow delete: if false;
+    }
+
+    // ---------- NOTICES (alerts) — sirf apne ----------
+    match /notices/{id} {
+      allow read: if isMine(resource.data.accountId);
+      allow create: if (isApproved() || isAdmin())
+        && request.resource.data.seen == false
+        && s(request.resource.data.text, 500)
+        && s(request.resource.data.kind, 30)
+        && s(request.resource.data.get('threadId', ''), 80)
+        && acctExists(request.resource.data.accountId);
+      // sirf "parh liya" (seen false -> true), aur kuch nahi
+      allow update: if isMine(resource.data.accountId)
+        && resource.data.seen == false
+        && request.resource.data.seen == true
+        && request.resource.data.text == resource.data.text
+        && request.resource.data.accountId == resource.data.accountId
+        && request.resource.data.kind == resource.data.kind
+        && request.resource.data.get('listingId', null) == resource.data.get('listingId', null)
+        && request.resource.data.get('threadId', null) == resource.data.get('threadId', null);
+      allow delete: if isMine(resource.data.accountId);
+    }
+
+    // ---------- FAVORITES — sirf apne ----------
+    match /favorites/{id} {
+      allow read: if isMine(resource.data.accountId);
+      allow create: if isMember()
+        && request.resource.data.accountId == myAcctId()
+        && s(request.resource.data.listingId, 60);
+      allow update: if false;
+      allow delete: if isMine(resource.data.accountId);
+    }
+
+    // ---------- PHOTO HASHES (duplicate jaanch) ----------
+    match /photoHashes/{id} {
+      allow read: if isAdmin() || isApproved();
+      allow create: if isApproved()
+        && request.resource.data.accountId == myAcctId()
+        && s(request.resource.data.hash, 128);
+      allow update, delete: if false;
+    }
+
+    // ---------- SETTINGS — sirf admin ----------
+    match /settings/{docId} {
+      allow read: if true;
+      allow create: if isAdmin() && docId == 'main';
+      allow update: if isAdmin() && docId == 'main'
+        && request.resource.data.feeOn is bool
+        && request.resource.data.fee3 is number
+        && request.resource.data.fee3 >= 0 && request.resource.data.fee3 <= 10000
+        && request.resource.data.fee7 is number
+        && request.resource.data.fee7 >= 0 && request.resource.data.fee7 <= 10000
+        && request.resource.data.maxFeatured is int
+        && request.resource.data.maxFeatured >= 1 && request.resource.data.maxFeatured <= 20
+        && s(request.resource.data.get('ratesDate', ''), 12)
+        && request.resource.data.transport is list
+        && request.resource.data.transport.size() <= 20;
+      allow delete: if false;
+    }
+
+    // ---------- INBOX (threads + messages) — sirf shirkat-daar ----------
+    function threadDoc(tid) {
+      return get(/databases/$(database)/documents/threads/$(tid)).data;
+    }
+    function isParticipant(t) {
+      return isMember() && (t.buyerId == myAcctId() || t.sellerId == myAcctId());
+    }
+    match /threads/{id} {
+      allow read: if isAdmin() || isParticipant(resource.data);
+      allow create: if isApproved()
+        && request.resource.data.buyerId == myAcctId()
+        && request.resource.data.sellerId != myAcctId()
+        && acctExists(request.resource.data.sellerId)
+        && request.resource.data.unreadBuyer == 0
+        && request.resource.data.unreadSeller == 0
+        && request.resource.data.blockedBy is list
+        && request.resource.data.blockedBy.size() == 0
+        && request.resource.data.closed == false
+        && s(request.resource.data.lastMessage, 120)
+        && ((request.resource.data.get('listingId', '') != ''
+              && exists(/databases/$(database)/documents/listings/$(request.resource.data.listingId))
+              && get(/databases/$(database)/documents/listings/$(request.resource.data.listingId)).data.accountId == request.resource.data.sellerId)
+            || (request.resource.data.get('shopId', '') != ''
+              && exists(/databases/$(database)/documents/shops/$(request.resource.data.shopId))
+              && (get(/databases/$(database)/documents/shops/$(request.resource.data.shopId)).data.get('requestedBy', null) == request.resource.data.sellerId
+                  || get(/databases/$(database)/documents/accounts/$(request.resource.data.sellerId)).data.mobile
+                     == get(/databases/$(database)/documents/shops/$(request.resource.data.shopId)).data.whatsapp)));
+      allow update: if isParticipant(resource.data)
+        && request.resource.data.buyerId == resource.data.buyerId
+        && request.resource.data.sellerId == resource.data.sellerId
+        && request.resource.data.get('listingId', '') == resource.data.get('listingId', '')
+        && request.resource.data.get('shopId', '') == resource.data.get('shopId', '')
+        && request.resource.data.createdAt == resource.data.createdAt
+        && (
+          // message bhejna: aakhri message + dusre ka unread +1
+          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastMessage', 'lastAt', 'unreadBuyer', 'unreadSeller'])
+            && s(request.resource.data.lastMessage, 120)
+            && ((resource.data.buyerId == myAcctId()
+                  && request.resource.data.unreadSeller == resource.data.unreadSeller + 1
+                  && request.resource.data.unreadBuyer == resource.data.unreadBuyer)
+                || (resource.data.sellerId == myAcctId()
+                  && request.resource.data.unreadBuyer == resource.data.unreadBuyer + 1
+                  && request.resource.data.unreadSeller == resource.data.unreadSeller)))
+          // parh liya: sirf apna unread 0
+          || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['unreadBuyer', 'unreadSeller'])
+            && ((resource.data.buyerId == myAcctId()
+                  && request.resource.data.unreadBuyer == 0
+                  && request.resource.data.unreadSeller == resource.data.unreadSeller)
+                || (resource.data.sellerId == myAcctId()
+                  && request.resource.data.unreadSeller == 0
+                  && request.resource.data.unreadBuyer == resource.data.unreadBuyer)))
+          // block / unblock: blockedBy mein sirf apni id
+          || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['blockedBy'])
+            && request.resource.data.blockedBy is list
+            && request.resource.data.blockedBy.size() <= 2
+            && ((!(myAcctId() in resource.data.blockedBy)
+                  && request.resource.data.blockedBy == resource.data.blockedBy.concat([myAcctId()]))
+                || ((myAcctId() in resource.data.blockedBy)
+                  && request.resource.data.blockedBy == resource.data.blockedBy.removeAll([myAcctId()]))))
+          // seller chat band / khol sakta hai
+          || (resource.data.sellerId == myAcctId()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['closed'])
+            && request.resource.data.closed is bool)
+        );
+      allow delete: if false;
+    }
+    match /messages/{id} {
+      // Parhna: message mein buyerId/sellerId bhi save hota hai taake
+      // query (threadId + buyerId/sellerId) rules se seedhi jaanch ho.
+      allow read: if isAdmin()
+        || (isMember()
+          && (resource.data.get('buyerId', '') == myAcctId()
+              || resource.data.get('sellerId', '') == myAcctId()));
+      allow create: if isApproved()
+        && request.resource.data.senderId == myAcctId()
+        && s(request.resource.data.text, 1000)
+        && request.resource.data.text.size() >= 1
+        && exists(/databases/$(database)/documents/threads/$(request.resource.data.threadId))
+        && isParticipant(threadDoc(request.resource.data.threadId))
+        && request.resource.data.buyerId == threadDoc(request.resource.data.threadId).buyerId
+        && request.resource.data.sellerId == threadDoc(request.resource.data.threadId).sellerId
+        && threadDoc(request.resource.data.threadId).closed == false
+        && threadDoc(request.resource.data.threadId).blockedBy.size() == 0;
+      allow update, delete: if false;
+    }
+
+    // ---------- PIN RESETS (admin ka aarzi PIN) ----------
+    // Doc id = accountId. Sirf hash rehta hai (iterated SHA-256);
+    // asal PIN sirf admin ke paas hota hai jo WhatsApp par bhejta hai.
+    // get sab ke liye khula hai taake login par hash jaanch ho sake —
+    // list band hai. PIN 8 hindsay, 24 ghante, sirf ek dafa.
+    match /pinResets/{id} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if isAdmin()
+        && acctExists(id)
+        && s(request.resource.data.salt, 64)
+        && s(request.resource.data.hash, 128)
+        && request.resource.data.iter is int
+        && request.resource.data.iter >= 1000
+        && request.resource.data.iter <= 100000
+        && request.resource.data.exp is number
+        && request.resource.data.used == false;
+      allow update: if
+        (isAdmin()
+          && s(request.resource.data.salt, 64)
+          && s(request.resource.data.hash, 128)
+          && request.resource.data.iter is int
+          && request.resource.data.iter >= 1000
+          && request.resource.data.iter <= 100000
+          && request.resource.data.exp is number
+          && request.resource.data.used is bool)
+        // member reset batch mein sirf used=true karta hai, aur usi
+        // batch mein account ki authUid usi ki ho jati hai
+        || (signedIn()
+          && resource.data.used == false
+          && request.resource.data.used == true
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['used'])
+          && getAfter(acctPath(id)).data.authUid == request.auth.uid);
+      allow delete: if isAdmin()
+        || (signedIn() && resource.data.used == true
+          && acctExists(id) && acct(id).authUid == request.auth.uid);
+    }
+
+    // ---------- baqi sab band ----------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
