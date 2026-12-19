@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="ur"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chashma Marriage Bureau</title>
+<meta name="description" content="Chashma Marriage Bureau web app — ba-aitmad rishtey, pardey aur izzat ke saath. Larkiyon ki tasveer bilkul nahi lagti, rabta sirf wali ke zariye. Made by Hamza Habib Shah.">
+<meta name="theme-color" content="#7A1626">
+<link rel="manifest" href="__MANIFEST__">
+<link rel="icon" type="image/png" href="__ICON__">
+<link rel="apple-touch-icon" href="__ICON__">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Marriage Bureau">
+
+<style>
+@font-face{font-family:'Jameel';src:url('Jameel-Noori-Nastaleeq-Regular.ttf'),url('https://cdn.jsdelivr.net/gh/nicehash/nicehash@master/Jameel-Noori-Nastaleeq-Regular.ttf');}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--maroon:#7A1626;--maroon2:#4A0C18;--gold:#C9A227;--gold2:#E9C766;--cream:#FFF8EE;--ink:#3B2A1E;--mut:#8A6D4F;--line:#F0DFC0;--green:#1E7A46;--red:#B3261E;--tabbar-h:calc(72px + env(safe-area-inset-bottom,0px))}
+body{font-family:'Segoe UI',Arial,sans-serif;background:var(--cream);color:var(--ink);max-width:480px;margin:0 auto;min-height:100vh}
+body.ur{font-family:'Jameel','Segoe UI',serif}
+.ur-t{font-family:'Jameel',serif}
+button{font-family:inherit;cursor:pointer}
+input,textarea{font-family:inherit;font-size:15px;width:100%;padding:12px;border:1.5px solid #E5C878;border-radius:12px;background:#fff;color:var(--ink)}
+textarea{min-height:76px;resize:vertical}
+label.fl{display:block;font-size:12.5px;font-weight:700;color:var(--maroon);margin:12px 0 5px}
+.hint{font-size:11.5px;color:var(--mut);margin-top:3px;line-height:1.5}
+.header{background:linear-gradient(160deg,var(--maroon),var(--maroon2));color:#fff;padding:16px 16px 14px;border-bottom:3px solid var(--gold);text-align:center;position:relative}
+.header .stars{font-size:12px;color:var(--gold2);letter-spacing:3px}
+.header h1{font-family:'Jameel',serif;font-size:30px;line-height:2.15;color:#F7E7B4;font-weight:normal;cursor:pointer;padding-top:4px}
+.header .sub{font-size:12px;color:#F3D9C8}
+.header .tag{font-family:'Jameel',serif;font-size:16.5px;color:#F7E7B4;line-height:1.9}
+.langbtn{position:absolute;top:14px;inset-inline-end:14px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:20px;padding:7px 12px;font-size:12px;font-weight:700;line-height:1.2;font-family:'Segoe UI',sans-serif}
+.modepill{position:absolute;top:14px;inset-inline-start:14px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.35);color:#FFE9B0;border-radius:20px;padding:6px 10px;font-size:10.5px}
+#app{padding-bottom:calc(var(--tabbar-h) + 44px)}
+.view{display:none;padding-bottom:calc(var(--tabbar-h) + 44px)}
+.view.on{display:block}
+.searchbar{margin:14px 16px 4px;background:#fff;border:1.5px solid #E5C878;border-radius:14px;padding:13px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 3px 10px rgba(122,22,38,.08);width:calc(100% - 32px);text-align:start;font-size:14px;color:#9A7B5F}
+.cats{display:flex;gap:10px;padding:12px 16px 2px}
+.cat{flex:1;min-width:0;background:#fff;border-radius:16px;padding:12px 4px;text-align:center;border:1.5px solid var(--line);box-shadow:0 3px 10px rgba(122,22,38,.06)}
+.cat .big{font-family:'Jameel',serif;font-size:15.5px;color:var(--maroon);line-height:1.55;min-height:48px;display:flex;align-items:center;justify-content:center}
+.cat .num{font-size:20px;font-weight:800;color:#B8860B}
+.cat .lbl{font-size:11px;color:var(--mut)}
+.cta{margin:14px 16px;background:linear-gradient(135deg,var(--gold),#A97E14);border:none;border-radius:16px;padding:15px;color:#fff;text-align:center;box-shadow:0 6px 16px rgba(169,126,20,.35);width:calc(100% - 32px)}
+.cta .t{font-family:'Jameel',serif;font-size:24px;line-height:1.9}
+.cta p{font-size:12.5px}
+.sec{padding:8px 16px 0;display:flex;justify-content:space-between;align-items:center}
+.sec h2{font-family:'Jameel',serif;font-size:23px;color:var(--maroon);line-height:1.9;font-weight:normal}
+.sec button{background:none;border:none;color:#B8860B;font-size:12.5px;font-weight:700}
+.cards{padding:10px 16px;display:flex;flex-direction:column;gap:12px}
+.card{background:#fff;border-radius:16px;border:1.5px solid var(--line);padding:12px;display:flex;gap:12px;box-shadow:0 3px 10px rgba(122,22,38,.06);text-align:start;width:100%}
+.avatar{width:74px;height:88px;border-radius:12px;background:linear-gradient(160deg,#F6E3C2,#EAD3A8);display:flex;align-items:flex-end;justify-content:center;overflow:hidden;flex-shrink:0}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.avatar svg{width:62px;height:62px}
+.info{flex:1;min-width:0}
+.info .name{font-family:'Jameel',serif;font-size:19px;color:var(--maroon2);line-height:1.8}
+.badge{display:inline-block;background:var(--green);color:#fff;font-size:10px;padding:2px 8px;border-radius:20px;margin-inline-start:4px;vertical-align:middle;font-family:'Segoe UI',sans-serif;font-weight:700}
+.badge.gold{background:var(--gold)}
+.badge.grey{background:#9A7B5F}
+.meta{font-size:12.5px;color:#6E5741;line-height:1.6;margin-top:2px}
+.heart{align-self:flex-start;font-size:21px;color:#D8B25C;background:none;border:none;padding:2px}
+.heart.on{color:var(--maroon)}
+.usool{margin:6px 16px 12px;background:#FDF0DC;border:1.5px dashed var(--gold);border-radius:14px;padding:12px 14px}
+.usool .t{font-family:'Jameel',serif;font-size:20px;color:var(--maroon);line-height:1.9;text-align:center}
+.usool p{font-size:12.5px;color:#6E5741;text-align:center;line-height:1.65}
+.footer{text-align:center;margin:14px 16px 0;padding:14px 10px 4px;border-top:1.5px dashed #E5C878;font-size:12.5px;color:var(--mut);line-height:1.9}
+.footer .f-made{font-size:13.5px;color:#6E5741}
+.footer .f-made b{font-size:16px;color:var(--maroon);font-weight:800}
+.footer b{color:var(--maroon)}
+.footer a{color:var(--maroon);font-weight:700;text-decoration:none}
+.refreshbtn{margin-top:8px;background:#fff;border:1.5px solid #E5C878;color:var(--maroon);border-radius:20px;padding:7px 14px;font-size:12.5px;font-weight:700;font-family:inherit;cursor:pointer}
+.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;border-top:2px solid #E5C878;display:flex;padding:8px 4px calc(10px + env(safe-area-inset-bottom));z-index:50}
+.tab{flex:1;text-align:center;font-size:11px;color:#9A7B5F;background:none;border:none;position:relative;padding:2px 0}
+.tab .ic{font-size:20px;display:block;line-height:1.3}
+.tab.on{color:var(--maroon);font-weight:800}
+.tab.on .ic{color:var(--gold)}
+.tab .bdg{position:absolute;top:0;inset-inline-end:calc(50% - 20px);background:var(--maroon);color:#fff;font-size:9.5px;min-width:16px;height:16px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.btn{display:block;width:100%;padding:14px;border:none;border-radius:14px;background:linear-gradient(135deg,var(--maroon),var(--maroon2));color:#fff;font-size:15.5px;font-weight:800;margin-top:14px}
+.btn.gold{background:linear-gradient(135deg,var(--gold),#A97E14)}
+.btn.ghost{background:#fff;color:var(--maroon);border:1.5px solid var(--gold)}
+.btn.green{background:linear-gradient(135deg,#237A47,#14532D)}
+.btn.red{background:#fff;color:var(--red);border:1.5px solid var(--red)}
+.btn.sm{padding:10px;font-size:13.5px;margin-top:8px}
+.btnrow{display:flex;gap:10px}.btnrow .btn{flex:1}
+.pickbtn{width:100%;padding:12px;border:1.5px solid #E5C878;border-radius:12px;background:#fff;font-size:15px;display:flex;justify-content:space-between;align-items:center;color:var(--ink)}
+.pickbtn .ph{color:#B09A7E}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{border:1.5px solid #E5C878;background:#fff;border-radius:20px;padding:8px 13px;font-size:13px;color:var(--ink)}
+.chip.on{background:var(--maroon);color:#fff;border-color:var(--maroon);font-weight:700}
+.fcard{margin:14px 16px;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 3px 10px rgba(122,22,38,.05)}
+.fcard h3{font-family:'Jameel',serif;font-size:21px;color:var(--maroon);line-height:1.9;font-weight:normal}
+.range2{display:flex;gap:10px;align-items:center}
+.range2 input{text-align:center}
+.empty{text-align:center;padding:34px 22px;color:var(--mut)}
+.empty .ic{font-size:44px}
+.empty h3{font-family:'Jameel',serif;font-size:22px;color:var(--maroon);line-height:1.9;font-weight:normal;margin:6px 0 2px}
+.empty p{font-size:13px;line-height:1.6}
+.modal{display:none;position:fixed;inset:0;background:rgba(30,8,12,.55);z-index:100;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}
+.sheet{background:var(--cream);width:100%;max-width:480px;max-height:92vh;max-height:92dvh;overflow-y:auto;border-radius:20px 20px 0 0;padding:18px 18px calc(34px + env(safe-area-inset-bottom,0px))}
+.sheet .grab{width:44px;height:5px;background:#E5C878;border-radius:4px;margin:0 auto 10px}
+.sheet h2{font-family:'Jameel',serif;font-size:25px;color:var(--maroon);line-height:1.9;font-weight:normal;text-align:center}
+.sheet .x{position:absolute}
+.shwrap{position:relative}
+.xbtn{position:absolute;top:2px;inset-inline-end:0;background:#FDF0DC;border:1.5px solid var(--gold);width:32px;height:32px;border-radius:50%;font-size:15px;color:var(--maroon)}
+.pickopt{display:block;width:100%;text-align:start;padding:13px 12px;border:none;border-bottom:1px solid var(--line);background:none;font-size:15px;color:var(--ink)}
+.pickopt.on{color:var(--maroon);font-weight:800}
+.pickopt:active{background:#FDF0DC}
+.toast{position:fixed;bottom:calc(var(--tabbar-h) + 16px);left:50%;transform:translateX(-50%);background:#2A1608;color:#FFE9B0;padding:12px 18px;border-radius:12px;font-size:13.5px;z-index:200;display:none;max-width:90%;text-align:center;line-height:1.55;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.toast.on{display:block}
+.det-top{text-align:center;padding-top:4px}
+.det-av{width:120px;height:140px;border-radius:16px;margin:6px auto;background:linear-gradient(160deg,#F6E3C2,#EAD3A8);display:flex;align-items:flex-end;justify-content:center;overflow:hidden;border:2px solid var(--gold)}
+.det-av img{width:100%;height:100%;object-fit:cover}
+.det-av svg{width:100px;height:100px}
+.locknote{background:#FDF0DC;border:1.5px dashed var(--gold);border-radius:12px;padding:10px 12px;font-size:12.5px;color:#6E5741;line-height:1.65;margin-top:10px;text-align:center}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:13.5px}
+.kv b{color:var(--maroon);flex-shrink:0}
+.kv span{text-align:end;color:#4A3826}
+.seg{display:flex;background:#F3E6CB;border-radius:12px;padding:3px;margin-top:6px}
+.seg button{flex:1;border:none;background:none;padding:9px 4px;border-radius:10px;font-size:13px;color:#6E5741}
+.seg button.on{background:#fff;color:var(--maroon);font-weight:800;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.reqcard{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:12px;margin:10px 16px}
+.steps{display:flex;gap:0;margin:12px 0 4px}
+.step{flex:1;text-align:center;font-size:10.5px;color:var(--mut);position:relative;padding-top:16px;line-height:1.45}
+.step::before{content:'';position:absolute;top:4px;left:50%;transform:translateX(-50%);width:11px;height:11px;border-radius:50%;background:#E5C878}
+.step.done{color:var(--green);font-weight:700}.step.done::before{background:var(--green)}
+.step.now{color:var(--maroon);font-weight:800}.step.now::before{background:var(--maroon)}
+.statrow{display:flex;gap:10px;margin:12px 16px}
+.stat{flex:1;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.stat .n{font-size:20px;font-weight:800;color:var(--maroon)}
+.stat .l{font-size:11px;color:var(--mut)}
+.chk{display:flex;align-items:center;gap:9px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:13.5px}
+.chk button{margin-inline-start:auto;border:1.5px solid var(--gold);background:#fff;border-radius:16px;padding:5px 12px;font-size:12px;color:var(--maroon);font-weight:700}
+.chk button.on{background:var(--green);color:#fff;border-color:var(--green)}
+.usool-list{margin-top:8px}
+.usool-list li{font-size:13.5px;line-height:1.75;margin:0 18px 8px;color:#4A3826}
+.feesbox{background:linear-gradient(135deg,#FDF0DC,#FBE7C0);border:2px solid var(--gold);border-radius:16px;padding:16px;text-align:center;margin-top:10px}
+.feesbox .amt{font-size:30px;font-weight:900;color:var(--maroon)}
+.feesbox p{font-size:13px;line-height:1.7;color:#5A4630}
+.paynum{font-size:20px;font-weight:900;color:var(--maroon2);letter-spacing:1px;direction:ltr}
+[dir="rtl"] .paynum{direction:ltr}
+.profile-strip{margin:14px 16px;background:linear-gradient(150deg,var(--maroon),var(--maroon2));border-radius:16px;padding:16px;color:#fff;border-bottom:3px solid var(--gold)}
+.profile-strip .nm{font-family:'Jameel',serif;font-size:23px;line-height:1.9;color:#F7E7B4}
+.profile-strip p{font-size:12.5px;color:#F3D9C8;line-height:1.6}
+.menulist{margin:6px 16px;background:#fff;border:1.5px solid var(--line);border-radius:16px;overflow:hidden}
+.mrow{display:flex;align-items:center;gap:12px;width:100%;padding:14px;border:none;background:none;border-bottom:1px solid var(--line);font-size:14.5px;color:var(--ink);text-align:start}
+.mrow:last-child{border-bottom:none}
+.mrow .ic{font-size:19px}
+.mrow .cnt{margin-inline-start:auto;background:#FDF0DC;color:var(--maroon);border-radius:14px;padding:2px 10px;font-size:12px;font-weight:800}
+.notice{margin:12px 16px;background:#FDF0DC;border:1.5px solid var(--gold);border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.7;color:#5A4630}
+.notice b{color:var(--maroon)}
+@media (max-width:370px){.cat .big{font-size:16px}.header h1{font-size:28px}.info .name{font-size:17px}}
+</style></head><body>
+<div class="header">
+  <div class="modepill" id="modepill">Demo</div>
+  <button class="langbtn" onclick="cycleLang()" id="langbtn">اردو</button>
+  <div class="stars">✦ ✦ ✦</div>
+  <h1 onclick="logoTap()">چشمہ میرج بیورو</h1>
+  <div class="sub">Chashma Marriage Bureau · Chashma, Mianwali</div>
+  <div class="tag" id="tagline">بااعتماد رشتے، پردے اور عزت کے ساتھ</div>
+</div>
+<div id="app"></div>
+<nav class="tabbar" id="tabbar"></nav>
+<div class="modal" id="modal"><div class="sheet shwrap"><div class="grab"></div><button class="xbtn" onclick="closeSheet()">✕</button><div id="sheetbody"></div></div></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="photofile" accept="image/*" style="display:none">
+<script>
+'use strict';
+/* Chashma Marriage Bureau v1.2.1 — Firebase LIVE (project chashma-marriage-bureau).
+   v1.2.1: footer clipping fix — #app ko tab bar se ziada padding-bottom,
+   har screen (tabs + sheets) ke aakhir mein footer poora nazar aata hai.
+   Internet na ho to app local demo mode mein chalti hai (Namoona profiles).
+   Firestore rules file: firestore.rules (app folder mein).
+   Rules ka usool: profiles sirf approved+fees-verified members ko, contact
+   info kabhi public nahi, fees status sirf admin badal sakta hai. */
+const FIREBASE_CONFIG={apiKey:"AIzaSyDXBh1HxpPyM91-0OL7-YZce2W8IAMHJyc",authDomain:"chashma-marriage-bureau.firebaseapp.com",projectId:"chashma-marriage-bureau",storageBucket:"chashma-marriage-bureau.firebasestorage.app",messagingSenderId:"380574385115",appId:"1:380574385115:web:aacbbdf793b293f9a25dfe"};
+const APP_VERSION='1.2.1';
+const ADMIN_WHATSAPP='923442805977';
+const FEE_DEFAULT=1000;
+
+let lang=localStorage.getItem('cmb-lang')||'ru';
+function L(ru,en,ur){return lang==='en'?en:(lang==='ur'?(ur||ru):ru)}
+function cycleLang(){lang=lang==='ru'?'ur':(lang==='ur'?'en':'ru');localStorage.setItem('cmb-lang',lang);applyLang();render()}
+function applyLang(){document.body.classList.toggle('ur',lang==='ur');document.documentElement.dir=lang==='ur'?'rtl':'ltr';document.getElementById('langbtn').textContent=lang==='ru'?'اردو':(lang==='ur'?'English':'Roman');document.getElementById('tagline').textContent=L('Ba-aitmad rishtey, pardey aur izzat ke saath','Trusted matches, with modesty and respect','بااعتماد رشتے، پردے اور عزت کے ساتھ')}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function hash(s){let h1=0xdeadbeef,h2=0x41c6ce57;for(let r=0;r<60;r++){for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909)}return (h2>>>0).toString(16).padStart(8,'0')+(h1>>>0).toString(16).padStart(8,'0')}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._x);t._x=setTimeout(()=>t.classList.remove('on'),3400)}
+const AREAS=['Chashma Colony','Chashma Barrage','Kundian','Piplan','Mianwali','Isa Khel','Kamarmushani','Other'];
+const AREA_UR={'Chashma Colony':'چشمہ کالونی','Chashma Barrage':'چشمہ بیراج','Kundian':'کندیاں','Piplan':'پپلاں','Mianwali':'میانوالی','Isa Khel':'عیسیٰ خیل','Kamarmushani':'کمرمشانی','Other':'دیگر'};
+function areaLabel(a){if(!a)return'';if(lang==='ur')return AREA_UR[a]||a;if(a==='Other')return lang==='en'?'Other':'Deegar';return a}
+function areaFromLabel(v){const f=AREAS.find(a=>areaLabel(a)===v);return f||v}
+function profileArea(p){if(p.area)return p.area;if(p.city&&AREAS.includes(p.city))return p.city;return 'Other'}
+const EDUCATION=['Matric','Intermediate (FA/FSc)','BA / BSc','BS / BSc (Hons)','MA / MSc','MS / MPhil','PhD','MBBS / BDS','BBA / MBA','Engineering (BE/BS)','Hafiz-e-Quran','Dars-e-Nizami (Alim/Alima)','Diploma','Other'];
+const MASLAK=['Barelvi','Deobandi','Ahl-e-Hadith','Shia','Other'];
+const MARITAL_M=['Kunwara','Talaq-yafta','Bewah (widower)'];
+const MARITAL_F=['Kunwari','Talaq-yafta','Bewah (widow)'];
+const HEIGHTS=[];for(let f=4;f<=6;f++)for(let i=0;i<12;i++){if(f===4&&i<8)continue;HEIGHTS.push(f+"'"+i+'"')}
+function emptyState(){return{accounts:{},profiles:{},requests:{},reports:{},settings:{fee:FEE_DEFAULT,adminPinHash:'',nextProfileNo:1043}}}
+let S=emptyState();
+
+/* ===== Firebase layer (v1.2) ===== */
+let fb=null,fbReady=false,fbUser=null,adminUser=null;
+function authEmail(mob){let d=String(mob||'').replace(/[^0-9]/g,'');if(d.startsWith('92'))d='0'+d.slice(2);return d+'@chashmamarriagebureau.app'}
+function pinPassword(pin){return 'Cmb#'+hash(pin+'cmb-auth-v1')}
+function loadScript(u){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=u;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+async function initFirebase(){
+  if(!FIREBASE_CONFIG)return;
+  try{
+    await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
+    await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js');
+    await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js');
+    firebase.initializeApp(FIREBASE_CONFIG);
+    const adminApp=firebase.initializeApp(FIREBASE_CONFIG,'cmb-admin');
+    fb={db:firebase.firestore(),auth:firebase.auth(),adminAuth:adminApp.auth(),adminDb:adminApp.firestore()};
+    try{await fb.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)}catch(e){}
+    try{await fb.adminAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)}catch(e){}
+    fbReady=true;
+    document.getElementById('modepill').textContent='Live';
+    fb.auth.onAuthStateChanged(async u=>{fbUser=u;if(u){await fbLoadMe()}else{S=emptyState();setMe(null);await fbLoadSettings();render()}});
+    fb.adminAuth.onAuthStateChanged(async u=>{adminUser=u;if(u&&adminOn){await fbAdminLoad();openAdmin()}});
+  }catch(e){fbReady=false;document.getElementById('modepill').textContent='Demo'}
+}
+async function fbLoadSettings(){try{const d=await fb.db.collection('settings').doc('main').get();if(d.exists&&d.data().fee)S.settings.fee=d.data().fee}catch(e){}}
+function pubProfile(p){return{id:p.id,accountId:p.accountId,profileNo:p.profileNo,gender:p.gender,name:p.gender==='m'?p.name:'',age:p.age,height:p.height,area:p.area,maslak:p.maslak,education:p.education,profession:p.profession,marital:p.marital,fatherProf:p.fatherProf,siblings:p.siblings,home:p.home,about:p.about,req:p.req,photo:p.gender==='m'?(p.photo||''):'',photoApproved:!!p.photoApproved,status:p.status,verified:!!p.verified,numayan:!!p.numayan,checks:p.checks||{cnic:false,phone:false,wali:false,fees:false},created:p.created}}
+async function fbLoadMe(){
+  try{
+    await fbLoadSettings();
+    const ad=await fb.db.collection('accounts').doc(fbUser.uid).get();
+    if(!ad.exists){render();return}
+    const acc=ad.data();acc.id=fbUser.uid;
+    S.accounts[acc.id]=acc;setMe(acc.id);
+    const pd=await fb.db.collection('profiles').doc(acc.profileId).get();
+    if(pd.exists){const p=pd.data();p.id=acc.profileId;
+      try{const pr=await fb.db.collection('privateProfiles').doc(acc.profileId).get();if(pr.exists){const pv=pr.data();p.fullName=pv.fullName||'';p.waliName=pv.waliName||'';p.waliMobile=pv.waliMobile||'';p.feesSentAt=pv.feesSentAt||0}}catch(e){}
+      S.profiles[p.id]=p;
+      if(p.status==='active'){
+        const qs=await fb.db.collection('profiles').where('status','==','active').get();
+        qs.forEach(d=>{const q=d.data();q.id=d.id;S.profiles[q.id]=q});
+        const r1=await fb.db.collection('requests').where('fromProfileId','==',p.id).get();
+        r1.forEach(d=>{const r=d.data();r.id=d.id;S.requests[r.id]=r});
+        const r2=await fb.db.collection('requests').where('toProfileId','==',p.id).get();
+        r2.forEach(d=>{const r=d.data();r.id=d.id;S.requests[r.id]=r});
+      }
+    }
+    save();render();
+  }catch(e){render()}
+}
+async function fbAdminLoad(){
+  try{
+    const db=fb.adminDb;
+    const qs=await db.collection('profiles').get();
+    S.profiles={};qs.forEach(d=>{const p=d.data();p.id=d.id;S.profiles[p.id]=p});
+    const pv=await db.collection('privateProfiles').get();
+    pv.forEach(d=>{const p=S.profiles[d.id];if(p){const v=d.data();p.fullName=v.fullName||'';p.waliName=v.waliName||'';p.waliMobile=v.waliMobile||'';p.feesSentAt=v.feesSentAt||0;p.mobile=v.mobile||''}});
+    const ac=await db.collection('accounts').get();
+    ac.forEach(d=>{const a=d.data();a.id=d.id;S.accounts[a.id]=a});
+    const rp=await db.collection('reports').get();
+    S.reports={};rp.forEach(d=>{const r=d.data();r.id=d.id;S.reports[r.id]=r});
+    const sd=await db.collection('settings').doc('main').get();
+    if(sd.exists&&sd.data().fee)S.settings.fee=sd.data().fee;
+    save();
+  }catch(e){toast(L('Admin data load nahi hua. Internet check karein.','Admin data failed to load. Check internet.','ایڈمن ڈیٹا لوڈ نہیں ہوا۔ انٹرنیٹ چیک کریں۔'))}
+}
+function fbErr(e){toast(L('Internet masla hai — dobara koshish karein.','Network problem — please try again.','انٹرنیٹ مسئلہ ہے — دوبارہ کوشش کریں۔'))}
+
+function save(){try{localStorage.setItem('cmb-db-v1',JSON.stringify(S))}catch(e){toast(L('Storage bhar gayi hai.','Storage is full.','اسٹوریج بھر گئی ہے۔'))}}
+function load(){try{const d=JSON.parse(localStorage.getItem('cmb-db-v1')||'null');if(d&&d.accounts){S=Object.assign(emptyState(),d);S.settings=Object.assign(emptyState().settings,d.settings||{});Object.values(S.profiles||{}).forEach(p=>{if(!p.area)p.area=profileArea(p);delete p.province})}}catch(e){}}
+let meId=localStorage.getItem('cmb-me')||null;
+let adminOn=sessionStorage.getItem('cmb-admin')==='1';
+function me(){return meId?S.accounts[meId]:null}
+function myProfile(){const m=me();return m?S.profiles[m.profileId]:null}
+function setMe(id){meId=id;if(id)localStorage.setItem('cmb-me',id);else localStorage.removeItem('cmb-me')}
+function demoProfiles(){return[
+{id:'demo1',demo:true,gender:'m',name:'Ahmed Raza',age:27,height:"5'8\"",area:'Mianwali',maslak:'Barelvi',education:'MA / MSc',profession:'Teacher',marital:'Kunwara',fatherProf:'Retired government mulazim',siblings:'2 bhai, 1 behen',home:'Apna ghar, Mianwali',about:'Deen-daar aur khamosh tabiyat. Namaz ki pabandi karta hoon.',req:'Deen-daar, taleem-yafta larki, umar 20-25.',status:'active',verified:true,numayan:true,photo:'',created:1},
+{id:'demo2',demo:true,gender:'f',name:'',profileNo:1042,age:23,height:"5'4\"",area:'Chashma Colony',maslak:'Barelvi',education:'BS / BSc (Hons)',profession:'Ghar par',marital:'Kunwari',fatherProf:'WAPDA mulazim',siblings:'1 bhai, 2 behenein',home:'Apna ghar, Chashma Colony',about:'Pardah karti hoon, ghar ke kaam aur deen se lagao hai.',req:'Deen-daar, mustaqil rozgar wala larka, Mianwali ke aas paas.',status:'active',verified:true,numayan:true,photo:'',created:2},
+{id:'demo3',demo:true,gender:'m',name:'Muhammad Bilal',age:29,height:"5'10\"",area:'Piplan',maslak:'Deobandi',education:'BA / BSc',profession:'Bank Officer',marital:'Kunwara',fatherProf:'Kisaan',siblings:'3 bhai',home:'Apna ghar, Piplan',about:'Bank mein mulazim hoon, mehnati aur zimmedar.',req:'Taleem-yafta, khandan-daar larki.',status:'active',verified:true,numayan:false,photo:'',created:3},
+{id:'demo4',demo:true,gender:'f',name:'',profileNo:1043,age:25,height:"5'3\"",area:'Kundian',maslak:'Deobandi',education:'MA / MSc',profession:'School Teacher',marital:'Kunwari',fatherProf:'Dukaandaar',siblings:'2 behenein',home:'Apna ghar, Kundian',about:'Alima course kiya hai, bachon ko Quran parhati hoon.',req:'Alim ya deen-daar larka, Kundian ya aas paas.',status:'active',verified:true,numayan:false,photo:'',created:4},
+{id:'demo5',demo:true,gender:'m',name:'Usman Tariq',age:31,height:"5'9\"",area:'Chashma Barrage',maslak:'Ahl-e-Hadith',education:'Engineering (BE/BS)',profession:'Software Engineer',marital:'Kunwara',fatherProf:'Retired teacher',siblings:'1 behen',home:'Apna ghar, Chashma Barrage',about:'IT field mein hoon, ghar se kaam karta hoon.',req:'Taleem-yafta larki, Chashma aur qareebi ilaqon se.',status:'active',verified:false,numayan:false,photo:'',created:5},
+{id:'demo6',demo:true,gender:'f',name:'',profileNo:1044,age:28,height:"5'5\"",area:'Isa Khel',maslak:'Barelvi',education:'MBBS / BDS',profession:'Doctor',marital:'Kunwari',fatherProf:'Doctor',siblings:'2 bhai',home:'Apna ghar, Isa Khel',about:'Doctor hoon, khidmat-e-khalq ka shauq hai.',req:'Taleem-yafta, achay akhlaq wala larka.',status:'active',verified:true,numayan:true,photo:'',created:6},
+{id:'demo7',demo:true,gender:'m',name:'Hafiz Imran',age:26,height:"5'7\"",area:'Kamarmushani',maslak:'Barelvi',education:'Dars-e-Nizami (Alim/Alima)',profession:'Imam / Qari',marital:'Kunwara',fatherProf:'Imam masjid',siblings:'4 bhai, 1 behen',home:'Apna ghar, Kamarmushani',about:'Hafiz-e-Quran hoon, masjid mein imamat karta hoon.',req:'Hafiza ya alima larki ko tarjeeh.',status:'active',verified:true,numayan:false,photo:'',created:7},
+{id:'demo8',demo:true,gender:'f',name:'',profileNo:1045,age:34,height:"5'2\"",area:'Other',maslak:'Deobandi',education:'Intermediate (FA/FSc)',profession:'Ghar par',marital:'Bewah (widow)',fatherProf:'Wafat pa chuke',siblings:'3 bhai',home:'Bhai ke saath rehti hoon, Mianwali ke qareeb',about:'Doosri shadi ke liye rishta chahiye, ek beta hai (7 saal).',req:'Samajhdar, bachay ko qabool karne wala larka.',status:'active',verified:false,numayan:false,photo:'',created:8}]}
+function allProfiles(){const myp=myProfile();if(fbReady&&myp&&myp.status==='active'){return Object.values(S.profiles).filter(p=>p.status==='active')}const real=Object.values(S.profiles).filter(p=>p.status==='active'&&!fbReady);return real.concat(demoProfiles())}
+
+function findProfile(id){return S.profiles[id]||demoProfiles().find(p=>p.id===id)||null}
+function displayName(p){if(p.gender==='f')return L('Profile Number ','Profile Number ','پروفائل نمبر ')+(p.profileNo||'—');return p.name||L('Profile Number ','Profile Number ','پروفائل نمبر ')+(p.profileNo||'—')}
+function avatarSVG(gender){if(gender==='f')return '<svg viewBox="0 0 100 100"><path d="M50 8c16 0 27 12 27 29 0 8-3 16-7 21 9 6 15 16 17 42H13c2-26 8-36 17-42-4-5-7-13-7-21 0-17 11-29 27-29z" fill="#7A1626"/><ellipse cx="50" cy="38" rx="11" ry="13" fill="#E8C9A0"/></svg>';return '<svg viewBox="0 0 100 100"><circle cx="50" cy="33" r="17" fill="#8A5A33"/><path d="M14 100c4-24 18-34 36-34s32 10 36 34z" fill="#7A1626"/></svg>'}
+function avatarHTML(p,big){if(p.gender==='m'&&p.photo&&p.photoApproved&&/^data:image\/(jpeg|png|webp);base64,/.test(p.photo))return '<img src="'+esc(p.photo)+'" alt="">';return avatarSVG(p.gender)}
+let view='home';let logoTaps=0;let logoTimer=null;
+function logoTap(){logoTaps++;clearTimeout(logoTimer);logoTimer=setTimeout(()=>logoTaps=0,1600);if(logoTaps>=5){logoTaps=0;adminGate()}}
+function go(v){view=v;render();window.scrollTo(0,0)}
+function openSheet(html,noFooter){document.getElementById('sheetbody').innerHTML=html+(noFooter?'':footerHTML());document.getElementById('modal').classList.add('on')}
+function closeSheet(){document.getElementById('modal').classList.remove('on')}
+document.getElementById('modal').addEventListener('click',function(e){if(e.target===this)closeSheet()});
+let pickCb=null;
+function openPicker(title,opts,current,cb){pickCb=cb;let h='<h2>'+esc(title)+'</h2><div style="margin-top:8px">';opts.forEach(o=>{h+='<button class="pickopt'+(o===current?' on':'')+'" onclick="pickVal(this)" data-v="'+esc(o)+'">'+esc(o)+(o===current?' ✓':'')+'</button>'});h+='</div>';openSheet(h,true)}
+function pickVal(el){const v=el.getAttribute('data-v');closeSheet();if(pickCb)pickCb(v)}
+function pickBtn(id,val,placeholder){return '<button type="button" class="pickbtn" id="'+id+'" onclick="pickFor(\''+id+'\')"><span class="'+(val?'':'ph')+'">'+esc(val||placeholder)+'</span><span>▾</span></button>'}
+const pickers={};
+function pickFor(id){const p=pickers[id];if(!p)return;openPicker(p.title,p.opts(),p.get(),v=>{p.set(v);const el=document.getElementById(id);if(el)el.innerHTML='<span>'+esc(v)+'</span><span>▾</span>';if(p.after)p.after(v)})}
+function renderTabs(){const m=me();let unread=0;if(m){unread=Object.values(S.requests).filter(r=>r.toProfileId===(m.profileId)&&r.status==='pending').length}const tabs=[['home','⌂',L('Home','Home','ہوم')],['search','🔍',L('Talaash','Search','تلاش')],['requests','✉',L('Darkhwastein','Requests','درخواستیں')],['profile','👤',L('Profile','Profile','پروفائل')]];document.getElementById('tabbar').innerHTML=tabs.map(t=>'<button class="tab'+(view===t[0]?' on':'')+'" onclick="go(\''+t[0]+'\')"><span class="ic">'+t[1]+'</span>'+esc(t[2])+(t[0]==='requests'&&unread?'<span class="bdg">'+unread+'</span>':'')+'</button>').join('')}
+function favs(){const m=me();return m?(m.favorites||[]):[]}
+function isFav(id){return favs().includes(id)}
+function profileCard(p){const fav=isFav(p.id);return '<div class="card" role="button" onclick="openDetail(\''+p.id+'\')"><div class="avatar">'+avatarHTML(p)+'</div><div class="info"><div class="name">'+esc(displayName(p))+(p.verified?'<span class="badge">✓ Verified</span>':'')+(p.numayan?'<span class="badge gold">★ '+L('Numayan','Featured','نمایاں')+'</span>':'')+(p.demo?'<span class="badge grey">'+L('Namoona','Sample','نمونہ')+'</span>':'')+'</div><div class="meta">'+L('Umar','Age','عمر')+' '+p.age+' '+L('saal','yrs','سال')+' · '+esc(areaLabel(profileArea(p)))+'<br>'+L('Taleem','Education','تعلیم')+': '+esc(p.education)+' · '+esc(p.profession)+'<br>'+L('Maslak','Maslak','مسلک')+': '+esc(p.maslak)+' · '+L('Qad','Height','قد')+': '+esc(p.height)+'</div></div><button class="heart'+(fav?' on':'')+'" onclick="event.stopPropagation();toggleFav(\''+p.id+'\')">'+(fav?'♥':'♡')+'</button></div>'}
+function toggleFav(id){const m=me();if(!m){openLogin();return}m.favorites=m.favorites||[];const i=m.favorites.indexOf(id);if(i>=0)m.favorites.splice(i,1);else m.favorites.push(id);save();
+if(fbReady&&fbUser){fb.db.collection('accounts').doc(fbUser.uid).update({favorites:m.favorites}).catch(()=>{})}
+render();if(document.getElementById('modal').classList.contains('on'))openDetail(id)}
+
+function footerHTML(){return '<div class="footer"><div class="f-made">Made by <b>Hamza Habib Shah</b></div><a href="https://wa.me/'+ADMIN_WHATSAPP+'" target="_blank">💬 WhatsApp 03442805977</a> · <a href="https://facebook.com/61550677255578" target="_blank">Facebook</a><br>'+L('Rabta sirf admin ke zariye hota hai.','Contact is arranged only through the admin.','رابطہ صرف ایڈمن کے ذریعے ہوتا ہے۔')+'<br><button class="refreshbtn" onclick="location.reload()">🔄 '+L('Taza version ke liye refresh karein','Refresh for the latest version','تازہ ورژن کے لیے ریفریش کریں')+'</button></div>'}
+
+let F={gender:'all',ageMin:'',ageMax:'',area:'',education:'',maslak:'',marital:''};
+function homeHTML(){const all=allProfiles();const m=all.filter(p=>p.gender==='m').length,f=all.filter(p=>p.gender==='f').length,second=all.filter(p=>/Talaq|Bewah/.test(p.marital)).length;const feat=all.filter(p=>p.numayan).slice(0,4);const myp=myProfile();let h='<button class="searchbar" onclick="go(\'search\')">🔍 <span>'+L('Profile talaash karein — ilaqa, umar, taleem…','Search profiles — area, age, education…','پروفائل تلاش کریں — علاقہ، عمر، تعلیم…')+'</span></button>';
+h+='<div class="cats"><button class="cat" onclick="catGo(\'m\')"><div class="big">'+L('Larkon ke rishtey','Grooms','لڑکوں کے رشتے')+'</div><div class="num">'+m+'</div><div class="lbl">profiles</div></button><button class="cat" onclick="catGo(\'f\')"><div class="big">'+L('Larkiyon ke rishtey','Brides','لڑکیوں کے رشتے')+'</div><div class="num">'+f+'</div><div class="lbl">profiles</div></button><button class="cat" onclick="catGo(\'second\')"><div class="big">'+L('Doosri shadi','Second marriage','دوسری شادی')+'</div><div class="num">'+second+'</div><div class="lbl">profiles</div></button></div>';
+if(!me())h+='<button class="cta" onclick="openSignup()"><div class="t">'+L('Apna rishta profile banayein','Create your rishta profile','اپنا رشتہ پروفائل بنائیں')+'</div><p>'+L('Registration fees sirf Rs. ','Registration fee only Rs. ','رجسٹریشن فیس صرف روپے ')+S.settings.fee+' · '+L('5 minute lagein ge','takes 5 minutes','5 منٹ لگیں گے')+'</p></button>';
+else if(myp&&myp.status!=='active')h+='<div class="notice"><b>'+L('Aap ka profile abhi active nahi hai.','Your profile is not active yet.','آپ کا پروفائل ابھی فعال نہیں ہے۔')+'</b><br>'+statusText(myp)+'<button class="btn gold sm" onclick="openFees()">'+L('Fees ki tafseel dekhein','View fee details','فیس کی تفصیل دیکھیں')+'</button></div>';
+else h+='<button class="cta" onclick="go(\'search\')"><div class="t">'+L('Rishta talaash karein','Find a match','رشتہ تلاش کریں')+'</div><p>'+L('Filters se apni pasand ke profiles dekhein','Use filters to see suitable profiles','فلٹرز سے اپنی پسند کے پروفائلز دیکھیں')+'</p></button>';
+h+='<div class="sec"><h2>'+L('Numayan Profiles','Featured Profiles','نمایاں پروفائلز')+'</h2><button onclick="go(\'search\')">'+L('Sab dekhein','See all','سب دیکھیں')+' ›</button></div><div class="cards">'+feat.map(profileCard).join('')+'</div>';
+h+='<div class="usool"><div class="t">'+L('Hamara Usool','Our Principle','ہمارا اصول')+'</div><p>'+L('Har profile admin ki tasdeeq ke baad lagti hai. Larkiyon ka naam aur tasveer pardey mein — rabta sirf walidain / wali ke zariye, admin ki nigrani mein.','Every profile is verified by the admin. Girls’ names and photos stay private — contact only through parents/guardians, supervised by the admin.','ہر پروفائل ایڈمن کی تصدیق کے بعد لگتی ہے۔ لڑکیوں کا نام اور تصویر پردے میں — رابطہ صرف والدین / ولی کے ذریعے، ایڈمن کی نگرانی میں۔')+'</p></div>';
+h+=footerHTML();return h}
+function statusText(p){if(p.status==='pending_fees')return L('Registration fees (Rs. ','Registration fee (Rs. ','رجسٹریشن فیس (روپے ')+S.settings.fee+L(') bhejne ke baad admin tasdeeq karega, phir profile active hoga.',') — after payment the admin will verify and activate your profile.',') بھیجنے کے بعد ایڈمن تصدیق کرے گا، پھر پروفائل فعال ہوگا۔');if(p.status==='fees_sent'||(p.status==='pending_fees'&&p.feesSentAt))return L('Aap ne fees bhej di hai — admin ki tasdeeq ka intezar hai.','Fee sent — waiting for admin verification.','آپ نے فیس بھیج دی ہے — ایڈمن کی تصدیق کا انتظار ہے۔');if(p.status==='pending_review')return L('Fees ki tasdeeq ho gayi hai — profile admin ki manzoori ke marhalay mein hai.','Fee verified — profile is under admin review.','فیس کی تصدیق ہو گئی ہے — پروفائل ایڈمن کی منظوری کے مرحلے میں ہے۔');if(p.status==='rejected')return L('Profile manzoor nahi hua. Tafseel ke liye admin se rabta karein.','Profile was not approved. Contact the admin for details.','پروفائل منظور نہیں ہوا۔ تفصیل کے لیے ایڈمن سے رابطہ کریں۔');return L('Profile active hai.','Profile is active.','پروفائل فعال ہے۔')}
+function catGo(g){F={gender:g==='second'?'all':g,ageMin:'',ageMax:'',area:'',education:'',maslak:'',marital:g==='second'?'second':''};go('search')}
+function searchHTML(){let h='<div class="fcard"><h3>'+L('Talaash ke Filters','Search Filters','تلاش کے فلٹرز')+'</h3>';
+h+='<label class="fl">'+L('Kis ke liye rishta?','Looking for','کس کے لیے رشتہ؟')+'</label><div class="chips">'+[['all',L('Sab','All','سب')],['m',L('Larkay','Grooms','لڑکے')],['f',L('Larkiyan','Brides','لڑکیاں')]].map(c=>'<button class="chip'+(F.gender===c[0]?' on':'')+'" onclick="F.gender=\''+c[0]+'\';render()">'+esc(c[1])+'</button>').join('')+'</div>';
+h+='<label class="fl">'+L('Umar (saal)','Age (years)','عمر (سال)')+'</label><div class="range2"><input id="f-amin" type="number" inputmode="numeric" placeholder="'+L('Kam se kam','Min','کم سے کم')+'" value="'+esc(F.ageMin)+'"><span>—</span><input id="f-amax" type="number" inputmode="numeric" placeholder="'+L('Ziada se ziada','Max','زیادہ سے زیادہ')+'" value="'+esc(F.ageMax)+'"></div>';
+pickers['f-area']={title:L('Ilaqa chunein','Choose area','علاقہ چنیں'),opts:()=>[L('Sab ilaqay','All areas','سب علاقے')].concat(AREAS.map(areaLabel)),get:()=>F.area?areaLabel(F.area):L('Sab ilaqay','All areas','سب علاقے'),set:v=>{F.area=(v.startsWith('Sab')||v.startsWith('All')||v.startsWith('سب'))?'':areaFromLabel(v)}};
+h+='<label class="fl">'+L('Ilaqa','Area','علاقہ')+'</label>'+pickBtn('f-area',F.area?areaLabel(F.area):'',L('Sab ilaqay','All areas','سب علاقے'));
+pickers['f-edu']={title:L('Taleem chunein','Choose education','تعلیم چنیں'),opts:()=>[L('Sab taleem','All education','سب تعلیم')].concat(EDUCATION),get:()=>F.education||L('Sab taleem','All education','سب تعلیم'),set:v=>{F.education=(v.startsWith('Sab')||v.startsWith('All')||v.startsWith('سب'))?'':v}};
+h+='<label class="fl">'+L('Taleem','Education','تعلیم')+'</label>'+pickBtn('f-edu',F.education,L('Sab taleem','All education','سب تعلیم'));
+pickers['f-mas']={title:L('Maslak chunein','Choose maslak','مسلک چنیں'),opts:()=>[L('Sab maslak','All','سب مسلک')].concat(MASLAK),get:()=>F.maslak||L('Sab maslak','All','سب مسلک'),set:v=>{F.maslak=(v.startsWith('Sab')||v.startsWith('All')||v.startsWith('سب'))?'':v}};
+h+='<label class="fl">'+L('Maslak','Maslak','مسلک')+'</label>'+pickBtn('f-mas',F.maslak,L('Sab maslak','All','سب مسلک'));
+h+='<label class="fl">'+L('Shadi ki halat','Marital status','شادی کی حالت')+'</label><div class="chips">'+[['',L('Sab','All','سب')],['single',L('Kunwara/Kunwari','Never married','کنوارا/کنواری')],['second',L('Doosri shadi','Second marriage','دوسری شادی')]].map(c=>'<button class="chip'+(F.marital===c[0]?' on':'')+'" onclick="F.marital=\''+c[0]+'\';render()">'+esc(c[1])+'</button>').join('')+'</div>';
+h+='<button class="btn" onclick="applyFilters()">🔍 '+L('Talaash karein','Search','تلاش کریں')+'</button><button class="btn ghost sm" onclick="F={gender:\'all\',ageMin:\'\',ageMax:\'\',area:\'\',education:\'\',maslak:\'\',marital:\'\'};render()">'+L('Filters saaf karein','Clear filters','فلٹرز صاف کریں')+'</button></div>';
+const res=filtered();h+='<div class="sec"><h2>'+L('Profiles','Profiles','پروفائلز')+' ('+res.length+')</h2></div>';
+if(!res.length)h+='<div class="empty"><div class="ic">🔍</div><h3>'+L('Koi profile nahi mila','No profiles found','کوئی پروفائل نہیں ملا')+'</h3><p>'+L('Filters badal kar dobara koshish karein.','Try changing the filters.','فلٹرز بدل کر دوبارہ کوشش کریں۔')+'</p></div>';
+else h+='<div class="cards">'+res.map(profileCard).join('')+'</div>';
+h+=footerHTML();return h}
+function applyFilters(){F.ageMin=document.getElementById('f-amin').value.trim();F.ageMax=document.getElementById('f-amax').value.trim();render()}
+function filtered(){return allProfiles().filter(p=>{if(F.gender!=='all'&&p.gender!==F.gender)return false;if(F.ageMin&&p.age<+F.ageMin)return false;if(F.ageMax&&p.age>+F.ageMax)return false;if(F.area&&profileArea(p)!==F.area)return false;if(F.education&&p.education!==F.education)return false;if(F.maslak&&p.maslak!==F.maslak)return false;if(F.marital==='single'&&!/Kunwar/.test(p.marital))return false;if(F.marital==='second'&&!/Talaq|Bewah/.test(p.marital))return false;const myp=myProfile();if(myp&&p.id===myp.id)return false;return true})}
+function openDetail(id){const p=findProfile(id);if(!p)return;const m=me();const fav=isFav(id);let reqBtn='';
+if(p.demo)reqBtn='<button class="btn gold" onclick="toast(\''+L('Ye namoona profile hai — asal profiles jald shamil hongi.','This is a sample profile — real profiles coming soon.','یہ نمونہ پروفائل ہے — اصل پروفائلز جلد شامل ہوں گی۔')+'\')">'+L('Darkhwast bhejein','Send request','درخواست بھیجیں')+'</button>';
+else if(!m)reqBtn='<button class="btn" onclick="closeSheet();openSignup()">'+L('Darkhwast ke liye pehle profile banayein','Create a profile to send a request','درخواست کے لیے پہلے پروفائل بنائیں')+'</button>';
+else{const ex=Object.values(S.requests).find(r=>r.fromProfileId===m.profileId&&r.toProfileId===id&&r.status!=='rejected');if(ex)reqBtn='<button class="btn ghost" onclick="closeSheet();go(\'requests\')">'+(ex.status==='accepted'?L('✓ Darkhwast manzoor — admin rabta karwayega','✓ Accepted — admin will arrange contact','✓ درخواست منظور — ایڈمن رابطہ کروائے گا'):L('Darkhwast bhej di gayi hai','Request sent','درخواست بھیج دی گئی ہے'))+'</button>';else reqBtn='<button class="btn" onclick="sendRequest(\''+id+'\')">'+L('Darkhwast bhejein','Send request','درخواست بھیجیں')+'</button>'}
+let h='<div class="det-top"><div class="det-av">'+avatarHTML(p)+'</div><h2>'+esc(displayName(p))+'</h2><div>'+(p.verified?'<span class="badge">✓ Verified</span>':'')+(p.numayan?'<span class="badge gold">★ '+L('Numayan','Featured','نمایاں')+'</span>':'')+(p.demo?'<span class="badge grey">'+L('Namoona','Sample','نمونہ')+'</span>':'')+'</div>';
+if(p.gender==='f')h+='<div class="locknote">🔒 '+L('Larkiyon ki tasveer is app mein bilkul nahi lagti, aur naam bhi pardey mein rehta hai. Rabta sirf wali ke zariye, admin ki nigrani mein hota hai.','Girls’ photos are never shown in this app, and names stay private. Contact happens only through the guardian, supervised by the admin.','لڑکیوں کی تصویر اس ایپ میں بالکل نہیں لگتی، اور نام بھی پردے میں رہتا ہے۔ رابطہ صرف ولی کے ذریعے، ایڈمن کی نگرانی میں ہوتا ہے۔')+'</div>';
+h+='</div><div style="margin-top:10px">';
+const rows=[[L('Umar','Age','عمر'),p.age+' '+L('saal','years','سال')],[L('Qad','Height','قد'),p.height],[L('Ilaqa','Area','علاقہ'),areaLabel(profileArea(p))],[L('Maslak','Maslak','مسلک'),p.maslak],[L('Taleem','Education','تعلیم'),p.education],[L('Pesha','Profession','پیشہ'),p.profession],[L('Shadi ki halat','Marital status','شادی کی حالت'),p.marital],[L('Walid ka pesha','Father’s profession','والد کا پیشہ'),p.fatherProf],[L('Bhai behen','Siblings','بھائی بہن'),p.siblings],[L('Rehaish','Residence','رہائش'),p.home]];
+h+=rows.map(r=>'<div class="kv"><b>'+esc(r[0])+'</b><span>'+esc(r[1])+'</span></div>').join('');
+h+='<label class="fl">'+L('Apne baare mein','About','اپنے بارے میں')+'</label><p style="font-size:13.5px;line-height:1.7">'+esc(p.about)+'</p>';
+h+='<label class="fl">'+L('Matluba rishta','Looking for','مطلوبہ رشتہ')+'</label><p style="font-size:13.5px;line-height:1.7">'+esc(p.req)+'</p></div>';
+h+=reqBtn+'<div class="btnrow"><button class="btn ghost" onclick="toggleFav(\''+id+'\')">'+(fav?'♥ '+L('Pasandeeda hai','Saved','پسندیدہ ہے'):'♡ '+L('Pasandeeda karein','Save','پسندیدہ کریں'))+'</button><button class="btn red" onclick="reportProfile(\''+id+'\')">'+L('Report karein','Report','رپورٹ کریں')+'</button></div>';
+openSheet(h)}
+async function sendRequest(toId){const m=me();if(!m){openSignup();return}const myp=myProfile();if(!myp||myp.status!=='active'){toast(L('Darkhwast bhejne ke liye pehle aap ka profile active hona chahiye (fees + admin manzoori).','Your profile must be active first (fee + admin approval).','درخواست بھیجنے کے لیے پہلے آپ کا پروفائل فعال ہونا چاہیے (فیس + ایڈمن منظوری)۔'));openFees();return}
+const req={fromProfileId:m.profileId,toProfileId:toId,status:'pending',created:Date.now()};
+if(fbReady){try{const d=await fb.db.collection('requests').add(req);req.id=d.id}catch(e){return fbErr(e)}}
+else req.id=uid();
+S.requests[req.id]=req;save();toast(L('Darkhwast bhej di gayi hai. Manzoori par admin wali ka rabta karwayega.','Request sent. On acceptance, the admin will arrange guardian contact.','درخواست بھیج دی گئی ہے۔ منظوری پر ایڈمن ولی کا رابطہ کروائے گا۔'));openDetail(toId)}
+
+function reportProfile(id){const m=me();if(!m){toast(L('Report ke liye pehle login karein.','Please log in to report.','رپورٹ کے لیے پہلے لاگ اِن کریں۔'));return}openSheet('<h2>'+L('Report karein','Report','رپورٹ کریں')+'</h2><label class="fl">'+L('Wajah likhein','Reason','وجہ لکھیں')+'</label><textarea id="rep-text" placeholder="'+L('Masalan: ghalat maloomat, bad-tameezi…','e.g. false information, misconduct…','مثلاً: غلط معلومات، بدتمیزی…')+'"></textarea><button class="btn red" onclick="submitReport(\''+id+'\')">'+L('Report bhejein','Send report','رپورٹ بھیجیں')+'</button>')}
+async function submitReport(id){const t=document.getElementById('rep-text').value.trim();if(!t){toast(L('Wajah zaroor likhein.','Please write a reason.','وجہ ضرور لکھیں۔'));return}
+const rep={profileId:id,byAccount:meId,text:t,status:'open',created:Date.now()};
+if(fbReady){try{const d=await fb.db.collection('reports').add(rep);rep.id=d.id}catch(e){return fbErr(e)}}
+else rep.id=uid();
+S.reports[rep.id]=rep;save();closeSheet();toast(L('Report admin ko bhej di gayi hai. Shukriya.','Report sent to the admin. Thank you.','رپورٹ ایڈمن کو بھیج دی گئی ہے۔ شکریہ۔'))}
+
+function requestsHTML(){const m=me();if(!m)return '<div class="empty"><div class="ic">✉</div><h3>'+L('Pehle login karein','Please log in','پہلے لاگ اِن کریں')+'</h3><p>'+L('Darkhwastein dekhne ke liye apna profile banayein ya login karein.','Create a profile or log in to see requests.','درخواستیں دیکھنے کے لیے اپنا پروفائل بنائیں یا لاگ اِن کریں۔')+'</p><button class="btn" onclick="openSignup()">'+L('Profile banayein','Create profile','پروفائل بنائیں')+'</button><button class="btn ghost" onclick="openLogin()">'+L('Login karein','Log in','لاگ اِن کریں')+'</button></div>'+footerHTML();
+const pid=m.profileId;const incoming=Object.values(S.requests).filter(r=>r.toProfileId===pid).sort((a,b)=>b.created-a.created);const sent=Object.values(S.requests).filter(r=>r.fromProfileId===pid).sort((a,b)=>b.created-a.created);
+let h='<div class="sec"><h2>'+L('Aayi hui Darkhwastein','Received Requests','آئی ہوئی درخواستیں')+'</h2></div>';
+if(!incoming.length)h+='<div class="empty"><div class="ic">📭</div><p>'+L('Abhi koi darkhwast nahi aayi.','No requests yet.','ابھی کوئی درخواست نہیں آئی۔')+'</p></div>';
+h+=incoming.map(r=>{const p=findProfile(r.fromProfileId);if(!p)return'';let act='';if(r.status==='pending')act='<div class="btnrow"><button class="btn green sm" onclick="answerReq(\''+r.id+'\',true)">'+L('Manzoor karein','Accept','منظور کریں')+'</button><button class="btn red sm" onclick="answerReq(\''+r.id+'\',false)">'+L('Radd karein','Decline','رد کریں')+'</button></div>';else if(r.status==='accepted')act='<div class="locknote">✓ '+L('Aap ne manzoor kar liya hai. Admin jald wali ka rabta karwayega — number app mein nahi diya jata.','You accepted. The admin will arrange guardian contact soon — numbers are never shared in the app.','آپ نے منظور کر لیا ہے۔ ایڈمن جلد ولی کا رابطہ کروائے گا — نمبر ایپ میں نہیں دیا جاتا۔')+'</div>';else act='<p class="hint">'+L('Aap ne ye darkhwast radd kar di thi.','You declined this request.','آپ نے یہ درخواست رد کر دی تھی۔')+'</p>';return '<div class="reqcard">'+profileCard(p)+act+'</div>'}).join('');
+h+='<div class="sec"><h2>'+L('Bheji hui Darkhwastein','Sent Requests','بھیجی ہوئی درخواستیں')+'</h2></div>';
+if(!sent.length)h+='<div class="empty"><div class="ic">📤</div><p>'+L('Aap ne abhi koi darkhwast nahi bheji.','You have not sent any requests yet.','آپ نے ابھی کوئی درخواست نہیں بھیجی۔')+'</p><button class="btn" onclick="go(\'search\')">'+L('Talaash karein','Search','تلاش کریں')+'</button></div>';
+h+=sent.map(r=>{const p=findProfile(r.toProfileId);if(!p)return'';const st=r.status==='accepted'?'<div class="locknote">✓ '+L('Darkhwast manzoor ho gayi hai! Admin wali ka rabta karwayega.','Request accepted! The admin will arrange guardian contact.','درخواست منظور ہو گئی ہے! ایڈمن ولی کا رابطہ کروائے گا۔')+'</div>':(r.status==='rejected'?'<p class="hint">'+L('Ye darkhwast manzoor nahi hui. Allah behtar rishta naseeb farmaye.','This request was not accepted. May Allah grant a better match.','یہ درخواست منظور نہیں ہوئی۔ اللہ بہتر رشتہ نصیب فرمائے۔')+'</p>':'<p class="hint">'+L('Jawab ka intezar hai…','Waiting for a reply…','جواب کا انتظار ہے…')+'</p>');return '<div class="reqcard">'+profileCard(p)+st+'</div>'}).join('');
+h+='<div class="fcard"><h3>'+L('Rabta kese hoga?','How contact works','رابطہ کیسے ہوگا؟')+'</h3><div class="steps"><div class="step done">'+L('Darkhwast','Request','درخواست')+'</div><div class="step done">'+L('Dono ki raza','Both agree','دونوں کی رضا')+'</div><div class="step now">'+L('Admin rabta','Admin contact','ایڈمن رابطہ')+'</div><div class="step">'+L('Wali ki mulaqat','Family meeting','ولی کی ملاقات')+'</div></div><p class="hint">'+L('Seedhi chat ya number app mein nahi milta — ye aap ki hifazat ke liye hai.','No direct chat or numbers in the app — this is for your safety.','سیدھی چیٹ یا نمبر ایپ میں نہیں ملتا — یہ آپ کی حفاظت کے لیے ہے۔')+'</p></div>';
+h+=footerHTML();return h}
+async function answerReq(id,ok){const r=S.requests[id];if(!r)return;r.status=ok?'accepted':'rejected';r.answered=Date.now();save();
+if(fbReady){try{await fb.db.collection('requests').doc(id).update({status:r.status,answered:r.answered})}catch(e){return fbErr(e)}}
+toast(ok?L('Darkhwast manzoor kar li gayi hai. Admin wali ka rabta karwayega.','Request accepted. The admin will arrange guardian contact.','درخواست منظور کر لی گئی ہے۔ ایڈمن ولی کا رابطہ کروائے گا۔'):L('Darkhwast radd kar di gayi hai.','Request declined.','درخواست رد کر دی گئی ہے۔'));render()}
+
+function profileHTML(){const m=me();if(!m)return '<div class="empty"><div class="ic">👤</div><h3>'+L('Khush Aamdeed','Welcome','خوش آمدید')+'</h3><p>'+L('Rishta talaash karne aur darkhwast bhejne ke liye apna profile banayein.','Create your profile to search and send requests.','رشتہ تلاش کرنے اور درخواست بھیجنے کے لیے اپنا پروفائل بنائیں۔')+'</p><button class="btn" onclick="openSignup()">'+L('Profile banayein','Create profile','پروفائل بنائیں')+'</button><button class="btn ghost" onclick="openLogin()">'+L('Login karein','Log in','لاگ اِن کریں')+'</button></div>'+footerHTML();
+const p=myProfile();let h='<div class="profile-strip"><div class="nm">'+esc(m.firstName+' '+m.lastName)+'</div><p>'+esc(m.mobile)+' · '+L('Profile Number','Profile Number','پروفائل نمبر')+' '+(p?p.profileNo:'—')+'<br>'+(p?statusText(p):'')+'</p></div>';
+if(p&&p.status!=='active')h+='<div class="notice"><b>'+L('Agla qadam:','Next step:','اگلا قدم:')+'</b> '+statusText(p)+'<button class="btn gold sm" onclick="openFees()">'+L('Fees ki tafseel','Fee details','فیس کی تفصیل')+'</button></div>';
+h+='<div class="menulist">';
+h+='<button class="mrow" onclick="openMyProfile()"><span class="ic">📋</span>'+L('Mera Profile dekhein / badlein','View / edit my profile','میرا پروفائل دیکھیں / بدلیں')+'</button>';
+h+='<button class="mrow" onclick="go(\'requests\')"><span class="ic">✉</span>'+L('Meri Darkhwastein','My Requests','میری درخواستیں')+'<span class="cnt">'+Object.values(S.requests).filter(r=>r.toProfileId===m.profileId&&r.status==='pending').length+'</span></button>';
+h+='<button class="mrow" onclick="openFavs()"><span class="ic">♥</span>'+L('Pasandeeda Profiles','Saved Profiles','پسندیدہ پروفائلز')+'<span class="cnt">'+favs().length+'</span></button>';
+h+='<button class="mrow" onclick="openFees()"><span class="ic">💳</span>'+L('Registration Fees','Registration Fee','رجسٹریشن فیس')+'<span class="cnt">Rs. '+S.settings.fee+'</span></button>';
+h+='<button class="mrow" onclick="openUsool()"><span class="ic">📜</span>'+L('Usool-o-Zawabit','Terms & Rules','اصول و ضوابط')+'</button>';
+h+='<button class="mrow" onclick="cycleLang()"><span class="ic">🌐</span>'+L('Zuban badlein','Change language','زبان بدلیں')+'<span class="cnt">'+(lang==='ru'?'Roman Urdu':lang==='ur'?'اردو':'English')+'</span></button>';
+if(adminOn)h+='<button class="mrow" onclick="openAdmin()"><span class="ic">🛠</span>'+L('Admin Panel','Admin Panel','ایڈمن پینل')+'</button>';
+h+='<button class="mrow" onclick="logout()"><span class="ic">🚪</span>'+L('Logout','Log out','لاگ آؤٹ')+'</button></div>';
+h+=footerHTML();return h}
+function openFavs(){const list=favs().map(findProfile).filter(Boolean);openSheet('<h2>'+L('Pasandeeda Profiles','Saved Profiles','پسندیدہ پروفائلز')+'</h2>'+(list.length?'<div class="cards" style="padding:10px 0">'+list.map(profileCard).join('')+'</div>':'<div class="empty"><div class="ic">♡</div><p>'+L('Abhi koi pasandeeda profile nahi hai.','No saved profiles yet.','ابھی کوئی پسندیدہ پروفائل نہیں ہے۔')+'</p></div>'))}
+let SU={gender:'m',area:'',education:'',maslak:'',marital:'',height:'',photo:''};
+async function logout(){if(fbReady){try{await fb.auth.signOut()}catch(e){}}setMe(null);go('home');toast(L('Logout ho gaya hai.','Logged out.','لاگ آؤٹ ہو گیا ہے۔'))}
+
+function usoolList(){return [
+L('Sirf 18 saal ya us se ziada umar ke afrad profile bana sakte hain.','Only adults aged 18 or above may create a profile.','صرف 18 سال یا اس سے زیادہ عمر کے افراد پروفائل بنا سکتے ہیں۔'),
+L('Profile mein di gayi tamam maloomat sach honi chahiyein. Jhooti maloomat par profile baghair notice band kar diya jayega.','All profile information must be truthful. False information will lead to removal without notice.','پروفائل میں دی گئی تمام معلومات سچ ہونی چاہئیں۔ جھوٹی معلومات پر پروفائل بغیر نوٹس بند کر دیا جائے گا۔'),
+L('Larkiyon ki tasveer is app mein bilkul nahi lagti aur un ka naam bhi zahir nahi hota — sirf profile number nazar aata hai.','Girls’ photos are never shown in this app and their names stay hidden — only a profile number is visible.','لڑکیوں کی تصویر اس ایپ میں بالکل نہیں لگتی اور ان کا نام بھی ظاہر نہیں ہوتا — صرف پروفائل نمبر نظر آتا ہے۔'),
+L('Larkiyon ki profile sirf wali (walid/bhai/mahram) ki ijazat aur rabte ke saath banti hai.','A girl’s profile is created only with her guardian’s (father/brother/mahram) consent and contact.','لڑکیوں کی پروفائل صرف ولی (والد/بھائی/محرم) کی اجازت اور رابطے کے ساتھ بنتی ہے۔'),
+L('App mein seedhi chat ya phone number ka tabadla nahi hota. Rabta sirf admin ke zariye, dono khandanon ki raza se hota hai.','There is no direct chat or number exchange in the app. Contact happens only through the admin, with both families’ consent.','ایپ میں سیدھی چیٹ یا فون نمبر کا تبادلہ نہیں ہوتا۔ رابطہ صرف ایڈمن کے ذریعے، دونوں خاندانوں کی رضا سے ہوتا ہے۔'),
+L('Registration fees Rs. ','Registration fee Rs. ','رجسٹریشن فیس روپے ')+S.settings.fee+L(' hai. Fees ki tasdeeq admin karega, us ke baad profile active hoga.',' . The admin verifies the fee, then the profile becomes active.',' ہے۔ فیس کی تصدیق ایڈمن کرے گا، اس کے بعد پروفائل فعال ہوگا۔'),
+L('Jhooti profile ya dhoka-dahi sabit honay par fees wapas nahi hogi aur profile band kar diya jayega.','If a profile proves false or fraudulent, the fee is non-refundable and the profile will be removed.','جھوٹی پروفائل یا دھوکا دہی ثابت ہونے پر فیس واپس نہیں ہوگی اور پروفائل بند کر دیا جائے گا۔'),
+L('Kisi se paisay mangna, bad-tameezi ya ghair-akhlaqi guftagu sakhti se mana hai — aisi report par profile foran band hoga.','Asking for money, abuse or immoral conversation is strictly forbidden — such reports lead to immediate removal.','کسی سے پیسے مانگنا، بدتمیزی یا غیر اخلاقی گفتگو سختی سے منع ہے — ایسی رپورٹ پر پروفائل فوراً بند ہوگا۔'),
+L('Har profile admin ki tasdeeq (CNIC/phone/wali) ke baad hi doosron ko nazar aati hai.','Every profile becomes visible only after admin verification (CNIC/phone/guardian).','ہر پروفائل ایڈمن کی تصدیق (CNIC/فون/ولی) کے بعد ہی دوسروں کو نظر آتی ہے۔'),
+L('Shadi ka faisla dono khandanon ka apna hota hai. Bureau sirf taaruf ka zariya hai; kisi rishtay ki zamanat nahi di jati.','The marriage decision belongs to both families. The bureau only arranges introductions and gives no guarantee.','شادی کا فیصلہ دونوں خاندانوں کا اپنا ہوتا ہے۔ بیورو صرف تعارف کا ذریعہ ہے؛ کسی رشتے کی ضمانت نہیں دی جاتی۔'),
+L('Apni maloomat ki hifazat aap ki zimmedari bhi hai — PIN kisi ko na dein.','Protect your information — never share your PIN with anyone.','اپنی معلومات کی حفاظت آپ کی ذمہ داری بھی ہے — PIN کسی کو نہ دیں۔'),
+L('Admin ko haq hai ke usool ki khilaf-warzi par profile muattal ya band kar de.','The admin may suspend or remove any profile that breaks these rules.','ایڈمن کو حق ہے کہ اصول کی خلاف ورزی پر پروفائل معطل یا بند کر دے۔')]}
+function openUsool(){openSheet('<h2>'+L('Usool-o-Zawabit','Terms & Rules','اصول و ضوابط')+'</h2><ol class="usool-list">'+usoolList().map(u=>'<li>'+esc(u)+'</li>').join('')+'</ol>')}
+function openFees(){const p=myProfile();let st='';if(p)st='<div class="locknote">'+statusText(p)+'</div>';
+let btn='';if(p&&p.status==='pending_fees')btn='<button class="btn green" onclick="feesSent()">✓ '+L('Fees bhej di hai','I have sent the fee','فیس بھیج دی ہے')+'</button>';
+else if(p&&p.status==='fees_sent')btn='<p class="hint" style="text-align:center;margin-top:10px">'+L('Admin ki tasdeeq ka intezar hai. Tasdeeq ke baad profile manzoori ke marhalay mein jayega.','Waiting for admin verification. After verification your profile goes to approval.','ایڈمن کی تصدیق کا انتظار ہے۔ تصدیق کے بعد پروفائل منظوری کے مرحلے میں جائے گا۔')+'</p>';
+openSheet('<h2>'+L('Registration Fees','Registration Fee','رجسٹریشن فیس')+'</h2><div class="feesbox"><div class="amt">Rs. '+S.settings.fee+'</div><p>'+L('Fees Easypaisa ya JazzCash par is number par bhejein:','Send the fee via Easypaisa or JazzCash to this number:','فیس ایزی پیسہ یا جاز کیش پر اس نمبر پر بھیجیں:')+'</p><div class="paynum">0344 2805977</div><p>'+L('Account naam: Muhammad Hamza Habib Shah<br>Fees bhejne ke baad neeche wala button dabayein. Admin tasdeeq karke aap ka profile active karega.','Account name: Muhammad Hamza Habib Shah<br>After sending, tap the button below. The admin will verify and activate your profile.','اکاؤنٹ نام: Muhammad Hamza Habib Shah<br>فیس بھیجنے کے بعد نیچے والا بٹن دبائیں۔ ایڈمن تصدیق کر کے آپ کا پروفائل فعال کرے گا۔')+'</p></div>'+st+btn+'<a class="btn ghost" style="text-align:center;text-decoration:none" href="https://wa.me/'+ADMIN_WHATSAPP+'?text='+encodeURIComponent('Assalamualaikum, mein ne Chashma Marriage Bureau ki registration fees bhej di hai.')+'" target="_blank">💬 '+L('WhatsApp par screenshot bhejein','Send screenshot on WhatsApp','واٹس ایپ پر اسکرین شاٹ بھیجیں')+'</a>')}
+async function feesSent(){const p=myProfile();if(!p)return;p.feesSentAt=Date.now();save();
+if(fbReady){try{await fb.db.collection('privateProfiles').doc(p.id).set({feesSentAt:p.feesSentAt},{merge:true})}catch(e){return fbErr(e)}}
+toast(L('Shukriya! Admin fees ki tasdeeq karke profile active karega.','Thank you! The admin will verify the fee and activate your profile.','شکریہ! ایڈمن فیس کی تصدیق کر کے پروفائل فعال کرے گا۔'));openFees();render()}
+
+function openLogin(){openSheet('<h2>'+L('Login karein','Log in','لاگ اِن کریں')+'</h2><label class="fl">'+L('Mobile number','Mobile number','موبائل نمبر')+'</label><input id="li-mob" type="tel" inputmode="tel" placeholder="03xx-xxxxxxx"><label class="fl">PIN</label><input id="li-pin" type="password" inputmode="numeric" placeholder="••••"><button class="btn" onclick="doLogin()">'+L('Login karein','Log in','لاگ اِن کریں')+'</button><button class="btn ghost" onclick="openSignup()">'+L('Naya profile banayein','Create a new profile','نیا پروفائل بنائیں')+'</button><p class="hint" style="text-align:center;margin-top:8px">'+L('PIN bhool gaye? Admin se WhatsApp par rabta karein.','Forgot PIN? Contact the admin on WhatsApp.','PIN بھول گئے؟ ایڈمن سے واٹس ایپ پر رابطہ کریں۔')+'</p>')}
+async function doLogin(){const mob=document.getElementById('li-mob').value.replace(/[^0-9]/g,'');const pin=document.getElementById('li-pin').value.trim();
+if(fbReady){
+  try{await fb.auth.signInWithEmailAndPassword(authEmail(mob),pinPassword(pin))}
+  catch(e){toast(L('Number ya PIN ghalat hai.','Wrong number or PIN.','نمبر یا PIN غلط ہے۔'));return}
+  closeSheet();go('profile');return;
+}
+const acc=Object.values(S.accounts).find(a=>a.mobile.replace(/[^0-9]/g,'')===mob);if(!acc||acc.pinHash!==hash(pin+acc.salt)){toast(L('Number ya PIN ghalat hai.','Wrong number or PIN.','نمبر یا PIN غلط ہے۔'));return}setMe(acc.id);closeSheet();go('profile');toast(L('Khush aamdeed, ','Welcome, ','خوش آمدید، ')+acc.firstName+'!')}
+
+function openSignup(){SU={gender:'m',area:'',education:'',maslak:'',marital:'',height:'',photo:''};signupHTML()}
+function signupHTML(){pickers['su-area']={title:L('Ilaqa chunein','Choose area','علاقہ چنیں'),opts:()=>AREAS.map(areaLabel),get:()=>SU.area?areaLabel(SU.area):'',set:v=>SU.area=areaFromLabel(v)};
+pickers['su-edu']={title:L('Taleem chunein','Choose education','تعلیم چنیں'),opts:()=>EDUCATION,get:()=>SU.education,set:v=>SU.education=v};
+pickers['su-mas']={title:L('Maslak chunein','Choose maslak','مسلک چنیں'),opts:()=>MASLAK,get:()=>SU.maslak,set:v=>SU.maslak=v};
+pickers['su-mar']={title:L('Shadi ki halat','Marital status','شادی کی حالت'),opts:()=>SU.gender==='f'?MARITAL_F:MARITAL_M,get:()=>SU.marital,set:v=>SU.marital=v};
+pickers['su-hgt']={title:L('Qad chunein','Choose height','قد چنیں'),opts:()=>HEIGHTS,get:()=>SU.height,set:v=>SU.height=v};
+let h='<h2>'+L('Profile banayein','Create Profile','پروفائل بنائیں')+'</h2>';
+h+='<label class="fl">'+L('Profile kis ke liye hai?','Profile for whom?','پروفائل کس کے لیے ہے؟')+'</label><div class="seg"><button class="'+(SU.gender==='m'?'on':'')+'" onclick="SU.gender=\'m\';SU.marital=\'\';signupHTML()">'+L('Larka (rishta)','Groom','لڑکا (رشتہ)')+'</button><button class="'+(SU.gender==='f'?'on':'')+'" onclick="SU.gender=\'f\';SU.marital=\'\';SU.photo=\'\';signupHTML()">'+L('Larki (rishta)','Bride','لڑکی (رشتہ)')+'</button></div>';
+h+='<label class="fl">'+L('Pehla naam','First name','پہلا نام')+'</label><input id="su-fn" placeholder="'+L('Masalan: Muhammad','e.g. Muhammad','مثلاً: محمد')+'">';
+h+='<label class="fl">'+L('Aakhri naam','Last name','آخری نام')+'</label><input id="su-ln" placeholder="'+L('Masalan: Ahmed','e.g. Ahmed','مثلاً: احمد')+'">';
+if(SU.gender==='f')h+='<div class="locknote">🔒 '+L('Larkiyon ka naam sirf admin ko nazar aayega — app mein sirf Profile Number dikhega. Tasveer ka koi option nahi hai.','The girl’s name is visible only to the admin — the app shows only a Profile Number. There is no photo option.','لڑکیوں کا نام صرف ایڈمن کو نظر آئے گا — ایپ میں صرف پروفائل نمبر دکھے گا۔ تصویر کا کوئی آپشن نہیں ہے۔')+'</div>';
+h+='<label class="fl">'+L('Mobile number (login ke liye)','Mobile number (for login)','موبائل نمبر (لاگ اِن کے لیے)')+'</label><input id="su-mob" type="tel" inputmode="tel" placeholder="03xx-xxxxxxx">';
+h+='<label class="fl">PIN (4-6 '+L('hindsay','digits','ہندسے')+')</label><input id="su-pin" type="password" inputmode="numeric" placeholder="••••">';
+h+='<label class="fl">'+L('Umar (saal) — kam se kam 18','Age (years) — minimum 18','عمر (سال) — کم سے کم 18')+'</label><input id="su-age" type="number" inputmode="numeric" placeholder="25">';
+h+='<label class="fl">'+L('Qad','Height','قد')+'</label>'+pickBtn('su-hgt',SU.height,L('Qad chunein','Choose height','قد چنیں'));
+h+='<label class="fl">'+L('Ilaqa','Area','علاقہ')+'</label>'+pickBtn('su-area',SU.area?areaLabel(SU.area):'',L('Ilaqa chunein','Choose area','علاقہ چنیں'));
+h+='<label class="fl">'+L('Maslak','Maslak','مسلک')+'</label>'+pickBtn('su-mas',SU.maslak,L('Maslak chunein','Choose maslak','مسلک چنیں'));
+h+='<label class="fl">'+L('Taleem','Education','تعلیم')+'</label>'+pickBtn('su-edu',SU.education,L('Taleem chunein','Choose education','تعلیم چنیں'));
+h+='<label class="fl">'+L('Pesha','Profession','پیشہ')+'</label><input id="su-prof" placeholder="'+L('Masalan: Teacher / Ghar par','e.g. Teacher / At home','مثلاً: استاد / گھر پر')+'">';
+h+='<label class="fl">'+L('Shadi ki halat','Marital status','شادی کی حالت')+'</label>'+pickBtn('su-mar',SU.marital,L('Chunein','Choose','چنیں'));
+h+='<label class="fl">'+L('Walid ka pesha','Father’s profession','والد کا پیشہ')+'</label><input id="su-fp" placeholder="">';
+h+='<label class="fl">'+L('Bhai behen','Siblings','بھائی بہن')+'</label><input id="su-sib" placeholder="'+L('Masalan: 2 bhai, 1 behen','e.g. 2 brothers, 1 sister','مثلاً: 2 بھائی، 1 بہن')+'">';
+h+='<label class="fl">'+L('Rehaish','Residence','رہائش')+'</label><input id="su-home" placeholder="'+L('Masalan: Apna ghar, Mianwali','e.g. Own house, Mianwali','مثلاً: اپنا گھر، میانوالی')+'">';
+h+='<label class="fl">'+L('Apne baare mein (2-3 jumlay)','About (2-3 lines)','اپنے بارے میں (2-3 جملے)')+'</label><textarea id="su-about"></textarea>';
+h+='<label class="fl">'+L('Matluba rishta (sharaait)','Looking for (requirements)','مطلوبہ رشتہ (شرائط)')+'</label><textarea id="su-req"></textarea>';
+if(SU.gender==='f'){h+='<label class="fl">'+L('Wali ka naam (walid/bhai) — lazmi','Guardian name (father/brother) — required','ولی کا نام (والد/بھائی) — لازمی')+'</label><input id="su-wali" placeholder="">';h+='<label class="fl">'+L('Wali ka mobile number — sirf admin ke liye','Guardian mobile — admin only','ولی کا موبائل نمبر — صرف ایڈمن کے لیے')+'</label><input id="su-walimob" type="tel" inputmode="tel" placeholder="03xx-xxxxxxx">'}
+if(SU.gender==='m'){h+='<label class="fl">'+L('Tasveer (ikhtiyari — admin manzoori ke baad lagegi)','Photo (optional — shown after admin approval)','تصویر (اختیاری — ایڈمن منظوری کے بعد لگے گی)')+'</label><button type="button" class="pickbtn" onclick="choosePhoto()"><span>'+(SU.photo?'✓ '+L('Tasveer lag gayi','Photo added','تصویر لگ گئی'):L('Tasveer chunein','Choose photo','تصویر چنیں'))+'</span><span>📷</span></button>'}
+h+='<label class="chk" style="border:none;margin-top:10px"><input type="checkbox" id="su-usool" style="width:auto"> <span>'+L('Mein ne','I accept the','میں نے')+' <a href="#" onclick="event.preventDefault();openUsool()" style="color:var(--maroon);font-weight:700">'+L('Usool-o-Zawabit','Terms & Rules','اصول و ضوابط')+'</a> '+L('parh liye hain aur qabool karta/karti hoon.','and agree.','پڑھ لیے ہیں اور قبول کرتا/کرتی ہوں۔')+'</span></label>';
+h+='<button class="btn" onclick="doSignup()">'+L('Profile jama karein','Submit profile','پروفائل جمع کریں')+'</button><p class="hint" style="text-align:center">'+L('Profile jama karne ke baad registration fees (Rs. ','After submitting, the registration fee (Rs. ','پروفائل جمع کرنے کے بعد رجسٹریشن فیس (روپے ')+S.settings.fee+L(') ki hidayat milegi.',' ) instructions will appear.',') کی ہدایت ملے گی۔')+'</p>';
+openSheet(h)}
+function choosePhoto(){const f=document.getElementById('photofile');f.onchange=()=>{const file=f.files[0];if(!file)return;const img=new Image();const url=URL.createObjectURL(file);img.onload=()=>{const c=document.createElement('canvas');const s=Math.min(img.width,img.height);c.width=300;c.height=300;const x=c.getContext('2d');x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,300,300);SU.photo=c.toDataURL('image/jpeg',0.72);URL.revokeObjectURL(url);toast(L('Tasveer lag gayi hai.','Photo added.','تصویر لگ گئی ہے۔'));signupHTML()};img.src=url};f.click()}
+async function doSignup(){const g=id=>document.getElementById(id).value.trim();const fn=g('su-fn'),ln=g('su-ln'),mob=g('su-mob').replace(/[^0-9]/g,''),pin=g('su-pin'),age=+g('su-age');
+if(!fn||!ln)return toast(L('Naam mukammal likhein.','Please enter the full name.','نام مکمل لکھیں۔'));
+if(mob.length<10)return toast(L('Sahi mobile number likhein.','Enter a valid mobile number.','صحیح موبائل نمبر لکھیں۔'));
+if(!/^\d{4,6}$/.test(pin))return toast(L('PIN 4 se 6 hindsay ka rakhein.','PIN must be 4-6 digits.','PIN 4 سے 6 ہندسے کا رکھیں۔'));
+if(!age||age<18||age>80)return toast(L('Umar 18 saal ya us se ziada honi chahiye.','Age must be 18 or above.','عمر 18 سال یا اس سے زیادہ ہونی چاہیے۔'));
+if(!SU.area||!SU.education||!SU.maslak||!SU.marital||!SU.height)return toast(L('Qad, ilaqa, maslak, taleem aur shadi ki halat zaroor chunein.','Please choose height, area, maslak, education and marital status.','قد، علاقہ، مسلک، تعلیم اور شادی کی حالت ضرور چنیں۔'));
+if(SU.gender==='f'){if(!g('su-wali')||g('su-walimob').replace(/[^0-9]/g,'').length<10)return toast(L('Larkiyon ke profile ke liye wali ka naam aur number lazmi hai.','Guardian name and number are required for a girl’s profile.','لڑکیوں کے پروفائل کے لیے ولی کا نام اور نمبر لازمی ہے۔'))}
+if(!document.getElementById('su-usool').checked)return toast(L('Usool-o-Zawabit qabool karna lazmi hai.','You must accept the Terms & Rules.','اصول و ضوابط قبول کرنا لازمی ہے۔'));
+const profId=uid();const pno=10000+(parseInt(hash(profId).slice(0,6),16)%90000);
+const prof={id:profId,profileNo:pno,gender:SU.gender,name:SU.gender==='m'?fn+' '+ln:'',fullName:fn+' '+ln,age,height:SU.height,area:SU.area,maslak:SU.maslak,education:SU.education,profession:g('su-prof')||'—',marital:SU.marital,fatherProf:g('su-fp')||'—',siblings:g('su-sib')||'—',home:g('su-home')||'—',about:g('su-about')||'—',req:g('su-req')||'—',waliName:SU.gender==='f'?g('su-wali'):'',waliMobile:SU.gender==='f'?g('su-walimob'):'',photo:SU.gender==='m'?SU.photo:'',photoApproved:false,status:'pending_fees',verified:false,numayan:false,checks:{cnic:false,phone:false,wali:false,fees:false},created:Date.now()};
+if(fbReady){
+  let cred;
+  try{cred=await fb.auth.createUserWithEmailAndPassword(authEmail(mob),pinPassword(pin))}
+  catch(e){if(e&&e.code==='auth/email-already-in-use')return toast(L('Is number par pehle se account hai — login karein.','An account already exists on this number — please log in.','اس نمبر پر پہلے سے اکاؤنٹ ہے — لاگ اِن کریں۔'));return fbErr(e)}
+  const accId=cred.user.uid;prof.accountId=accId;
+  try{
+    await fb.db.collection('accounts').doc(accId).set({firstName:fn,lastName:ln,mobile:g('su-mob'),profileId:profId,favorites:[],created:Date.now()});
+    await fb.db.collection('profiles').doc(profId).set(pubProfile(prof));
+    await fb.db.collection('privateProfiles').doc(profId).set({fullName:prof.fullName,mobile:g('su-mob'),waliName:prof.waliName,waliMobile:prof.waliMobile,feesSentAt:0});
+  }catch(e){return fbErr(e)}
+  S.accounts[accId]={id:accId,firstName:fn,lastName:ln,mobile:g('su-mob'),profileId:profId,favorites:[],created:Date.now()};
+  S.profiles[profId]=prof;save();setMe(accId);
+}else{
+  if(Object.values(S.accounts).some(a=>a.mobile.replace(/[^0-9]/g,'')===mob))return toast(L('Is number par pehle se account hai — login karein.','An account already exists on this number — please log in.','اس نمبر پر پہلے سے اکاؤنٹ ہے — لاگ اِن کریں۔'));
+  const accId=uid(),salt=uid();prof.accountId=accId;
+  S.accounts[accId]={id:accId,firstName:fn,lastName:ln,mobile:g('su-mob'),salt,pinHash:hash(pin+salt),profileId:profId,favorites:[],created:Date.now()};
+  S.profiles[profId]=prof;save();setMe(accId);
+}
+toast(L('Profile jama ho gaya! Fees bhejne ke baad admin tasdeeq karke active karega.','Profile submitted! After fee payment the admin will verify and activate it.','پروفائل جمع ہو گیا! فیس بھیجنے کے بعد ایڈمن تصدیق کر کے فعال کرے گا۔'));openFees();render()}
+
+function openMyProfile(){const p=myProfile();if(!p)return;let h='<h2>'+L('Mera Profile','My Profile','میرا پروفائل')+'</h2><div class="det-top"><div class="det-av">'+avatarHTML(p)+'</div><div>'+(p.verified?'<span class="badge">✓ Verified</span>':'')+'</div><div class="locknote">'+statusText(p)+'</div></div><div style="margin-top:8px">';
+const rows=[[L('Profile Number','Profile Number','پروفائل نمبر'),p.profileNo],[L('Umar','Age','عمر'),p.age],[L('Qad','Height','قد'),p.height],[L('Ilaqa','Area','علاقہ'),areaLabel(profileArea(p))],[L('Maslak','Maslak','مسلک'),p.maslak],[L('Taleem','Education','تعلیم'),p.education],[L('Pesha','Profession','پیشہ'),p.profession],[L('Shadi ki halat','Marital status','شادی کی حالت'),p.marital]];
+h+=rows.map(r=>'<div class="kv"><b>'+esc(r[0])+'</b><span>'+esc(r[1])+'</span></div>').join('')+'</div>';
+h+='<label class="fl">'+L('Apne baare mein','About','اپنے بارے میں')+'</label><textarea id="mp-about">'+esc(p.about)+'</textarea><label class="fl">'+L('Matluba rishta','Looking for','مطلوبہ رشتہ')+'</label><textarea id="mp-req">'+esc(p.req)+'</textarea><button class="btn" onclick="saveMyProfile()">'+L('Tabdeeli mehfooz karein','Save changes','تبدیلی محفوظ کریں')+'</button><p class="hint">'+L('Naam, umar ya ilaqa badalna ho to admin se rabta karein — ye tasdeeq ke baad badalte hain.','To change name, age or area, contact the admin — these change only after verification.','نام، عمر یا علاقہ بدلنا ہو تو ایڈمن سے رابطہ کریں — یہ تصدیق کے بعد بدلتے ہیں۔')+'</p>';openSheet(h)}
+async function saveMyProfile(){const p=myProfile();p.about=document.getElementById('mp-about').value.trim()||'—';p.req=document.getElementById('mp-req').value.trim()||'—';save();
+if(fbReady){try{await fb.db.collection('profiles').doc(p.id).update({about:p.about,req:p.req})}catch(e){return fbErr(e)}}
+toast(L('Tabdeeli mehfooz ho gayi hai.','Changes saved.','تبدیلی محفوظ ہو گئی ہے۔'));closeSheet()}
+
+function pinNeedsSetup(){return !S.settings.adminPinHash||S.settings.adminPinHash===hash('1234')}
+function adminGate(){if(adminOn){openAdmin();return}if(pinNeedsSetup()){openSheet('<h2>Admin</h2><p class="hint">'+L('Pehli dafa admin panel kholne ke liye apna naya PIN rakhein (4 se 8 hindsay). Ye PIN yaad rakhein — admin panel isi se khulega.','Set your new admin PIN (4-8 digits) to open the admin panel for the first time. Remember it — the panel opens only with this PIN.','پہلی دفعہ ایڈمن پینل کھولنے کے لیے اپنا نیا PIN رکھیں (4 سے 8 ہندسے)۔ یہ PIN یاد رکھیں — ایڈمن پینل اسی سے کھلے گا۔')+'</p><label class="fl">'+L('Naya PIN','New PIN','نیا PIN')+'</label><input id="adm-pin1" type="password" inputmode="numeric" placeholder="••••"><label class="fl">'+L('PIN dobara likhein','Repeat PIN','PIN دوبارہ لکھیں')+'</label><input id="adm-pin2" type="password" inputmode="numeric" placeholder="••••"><button class="btn" onclick="adminSetPin()">'+L('PIN rakhein aur panel kholein','Set PIN and open panel','PIN رکھیں اور پینل کھولیں')+'</button>');return}openSheet('<h2>Admin</h2><label class="fl">Admin PIN</label><input id="adm-pin" type="password" inputmode="numeric" placeholder="••••"><button class="btn" onclick="adminLogin()">'+L('Admin panel kholein','Open admin panel','ایڈمن پینل کھولیں')+'</button>')}
+function adminSetPin(){const p1=document.getElementById('adm-pin1').value.trim(),p2=document.getElementById('adm-pin2').value.trim();if(!/^\d{4,8}$/.test(p1)){toast(L('PIN 4 se 8 hindsay ka rakhein.','PIN must be 4-8 digits.','PIN 4 سے 8 ہندسے کا رکھیں۔'));return}if(p1!==p2){toast(L('Dono PIN aik jaise nahi hain.','Both PINs do not match.','دونوں PIN ایک جیسے نہیں ہیں۔'));return}S.settings.adminPinHash=hash(p1);save();adminOn=true;sessionStorage.setItem('cmb-admin','1');toast(L('Admin PIN rakh diya gaya hai.','Admin PIN has been set.','ایڈمن PIN رکھ دیا گیا ہے۔'));adminAfterPin()}
+function adminLogin(){const pin=document.getElementById('adm-pin').value.trim();if(pinNeedsSetup()||hash(pin)!==S.settings.adminPinHash){toast(L('Admin PIN ghalat hai.','Wrong admin PIN.','ایڈمن PIN غلط ہے۔'));return}adminOn=true;sessionStorage.setItem('cmb-admin','1');adminAfterPin()}
+function adminAfterPin(){if(fbReady&&!adminUser){openSheet('<h2>Admin</h2><p class="hint">'+L('Asal data ke liye apne Gmail (hhamzaa644@gmail.com) ka password likhein.','Enter your Gmail (hhamzaa644@gmail.com) password for live data.','اصل ڈیٹا کے لیے اپنے Gmail (hhamzaa644@gmail.com) کا پاس ورڈ لکھیں۔')+'</p><label class="fl">Gmail Password</label><input id="adm-gpass" type="password" placeholder="••••••••"><button class="btn" onclick="adminFbLogin()">'+L('Login karein','Log in','لاگ اِن کریں')+'</button>');return}if(fbReady&&adminUser){fbAdminLoad().then(()=>openAdmin());return}openAdmin()}
+async function adminFbLogin(){const pw=document.getElementById('adm-gpass').value;if(!pw)return;try{await fb.adminAuth.signInWithEmailAndPassword('hhamzaa644@gmail.com',pw);await fbAdminLoad();openAdmin()}catch(e){toast(L('Gmail password ghalat hai ya internet masla hai.','Wrong Gmail password or network problem.','Gmail پاس ورڈ غلط ہے یا انٹرنیٹ مسئلہ ہے۔'))}}
+
+function openAdmin(){const profs=Object.values(S.profiles).sort((a,b)=>b.created-a.created);const pend=profs.filter(p=>p.status!=='active'&&p.status!=='rejected');const reps=Object.values(S.reports).filter(r=>r.status==='open');
+let h='<h2>'+L('Admin Panel','Admin Panel','ایڈمن پینل')+'</h2><div class="statrow"><div class="stat"><div class="n">'+profs.length+'</div><div class="l">'+L('Kul profiles','Total profiles','کل پروفائلز')+'</div></div><div class="stat"><div class="n">'+pend.length+'</div><div class="l">'+L('Manzoori baqi','Pending','منظوری باقی')+'</div></div><div class="stat"><div class="n">'+reps.length+'</div><div class="l">'+L('Reports','Reports','رپورٹس')+'</div></div></div>';
+h+='<h3 style="font-family:Jameel,serif;font-size:21px;color:var(--maroon);line-height:1.9">'+L('Manzoori ke muntazir','Awaiting approval','منظوری کے منتظر')+'</h3>';
+if(!pend.length)h+='<p class="hint">'+L('Koi profile muntazir nahi hai.','No profiles waiting.','کوئی پروفائل منتظر نہیں ہے۔')+'</p>';
+h+=pend.map(p=>adminCard(p)).join('');
+h+='<h3 style="font-family:Jameel,serif;font-size:21px;color:var(--maroon);line-height:1.9;margin-top:14px">'+L('Active Profiles','Active Profiles','فعال پروفائلز')+'</h3>';
+h+=profs.filter(p=>p.status==='active').map(p=>adminCard(p)).join('')||'<p class="hint">—</p>';
+if(reps.length){h+='<h3 style="font-family:Jameel,serif;font-size:21px;color:var(--maroon);line-height:1.9;margin-top:14px">Reports</h3>'+reps.map(r=>{const p=findProfile(r.profileId);return '<div class="reqcard"><b>'+esc(p?displayName(p):r.profileId)+'</b><p style="font-size:13px;margin-top:4px">'+esc(r.text)+'</p><div class="btnrow"><button class="btn ghost sm" onclick="closeReport(\''+r.id+'\')">'+L('Band karein (hal ho gaya)','Close (resolved)','بند کریں (حل ہو گیا)')+'</button><button class="btn red sm" onclick="adminBlock(\''+r.profileId+'\')">'+L('Profile band karein','Block profile','پروفائل بند کریں')+'</button></div></div>'}).join('')}
+h+='<h3 style="font-family:Jameel,serif;font-size:21px;color:var(--maroon);line-height:1.9;margin-top:14px">'+L('Settings','Settings','ترتیبات')+'</h3><label class="fl">'+L('Registration fees (Rs.)','Registration fee (Rs.)','رجسٹریشن فیس (روپے)')+'</label><input id="adm-fee" type="number" inputmode="numeric" value="'+S.settings.fee+'"><label class="fl">'+L('Naya Admin PIN','New Admin PIN','نیا ایڈمن PIN')+'</label><input id="adm-newpin" type="password" inputmode="numeric" placeholder="'+L('Khali chhorein agar na badalna ho','Leave empty to keep','خالی چھوڑیں اگر نہ بدلنا ہو')+'"><button class="btn" onclick="adminSettings()">'+L('Settings mehfooz karein','Save settings','ترتیبات محفوظ کریں')+'</button><button class="btn ghost" onclick="adminOn=false;sessionStorage.removeItem(\'cmb-admin\');closeSheet();render()">'+L('Admin logout','Admin logout','ایڈمن لاگ آؤٹ')+'</button>';
+openSheet(h)}
+function adminCard(p){const acc=S.accounts[p.accountId];const c=p.checks||{};let h='<div class="reqcard"><div class="info"><div class="name">'+esc(p.fullName||displayName(p))+' <span class="badge grey">#'+p.profileNo+'</span></div><div class="meta">'+(p.gender==='f'?L('Larki','Bride','لڑکی'):L('Larka','Groom','لڑکا'))+' · '+p.age+' · '+esc(areaLabel(profileArea(p)))+'<br>'+esc(p.education)+' · '+esc(p.profession)+' · '+esc(p.maslak)+'<br>'+L('Mobile','Mobile','موبائل')+': '+esc(p.mobile||(acc?acc.mobile:'—'))+(p.gender==='f'?'<br>'+L('Wali','Guardian','ولی')+': '+esc(p.waliName)+' · '+esc(p.waliMobile):'')+'<br>'+L('Halat','Status','حالت')+': <b>'+esc(p.status)+'</b>'+(p.feesSentAt&&p.status!=='active'?'<br>💰 '+L('Fees bhej di hai — tasdeeq karein','Fee sent — please verify','فیس بھیج دی ہے — تصدیق کریں'):'')+'</div></div>';
+const chk=(k,lbl)=>'<div class="chk"><span>'+lbl+'</span><button class="'+(c[k]?'on':'')+'" onclick="adminCheck(\''+p.id+'\',\''+k+'\')">'+(c[k]?'✓ '+L('Ho gaya','Done','ہو گیا'):L('Tasdeeq karein','Verify','تصدیق کریں'))+'</button></div>';
+h+=chk('cnic','CNIC '+L('tasdeeq','verified','تصدیق'))+chk('phone',L('Phone tasdeeq','Phone verified','فون تصدیق'))+(p.gender==='f'?chk('wali',L('Wali tasdeeq','Guardian verified','ولی تصدیق')):'')+chk('fees',L('Fees wasool (Rs. ','Fee received (Rs. ','فیس وصول (روپے ')+S.settings.fee+')');
+if(p.gender==='m'&&p.photo)h+='<div class="chk"><span>'+L('Tasveer manzoori','Photo approval','تصویر منظوری')+'</span><button class="'+(p.photoApproved?'on':'')+'" onclick="adminPhoto(\''+p.id+'\')">'+(p.photoApproved?'✓ '+L('Manzoor','Approved','منظور'):L('Manzoor karein','Approve','منظور کریں'))+'</button></div>';
+h+='<div class="btnrow">'+(p.status!=='active'?'<button class="btn green sm" onclick="adminApprove(\''+p.id+'\')">'+L('Profile Manzoor karein','Approve profile','پروفائل منظور کریں')+'</button>':'<button class="btn ghost sm" onclick="adminNumayan(\''+p.id+'\')">'+(p.numayan?'★ '+L('Numayan hatayein','Remove featured','نمایاں ہٹائیں'):'★ '+L('Numayan karein','Make featured','نمایاں کریں'))+'</button>')+'<button class="btn red sm" onclick="adminReject(\''+p.id+'\')">'+(p.status==='active'?L('Band karein','Block','بند کریں'):L('Radd karein','Reject','رد کریں'))+'</button></div></div>';return h}
+async function adminCheck(id,k){const p=S.profiles[id];p.checks=p.checks||{};p.checks[k]=!p.checks[k];save();
+if(fbReady&&adminUser){try{await fb.adminDb.collection('profiles').doc(id).update({checks:p.checks})}catch(e){return fbErr(e)}}
+openAdmin()}
+
+async function adminPhoto(id){const p=S.profiles[id];p.photoApproved=!p.photoApproved;save();
+if(fbReady&&adminUser){try{await fb.adminDb.collection('profiles').doc(id).update({photoApproved:p.photoApproved})}catch(e){return fbErr(e)}}
+openAdmin()}
+
+async function adminApprove(id){const p=S.profiles[id];const c=p.checks||{};if(!c.fees){toast(L('Pehle fees ki tasdeeq karein, phir manzoori dein.','Verify the fee first, then approve.','پہلے فیس کی تصدیق کریں، پھر منظوری دیں۔'));return}p.status='active';p.verified=!!(c.cnic&&c.phone&&(p.gender==='m'||c.wali));save();
+if(fbReady&&adminUser){try{await fb.adminDb.collection('profiles').doc(id).update({status:'active',verified:p.verified})}catch(e){return fbErr(e)}}
+toast(L('Profile active ho gaya hai.','Profile is now active.','پروفائل فعال ہو گیا ہے۔'));openAdmin();render()}
+
+async function adminReject(id){const p=S.profiles[id];p.status='rejected';save();
+if(fbReady&&adminUser){try{await fb.adminDb.collection('profiles').doc(id).update({status:'rejected'})}catch(e){return fbErr(e)}}
+openAdmin();render()}
+
+async function adminNumayan(id){const p=S.profiles[id];p.numayan=!p.numayan;save();
+if(fbReady&&adminUser){try{await fb.adminDb.collection('profiles').doc(id).update({numayan:p.numayan})}catch(e){return fbErr(e)}}
+openAdmin();render()}
+
+async function adminBlock(id){if(S.profiles[id]){S.profiles[id].status='rejected';save();
+if(fbReady&&adminUser){try{await fb.adminDb.collection('profiles').doc(id).update({status:'rejected'})}catch(e){return fbErr(e)}}}
+openAdmin();render()}
+
+async function closeReport(id){S.reports[id].status='closed';save();
+if(fbReady&&adminUser){try{await fb.adminDb.collection('reports').doc(id).update({status:'closed'})}catch(e){return fbErr(e)}}
+openAdmin()}
+
+async function adminSettings(){const fee=+document.getElementById('adm-fee').value;if(fee>0)S.settings.fee=fee;const np=document.getElementById('adm-newpin').value.trim();if(np){if(!/^\d{4,8}$/.test(np)){toast(L('PIN 4 se 8 hindsay ka rakhein.','PIN must be 4-8 digits.','PIN 4 سے 8 ہندسے کا رکھیں۔'));return}S.settings.adminPinHash=hash(np)}save();
+if(fbReady&&adminUser&&fee>0){try{await fb.adminDb.collection('settings').doc('main').set({fee:S.settings.fee},{merge:true})}catch(e){return fbErr(e)}}
+toast(L('Settings mehfooz ho gayi hain.','Settings saved.','ترتیبات محفوظ ہو گئی ہیں۔'));openAdmin();render()}
+
+function render(){renderTabs();const app=document.getElementById('app');let h='';if(view==='home')h=homeHTML();else if(view==='search')h=searchHTML();else if(view==='requests')h=requestsHTML();else h=profileHTML();app.innerHTML=h}
+load();applyLang();document.getElementById('modepill').textContent='Demo';render();initFirebase();
+</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('chashma-marriage-bureau-sw.js').catch(function(){})})}</script>
+</body></html>
