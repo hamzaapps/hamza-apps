@@ -1677,5 +1677,31 @@
       setTimeout(function () { checkForUpdates(false); }, 1800); /* silent check on open */
     </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('appghar-sw.js').catch(function(){})})}</script>
-  </body>
+  
+<!-- Install prompt: web app khulte hi "App Install Karein" button -->
+<script>
+(function(){
+  if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) return;
+  var deferred = null;
+  var btn = document.createElement('button');
+  btn.textContent = '📲 App Install Karein — Home Screen par lagayein';
+  btn.style.cssText = 'position:fixed;left:12px;right:12px;bottom:96px;z-index:99999;padding:14px 16px;border:none;border-radius:14px;background:#C9A227;color:#1a1200;font-size:16px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer;display:none;font-family:inherit';
+  document.body.appendChild(btn);
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault(); deferred = e; btn.style.display = 'block';
+  });
+  btn.addEventListener('click', function(){
+    if (deferred) { deferred.prompt(); deferred.userChoice.then(function(){ btn.style.display='none'; deferred=null; }); }
+  });
+  window.addEventListener('appinstalled', function(){ btn.style.display='none'; });
+  // iPhone (Safari) ke liye hidayat
+  var ua = navigator.userAgent;
+  if (/iPhone|iPad|iPod/.test(ua) && !window.navigator.standalone) {
+    btn.textContent = '📲 Home Screen par lagayein: neeche Share (⬆) dabayein → "Add to Home Screen"';
+    btn.style.display = 'block';
+    btn.addEventListener('click', function(){ btn.style.display='none'; });
+  }
+})();
+</script>
+</body>
 </html>
