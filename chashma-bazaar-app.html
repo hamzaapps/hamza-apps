@@ -1799,7 +1799,7 @@ async function renewListing(id){
   toast(nl.status==='live'?L('Ad dobara lag gaya — 30 din ki nayi miyad mil gayi aur ad sab se oopar aa gaya.','Ad renewed — fresh 30 days and back on top.','اشتہار دوبارہ لگ گیا — 30 دن کی نئی مدت مل گئی اور اشتہار سب سے اوپر آ گیا۔'):L('Ad dobara bhej diya gaya — admin ki manzoori ke baad nazar aayega.','Ad resubmitted — visible after admin approval.','اشتہار دوبارہ بھیج دیا گیا — ایڈمن کی منظوری کے بعد نظر آئے گا۔'));
   render();
 }
-const APP_LINK='https://hamzahabibshah.github.io/hamza-apps/chashma-bazaar.html';
+const APP_LINK='https://hamzaapps.github.io/hamza-apps/chashma-bazaar.html';
 function shareTxt(l){return L('Chashma Bazaar par ye ad dekhein:','See this ad on Chashma Bazaar:','چشمہ بازار پر یہ اشتہار دیکھیں:')+'\n'+l.title+'\n'+priceLabel(l)+' · '+l.area+'\n'+APP_LINK}
 async function shareTextOnly(l){
   const txt=shareTxt(l);
@@ -1873,7 +1873,7 @@ async function makeShareCard(l){ // v1.8: WhatsApp share card (canvas image)
   x.fillStyle='#fff';x.textAlign='center';x.font=ur?'700 40px '+NAST:'800 42px '+SANS;x.direction=ur?'rtl':'ltr';
   x.fillText(L('App download karein — bilkul muft','Download the app — completely free','ایپ ڈاؤن لوڈ کریں — بالکل مفت'),W/2,1264);
   x.direction='ltr';x.fillStyle='#f3d97b';x.font='600 30px '+SANS;
-  x.fillText('hamzahabibshah.github.io/hamza-apps/chashma-bazaar.html',W/2,1306);
+  x.fillText('hamzaapps.github.io/hamza-apps/chashma-bazaar.html',W/2,1306);
   return cv;
 }
 let shareCardCache=null;

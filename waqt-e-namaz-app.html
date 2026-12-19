@@ -1801,7 +1801,7 @@ setInterval(tick,1000);
 window.addEventListener('resize',function(){fitRingText()});
 
 // ================= Share Card (PNG canvas) =================
-var APP_LINK='https://hamzahabibshah.github.io/hamza-apps/waqt-e-namaz.html';
+var APP_LINK='https://hamzaapps.github.io/hamza-apps/waqt-e-namaz.html';
 function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 function drawShareCard(){
   var cv=document.getElementById('scCanvas');if(!cv)return;
@@ -1855,7 +1855,7 @@ function drawShareCard(){
     ctx.fillStyle='#7DEFF2';ctx.font='600 20px Outfit, sans-serif';
     ctx.fillText('FREE Download karein:',540,1258);
     ctx.font='500 19px Outfit, sans-serif';ctx.fillStyle='#BFE3F5';
-    ctx.fillText('github.com/hamzahabibshah/hamza-apps/releases/latest/',540,1290);
+    ctx.fillText('github.com/hamzaapps/hamza-apps/releases/latest/',540,1290);
     ctx.fillText('download/Waqt-e-Namaz.apk',540,1318);
     ctx.textAlign='left';
   }
@@ -2159,7 +2159,7 @@ document.getElementById('orientBtn').addEventListener('click',function(){
 
 // ================= Share =================
 document.getElementById('shareBtn').addEventListener('click',function(){
-  var appLink='https://github.com/hamzahabibshah/hamza-apps/releases/latest/download/Waqt-e-Namaz.apk';
+  var appLink='https://github.com/hamzaapps/hamza-apps/releases/latest/download/Waqt-e-Namaz.apk';
   var msg='Waqt-e-Namaz — namaz ke auqat, azaan alarm, qibla, tasbeeh aur azkar, sab ek hi app mein. Bilkul FREE download karein:\n'+appLink+'\n\nAppGhar store mein bhi maujood hai. Made by Hamza Habib Shah';
   var note=document.getElementById('shareNote');
   if(navigator.share){
