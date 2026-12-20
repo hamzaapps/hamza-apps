@@ -4,15 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chashma Bazaar — چشمہ بازار</title>
-<meta name="description" content="Chashma Bazaar web app — Chashma (Mianwali) ki local khareed-o-farokht app, bina download kiye browser mein chalayein. Ads lagayein, karigar dhundhein, aelaanat aur nokriyan dekhein. Made by Hamza Habib Shah.">
-<meta name="theme-color" content="#1D4ED8">
-<link rel="manifest" href="chashma-bazaar.webmanifest">
-<link rel="icon" type="image/png" href="chashma-icon-neela.png">
-<link rel="apple-touch-icon" href="chashma-icon-neela.png">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Chashma Bazaar">
 <!--
   CHASHMA BAZAAR v1.5 — single-file app for APK (WebView) + browser testing.
   Backend: Firebase (free Spark plan) — Firestore shared data + Firebase Auth.
@@ -602,8 +593,8 @@ body.dark .hsearch input{background:var(--card);color:var(--ink)}
 const FIREBASE_CONFIG = {apiKey:"AIzaSyD9Q5Z5dK7zZy1CJKPKLHzP0sqRuTMA0ac",authDomain:"chashma-bazaar.firebaseapp.com",projectId:"chashma-bazaar",storageBucket:"chashma-bazaar.firebasestorage.app",messagingSenderId:"658558218497",appId:"1:658558218497:web:3061ed26bb77976db06b00"}; // Firebase project chashma-bazaar (Spark free, Firestore asia-south1)
 const ADMIN_WHATSAPP = '923442805977';
 const ADMIN_EMAIL = 'hhamzaa644@gmail.com'; // Firebase Auth admin user (password set by owner in Console)
-const CURRENT_VERSION_CODE = 19;
-const CURRENT_VERSION_NAME = '1.8.10'; // v1.8.10 — Profile se App Update option hataya (update card khud samne aata hai), WhatsApp share ki jagah Invite Friends (system share sheet, dono links ke sath) (Shah g, 20 Dec 2026 18:35 PKT) + v1.8.9 mukammal notification system
+const CURRENT_VERSION_CODE = 20;
+const CURRENT_VERSION_NAME = '1.8.11'; // v1.8.11 — Ad share behtar: image card par seller ka naam + "Web par dekhein · App download karein" patti, caption mein web ad deep-link (#ad=) aur download link dono, deep link se ad seedha khulta hai, APK native image share (Shah g, 20 Dec 2026 19:25 PKT) + v1.8.10
 const _VN189='1.8.9'; // v1.8.5 — Naya neela rang (Royal Blue) poori app mein + neela dukaan icon (Shah g faisla 19 Dec 2026 15:01 PKT) + v1.8.4 — Renew par ad Taza Posts mein sab se oopar bhi aata hai (renewedAt sorting mein shamil; Shah g 19 Dec 2026 14:43 PKT) + v1.8.3 — Apni ad par ⋮ menu (har member: Edit/Bump/Renew/Bik gayi/Delete tasdeeq ke sath; Shah g 19 Dec 2026 14:29 PKT) + Referral Numayan faida 1 din (pehle 3 din; Shah g 19 Dec 2026 14:28 PKT; paid 3/7 din qeematain barqarar) + Bump referral se (referral account manzoor ho to referrer ko 1 Bump; balance earned-spent se ginna jata hai; Shah g faisla 19 Dec 2026 14:27 PKT) + Renew yaad-dihani: 3 din pehle 'X din baqi hain' nishan (sirf malik ko), khatam ad par home banner + Renew button, Meri Posts mein expired ad numayan (Shah g manzoor 19 Dec 2026 14:26 PKT) + v1.8.2 — Verified badge Namoona 1 (classic scalloped neela tick, Meta tarz; Shah g 19 Dec 2026 14:11 PKT) + "Approved member" aur "Founding member" labels aam user se hataye, status sirf admin panel mein (Shah g 19 Dec 2026 14:13 PKT) + v1.8.1 — footer "Made by Hamza Habib Shah" naam gol "+" button ke peeche chhup jata tha; footer ke neeche tabbar jitni jagah de kar theek kiya (Shah g phone screenshot 19 Dec 2026) + v1.8 — WhatsApp share card, milti julti ads, apne ilaqe ke ads pehle, tasveer watermark + news ticker (chalti hui line; Shah g note 5 manzoor 19 Dec 2026 11:11 PKT) + mazboot settings system (home banner, maintenance note, tagline, category names, Numayan rates — baghair update ke tabdeeli; Shah g 19 Dec 2026 11:15 PKT) + tasveer auto-behtari (pehle/baad chunav ke sath; Shah g 19 Dec 2026 11:18 PKT) + Verified badge ID card (CNIC) tasdeeq se — ratings-auto aur report-hold khatm (Shah g 19 Dec 2026 11:47 PKT) + dawat cards (khali karigar/dukaan) + number ek tap ke peeche + raat ka mode dark (Shah g 19 Dec 2026 12:09 PKT) + v1.7 — loading screen par home page ka skeleton (Shah g 19 Dec 2026) + v1.6 — naya design (sabz gol Bech dein button sunehri kinari ke sath, rang-birange category dairay, numayan qeemat, Naya badge, naram card) + Offer (mol tol) feature (Shah g approved 19 Dec 2026) + header Sample 4 khush-khat design — sunehra naam dohri lakeer aur sitaron ke sath, tagline do sunehri lines ke darmiyan (Shah g 19 Dec 2026 12:43 PKT)
 const VERSION_JSON_URL = 'https://drive.google.com/uc?export=download&id=1seWSucC44SOa7gZSMni9SY7yoEQCDwJq'; // Drive version JSON (Hamza Apps Updates folder)
 const APK_FILE_ID = '1WnbizWMi0V7xIM6ktXPW8aBWG0qzkFzY';
@@ -1831,16 +1822,20 @@ async function renewListing(id){
   render();
 }
 const APP_LINK='https://hamzaapps.github.io/hamza-apps/chashma-bazaar.html';
-function shareTxt(l){return L('Chashma Bazaar par ye ad dekhein:','See this ad on Chashma Bazaar:','چشمہ بازار پر یہ اشتہار دیکھیں:')+'\n'+l.title+'\n'+priceLabel(l)+' · '+l.area+'\n'+APP_LINK}
+const AD_WEB_BASE='https://hamzaapps.github.io/hamza-apps/chashma-bazaar-app.html';
+/* v1.8.11 (Shah g, 20 Dec 2026 19:25 PKT): ad share caption mein web ad
+   deep-link pehle aur download link doosra — generic preview ki jagah
+   image card + ye caption jata hai. */
+function shareTxt(l){
+  const web=AD_WEB_BASE+'#ad='+encodeURIComponent(l.id);
+  return L('Chashma Bazaar par ye ad dekhein:\n'+l.title+'\n'+priceLabel(l)+' · '+l.area+'\n🌐 Web par ad dekhein: '+web+'\n📲 App download karein: '+APP_LINK,
+    'See this ad on Chashma Bazaar:\n'+l.title+'\n'+priceLabel(l)+' · '+l.area+'\n🌐 View the ad on the web: '+web+'\n📲 Download the app: '+APP_LINK,
+    'چشمہ بازار پر یہ اشتہار دیکھیں:\n'+l.title+'\n'+priceLabel(l)+' · '+l.area+'\n🌐 ویب پر اشتہار دیکھیں: '+web+'\n📲 ایپ ڈاؤن لوڈ کریں: '+APP_LINK);
+}
 async function shareTextOnly(l){
-  const txt=shareTxt(l);
-  try{
-    if(navigator.share){await navigator.share({title:l.title,text:txt,url:APP_LINK});return}
-    throw new Error('no-share');
-  }catch(e){
-    if(e&&e.name==='AbortError')return;
-    window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');
-  }
+  /* v1.8.11: card na bane to bhi share sheet hi khulegi — seedha
+     WhatsApp kabhi nahi (Shah g, 20 Dec 2026 19:26 PKT). */
+  await shareEverywhere(shareTxt(l));
 }
 const loadImgP=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
 function rr(x,a,b,w,hh,r){x.beginPath();if(x.roundRect)x.roundRect(a,b,w,hh,r);else x.rect(a,b,w,hh);x.fill()}
@@ -1894,17 +1889,23 @@ async function makeShareCard(l){ // v1.8: WhatsApp share card (canvas image)
   // title (2 lines) — Urdu script wala title RTL Nastaliq, Latin title LTR
   const titleUr=/[\u0600-\u06FF]/.test(l.title||'');
   x.fillStyle='#141E33';x.font=titleUr?'700 44px '+NAST:'700 48px '+SANS;x.textAlign=titleUr?'right':'left';x.direction=titleUr?'rtl':'ltr';
-  const tl=wrapCardLines(x,l.title,W-112,2);const lh=titleUr?92:62,ty=hasPriceDrop(l)?1002:942;
+  const tl=wrapCardLines(x,l.title,W-112,2);const lh=titleUr?86:62,ty=hasPriceDrop(l)?985:942;
   tl.forEach((ln,i)=>x.fillText(ln,titleUr?W-56:56,ty+i*lh));
   // ilaqa + category
   x.fillStyle='#5B6B82';x.font=ur?'400 38px '+NAST:'600 38px '+SANS;x.textAlign=ur?'right':'left';x.direction=ur?'rtl':'ltr';
-  x.fillText('📍 '+l.area+'  ·  '+catName(l.category),tx,ty+(tl.length-1)*lh+(titleUr?72:64));
-  // footer
-  x.fillStyle=hg;x.fillRect(0,1210,W,140);x.fillStyle='#d9a521';x.fillRect(0,1210,W,6);
-  x.fillStyle='#fff';x.textAlign='center';x.font=ur?'700 40px '+NAST:'800 42px '+SANS;x.direction=ur?'rtl':'ltr';
-  x.fillText(L('App download karein — bilkul muft','Download the app — completely free','ایپ ڈاؤن لوڈ کریں — بالکل مفت'),W/2,1264);
-  x.direction='ltr';x.fillStyle='#f3d97b';x.font='600 30px '+SANS;
-  x.fillText('hamzaapps.github.io/hamza-apps/chashma-bazaar.html',W/2,1306);
+  const metaY=ty+(tl.length-1)*lh+(titleUr?66:62);
+  x.fillText('📍 '+l.area+'  ·  '+catName(l.category),tx,metaY);
+  // v1.8.11: seller ka naam
+  const _seller=sellerOf(l);
+  if(_seller&&_seller.name){
+    x.fillStyle='#334155';x.font=ur?'700 36px '+NAST:'700 36px '+SANS;
+    const snUr=/[\u0600-\u06FF]/.test(_seller.name);x.textAlign=ur?'right':'left';x.direction=snUr?'rtl':'ltr';
+    x.fillText('👤 '+_seller.name,tx,metaY+54);
+  }
+  // footer — v1.8.11: mukhtasar patti (links caption mein jate hain)
+  x.fillStyle=hg;x.fillRect(0,1224,W,126);x.fillStyle='#d9a521';x.fillRect(0,1224,W,6);
+  x.fillStyle='#fff';x.textAlign='center';x.font=ur?'700 42px '+NAST:'800 44px '+SANS;x.direction=ur?'rtl':'ltr';
+  x.fillText(L('Web par dekhein · App download karein','View on web · Download the app','ویب پر دیکھیں · ایپ ڈاؤن لوڈ کریں'),W/2,1287);
   return cv;
 }
 let shareCardCache=null;
@@ -1929,6 +1930,11 @@ async function shareCardNow(){
   const c=shareCardCache;if(!c||!c.dataUrl)return;
   const l=byId('listings',c.id);if(!l)return;
   const txt=shareTxt(l);
+  /* v1.8.11: hamesha system share sheet (sari apps nazar ayen) —
+     seedha WhatsApp kabhi nahi (Shah g, 20 Dec 2026 19:26 PKT). */
+  try{
+    if(window.AndroidBridge&&AndroidBridge.shareImageText){AndroidBridge.shareImageText(c.dataUrl,txt);return}
+  }catch(e){}
   try{
     const blob=await (await fetch(c.dataUrl)).blob();
     const file=new File([blob],'chashma-bazaar-ad.jpg',{type:'image/jpeg'});
@@ -1936,8 +1942,12 @@ async function shareCardNow(){
     throw new Error('no-file-share');
   }catch(e){
     if(e&&e.name==='AbortError')return;
+    /* Share sheet file na le to: tasveer download + caption copy */
     downloadShareCard();
-    window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');
+    let copied=false;
+    try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(txt);copied=true}}catch(e2){}
+    if(!copied){try{const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();copied=document.execCommand('copy');ta.remove()}catch(e2){}}
+    toast(L('Tasveer download ho gayi aur text copy ho gaya — jahan chahein bhejein','Image downloaded and text copied — send it wherever you like','تصویر ڈاؤن لوڈ ہو گئی اور متن کاپی ہو گیا — جہاں چاہیں بھیجیں'));
   }
 }
 /* v1.8.10 (Shah g, 20 Dec 2026 18:35 PKT): Invite Friends — share har app
@@ -2186,7 +2196,17 @@ function homePrioArea(){return homeArea!=='all'?homeArea:((me()&&me().area)||nul
 function homeHtml(){
   const inArea=x=>homeArea==='all'||x.area===homeArea;
   const prioArea=homePrioArea(); // v1.8: apne ilaqe ke ads pehle, phir baqi
-  const live=all('listings').filter(visibleListing).filter(inArea).sort((a,b)=>{const pa=prioArea&&a.area===prioArea?0:1,pb=prioArea&&b.area===prioArea?0:1;return (pa-pb)||(effTs(b)-effTs(a))});
+  /* v1.8.11 (Shah g usool, 20 Dec 2026): pichhle 24 ghante ke taaza ads
+     (effTs 24h ke andar) sab se oopar — ilaqa jo bhi ho; phir apne
+     ilaqe wale, phir baqi. Har group ke andar effTs desc. */
+  const fresh24=now()-86400000;
+  const live=all('listings').filter(visibleListing).filter(inArea).sort((a,b)=>{
+    const fa=effTs(a)>=fresh24?0:1,fb=effTs(b)>=fresh24?0:1;
+    if(fa!==fb)return fa-fb;
+    if(fa===0)return effTs(b)-effTs(a);
+    const pa=prioArea&&a.area===prioArea?0:1,pb=prioArea&&b.area===prioArea?0:1;
+    return (pa-pb)||(effTs(b)-effTs(a));
+  });
   const feat=activeFeatured(); // Numayan har ilaqay mein nazar aata hai (Shah g, 18 Dec 2026: "Numayan wahi rehny do")
   const pool=feat.length?feat:live;
   const dayN=Math.floor(now()/86400000);const rot=pool.length?pool.slice(dayN%Math.max(1,pool.length)).concat(pool.slice(0,dayN%Math.max(1,pool.length))).slice(0,6):[];
@@ -2680,62 +2700,6 @@ async function joinDonor(){
   toast(L('Shukriya! Naam shamil ho gaya.','Thank you! You are listed.'));openDonors();
 }
 async function leaveDonor(){const d=all('donors').find(d=>d.accountId===meId);if(d){try{await DB.del('donorContacts',d.id)}catch(e){}try{await DB.del('donors',d.id)}catch(e){return toast(saveFailedMsg(e))}}openDonors()}
-</script>
-<script>
-/* WEB version: service worker — "Add to Home screen / Install app" ke liye */
-if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.scope.endsWith('/hamza-apps/'))r.unregister()})}).catch(function(){});window.addEventListener('load',function(){navigator.serviceWorker.register('chashma-bazaar-sw.js',{scope:'chashma-bazaar-app.html'}).catch(function(){})})}
-</script>
-
-<!-- Install prompt: web app khulte hi "App Install Karein" button -->
-<script>
-(function(){
-  if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) return;
-  var deferred = null;
-  var btn = document.createElement('button');
-  btn.textContent = '📲 App Install Karein — Home Screen par lagayein';
-  btn.style.cssText = 'position:fixed;left:12px;right:12px;bottom:96px;z-index:99999;padding:14px 16px;border:none;border-radius:14px;background:#C9A227;color:#1a1200;font-size:16px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer;display:none;font-family:inherit';
-  document.body.appendChild(btn);
-  window.addEventListener('beforeinstallprompt', function(e){
-    e.preventDefault(); deferred = e; window.__deferredInstall=e; btn.style.display = 'block';
-  });
-  btn.addEventListener('click', function(){
-    if (deferred) { deferred.prompt(); deferred.userChoice.then(function(){ btn.style.display='none'; deferred=null; }); }
-  });
-  window.addEventListener('appinstalled', function(){ btn.style.display='none'; });
-  // iPhone (Safari) ke liye hidayat
-  var ua = navigator.userAgent;
-  if (/iPhone|iPad|iPod/.test(ua) && !window.navigator.standalone) {
-    btn.textContent = '📲 Home Screen par lagayein: neeche Share (⬆) dabayein → "Add to Home Screen"';
-    btn.style.display = 'block';
-    btn.addEventListener('click', function(){ btn.style.display='none'; });
-  }
-})();
-</script>
-<script>
-/* Web update banner: nayi version aane par "Update karein" option dikhayein */
-(function(){
-  if(!('serviceWorker' in navigator))return;
-  function banner(){
-    if(document.getElementById('webupd'))return;
-    var d=document.createElement('div');d.id='webupd';
-    d.style.cssText='position:fixed;left:12px;right:12px;bottom:76px;z-index:99999;background:#0a2547;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.35);font-family:inherit';
-    d.innerHTML='<div style="flex:1;font-size:14px">⬆ Nayi update aa gayi hai</div><button id="webupd-go" style="background:#f5b921;color:#0a2547;border:0;border-radius:10px;padding:9px 14px;font-weight:700">Update karein</button><button id="webupd-x" style="background:transparent;color:#fff;border:0;font-size:18px">✕</button>';
-    document.body.appendChild(d);
-    document.getElementById('webupd-go').onclick=function(){location.reload()};
-    document.getElementById('webupd-x').onclick=function(){d.remove()};
-  }
-  navigator.serviceWorker.getRegistration().then(function(reg){
-    if(!reg)return;
-    reg.update().catch(function(){});
-    setInterval(function(){reg.update().catch(function(){})},1800000);
-    reg.addEventListener('updatefound',function(){
-      var nw=reg.installing;if(!nw)return;
-      nw.addEventListener('statechange',function(){
-        if(nw.state==='installed'&&navigator.serviceWorker.controller)banner();
-      });
-    });
-  }).catch(function(){});
-})();
 </script>
 <script>
 /* ================= ADMIN ================= */
@@ -3290,11 +3254,27 @@ async function noticeClick(nid){
 }
 
 
+/* v1.8.11: ad deep link — share caption ke web link (#ad=<id>) se
+   wohi ad seedha khule; ad na mile to dostana toast. */
+let __deepAdDone='';
+function openDeepLinkAd(){
+  try{
+    const m=(location.hash||'').match(/#ad=([^&]+)/);if(!m)return;
+    const id=decodeURIComponent(m[1]);if(!id||id===__deepAdDone)return;
+    __deepAdDone=id;
+    const l=byId('listings',id);
+    if(l&&visibleListing(l)){openListing(id)}
+    else{go('home');toast(L('Ye ishtehar ab maujood nahi hai','This ad is no longer available','یہ اشتہار اب موجود نہیں ہے'))}
+  }catch(e){}
+}
+window.addEventListener('hashchange',()=>{__deepAdDone='';openDeepLinkAd()});
+
 (async function init(){
   applyDark();
   checkUpdate();
   await DB.init();
   render();
+  openDeepLinkAd();
   hideLoadcard(DB.fromCache?120:700);
   // Purana (v1.3) login session: naya 6-digit PIN rakhne ki sheet.
   // Magar agar admin ne aarzi PIN laga rakha hai to migration sheet
@@ -3303,7 +3283,7 @@ async function noticeClick(nid){
   const _m=me();
   if(DB.mode==='firebase'&&_m&&!_m.authUid&&!authUser)setTimeout(async()=>{const mm=me();if(!mm||mm.authUid||authUser)return;const pr=await getPinReset(mm.id);if(pr&&!pr.used&&pr.exp>now()){toast(L('Aap ke liye aarzi PIN laga hua hai — Logout kar ke Login par apna number aur aarzi PIN likhein, phir naya PIN rakhein.','A temporary PIN is set for you — log out, then on Login enter your number and the temporary PIN to set a new PIN.','آپ کے لیے عارضی PIN لگا ہوا ہے — لاگ آؤٹ کر کے لاگ ان پر اپنا نمبر اور عارضی PIN لکھیں، پھر نیا PIN رکھیں۔'));return}openMigrationSheet(mm,true)},800);
   // Test hooks (used for automated screenshots; no privileged shortcuts)
-window.CB={go,openListing,openRules,openKarigar,openAelaanat,openDonors,openShop,openChat,startChat,unreadTotal,adminLogin,render,state:()=>S,setView:v=>{view=v;render()},revealAdmin:()=>{adminRevealed=true;go('profile')},fromCache:()=>DB.fromCache,mode:()=>DB.mode,view:()=>view,closeLightbox,openLightbox,setGal,authUser:()=>authUser?{email:authUser.email,uid:authUser.uid}:null,adminOn:()=>adminOn,meId:()=>meId,renewListing,shareListing,isExpiredAd,adDaysLeft,featDaysTxt,daysLeftTxt,myExpiredAds,renewBannerHtml,dismissRenewBanner,openMyExpired,bumpListing,doBump,myBumps,earnedBumps,spentBumps,effTs,toggleDots,dotsMenuHtml,doDeleteListing,deleteListing,dotsId:()=>openDotsId,sellerSoldCount,popSearch,dismissHint,visibleCats,requestFeature,featureSheet,visibleListing,cardHtml,parseOfferMsg,offerState,openOfferSheet,sendOffer,respondOffer,mySellerOffers,myBuyerOffers,offerable,sendThreadText,offerBadgeCount,pendingSellerOffers,quickAsk,prevPriceFor,hasPriceDrop,similarAds,makeShareCard,shareCardNow,downloadShareCard,homePrioArea,shareCardData:()=>shareCardCache,tickerText,renderTicker,tickerNote,admSaveTicker,admTickerDefault,defaultTicker:()=>DEFAULT_TICKER,triText,homeBannerHtml,maintNoteHtml,taglineText,openBannerLink,admSaveBanner,admSaveMaint,admSaveTagline,admSaveCatNames,catName,enhanceDataUrl,setEnhDefault,openPhotoPreview,setPhotoChoice,setDpChoice,setShopChoice,formPhotos:()=>formPhotos,enhDefault:()=>enhDefault,compressPhoto,isVerified,sellerRatingStats,sellerRatingsDedup,admVerified,vBadge,idVerOf,myIdVer,idVerifyHtml,openIdVerifySheet,onIdPhotoPick,compressIdPhoto,submitIdVerify,openIdPhotoView,openIdReject,admIdApprove,admIdReject,stripIdImages,idImgs:()=>({front:idFrontImg,back:idBackImg}),toggleDark,applyDark,isDark:()=>darkMode,maskNum,revealNum,openDawatForm,dawatCardHtml,numRowHtml,revealedNums:()=>[...revealedNums],rateSeller,pickStars,checkUpdate,applyUpdateInfo,updateInfo:()=>updateInfo,updateCardHtml,profileUpdateHtml,dismissUpdateCard,updateDismissedToday,versionCode:()=>CURRENT_VERSION_CODE,versionName:()=>CURRENT_VERSION_NAME,alertsHtml,myNotices,unseenNotices,noticeIcon,checkNewNotices,noticeClick,markSeen,adminNotices,unseenAdminNotices,totalUnseen,adminNoticeClick,markAdminSeen,notify,doSignup,submitListing,regKarigar,submitShop,reportListing,admAccount,admPost,admShop,admKarigar,admResolveFeature,admFeature,rateKarigar,__ntReset:function(back){__ntStart=Date.now()-(back||0);__ntShown.clear();__ntAdmStart=Date.now()-(back||0);__ntShownAdm.clear()},__setAdmin:function(on){adminOn=!!on;if(adminOn)attachAdminNoticeListener();render()},__setIdImgs:function(f,b){idFrontImg=f;idBackImg=b},setMe,setLang:function(l){lang=l;localStorage.setItem('cb-lang',l);applyLangDir();render()},lang:()=>lang,adminTab:()=>adminTab,noticeBgCardHtml,noticeBgToggle,noticeBgAsk,pushNoticeAuth,closeSheet,inviteFriends,inviteText,shareEverywhere,shareDawat,dawatShareText};
+window.CB={go,openListing,openRules,openKarigar,openAelaanat,openDonors,openShop,openChat,startChat,unreadTotal,adminLogin,render,state:()=>S,setView:v=>{view=v;render()},revealAdmin:()=>{adminRevealed=true;go('profile')},fromCache:()=>DB.fromCache,mode:()=>DB.mode,view:()=>view,closeLightbox,openLightbox,setGal,authUser:()=>authUser?{email:authUser.email,uid:authUser.uid}:null,adminOn:()=>adminOn,meId:()=>meId,renewListing,shareListing,isExpiredAd,adDaysLeft,featDaysTxt,daysLeftTxt,myExpiredAds,renewBannerHtml,dismissRenewBanner,openMyExpired,bumpListing,doBump,myBumps,earnedBumps,spentBumps,effTs,toggleDots,dotsMenuHtml,doDeleteListing,deleteListing,dotsId:()=>openDotsId,sellerSoldCount,popSearch,dismissHint,visibleCats,requestFeature,featureSheet,visibleListing,cardHtml,parseOfferMsg,offerState,openOfferSheet,sendOffer,respondOffer,mySellerOffers,myBuyerOffers,offerable,sendThreadText,offerBadgeCount,pendingSellerOffers,quickAsk,prevPriceFor,hasPriceDrop,similarAds,makeShareCard,shareCardNow,downloadShareCard,homePrioArea,shareCardData:()=>shareCardCache,tickerText,renderTicker,tickerNote,admSaveTicker,admTickerDefault,defaultTicker:()=>DEFAULT_TICKER,triText,homeBannerHtml,maintNoteHtml,taglineText,openBannerLink,admSaveBanner,admSaveMaint,admSaveTagline,admSaveCatNames,catName,enhanceDataUrl,setEnhDefault,openPhotoPreview,setPhotoChoice,setDpChoice,setShopChoice,formPhotos:()=>formPhotos,enhDefault:()=>enhDefault,compressPhoto,isVerified,sellerRatingStats,sellerRatingsDedup,admVerified,vBadge,idVerOf,myIdVer,idVerifyHtml,openIdVerifySheet,onIdPhotoPick,compressIdPhoto,submitIdVerify,openIdPhotoView,openIdReject,admIdApprove,admIdReject,stripIdImages,idImgs:()=>({front:idFrontImg,back:idBackImg}),toggleDark,applyDark,isDark:()=>darkMode,maskNum,revealNum,openDawatForm,dawatCardHtml,numRowHtml,revealedNums:()=>[...revealedNums],rateSeller,pickStars,checkUpdate,applyUpdateInfo,updateInfo:()=>updateInfo,updateCardHtml,profileUpdateHtml,dismissUpdateCard,updateDismissedToday,versionCode:()=>CURRENT_VERSION_CODE,versionName:()=>CURRENT_VERSION_NAME,alertsHtml,myNotices,unseenNotices,noticeIcon,checkNewNotices,noticeClick,markSeen,adminNotices,unseenAdminNotices,totalUnseen,adminNoticeClick,markAdminSeen,notify,doSignup,submitListing,regKarigar,submitShop,reportListing,admAccount,admPost,admShop,admKarigar,admResolveFeature,admFeature,rateKarigar,__ntReset:function(back){__ntStart=Date.now()-(back||0);__ntShown.clear();__ntAdmStart=Date.now()-(back||0);__ntShownAdm.clear()},__setAdmin:function(on){adminOn=!!on;if(adminOn)attachAdminNoticeListener();render()},__setIdImgs:function(f,b){idFrontImg=f;idBackImg=b},setMe,setLang:function(l){lang=l;localStorage.setItem('cb-lang',l);applyLangDir();render()},lang:()=>lang,adminTab:()=>adminTab,noticeBgCardHtml,noticeBgToggle,noticeBgAsk,pushNoticeAuth,closeSheet,inviteFriends,inviteText,shareEverywhere,shareDawat,dawatShareText,shareTxt,openDeepLinkAd};
 })();
 
 /* Back par exit card — 20 Dec 2026 */
