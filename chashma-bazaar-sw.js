@@ -1,6 +1,6 @@
 /* Chashma Bazaar web version service worker.
    Network-first: hamesha taza version mile, internet na ho to cache se khul jaye. */
-const CACHE = 'chashma-bazaar-web-v3';
+const CACHE = 'chashma-bazaar-web-v4';
 const CORE = ['chashma-bazaar-app.html', 'chashma-icon-neela.png', 'chashma-bazaar.webmanifest'];
 
 self.addEventListener('install', (e) => {
@@ -21,7 +21,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== self.location.origin) return;
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request,{cache:'no-store'})
       .then((res) => {
         const copy = res.clone();
         caches.open(CACHE).then((c) => c.put(e.request, copy)).catch(() => {});

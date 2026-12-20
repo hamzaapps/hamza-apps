@@ -1,6 +1,6 @@
 /* Ulama Jobs & Rishte web version service worker.
    Network-first: hamesha taza version mile, internet na ho to cache se khul jaye. */
-const CACHE = 'ulama-jobs-rishte-web-v3';
+const CACHE = 'ulama-jobs-rishte-web-v4';
 const CORE = ['ulama-jobs-rishte-app.html', 'ulama-jobs-rishte-icon.png', 'ulama-jobs-rishte.webmanifest'];
 
 self.addEventListener('install', (e) => {
@@ -21,7 +21,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== self.location.origin) return;
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request,{cache:'no-store'})
       .then((res) => {
         const copy = res.clone();
         caches.open(CACHE).then((c) => c.put(e.request, copy)).catch(() => {});
