@@ -614,6 +614,15 @@
         <section class="tabpage" id="page-more">
           <div class="sec-title"><span class="i18n" data-i="contact">Contact &amp; follow</span></div>
 
+          <div id="installcard" style="display:none;margin:14px 0;background:linear-gradient(150deg,#0a2547,#123a6e);border-radius:14px;padding:15px;color:#fff;text-align:start">
+            <div style="font-weight:800;font-size:16px">📲 <span class="i18n" data-i="installTitle">App home screen par lagayein</span></div>
+            <div style="font-size:12.5px;color:#cfe0f5;margin:4px 0 6px"><span class="i18n" data-i="installSub">Sirf 3 qadam — app ka icon home screen par aa jayega:</span></div>
+            <div style="display:flex;gap:10px;margin-top:8px;font-size:13px;line-height:1.55"><b style="flex:none;width:22px;height:22px;border-radius:50%;background:#f5b921;color:#0a2547;text-align:center;line-height:22px;font-size:12px">1</b><span class="i18n" data-i="installS1">Browser ke oopar ⋮ menu par tap karein</span></div>
+            <div style="display:flex;gap:10px;margin-top:8px;font-size:13px;line-height:1.55"><b style="flex:none;width:22px;height:22px;border-radius:50%;background:#f5b921;color:#0a2547;text-align:center;line-height:22px;font-size:12px">2</b><span class="i18n" data-i="installS2">"Add to Home screen" ya "Install app" chunein</span></div>
+            <div style="display:flex;gap:10px;margin-top:8px;font-size:13px;line-height:1.55"><b style="flex:none;width:22px;height:22px;border-radius:50%;background:#f5b921;color:#0a2547;text-align:center;line-height:22px;font-size:12px">3</b><span class="i18n" data-i="installS3">Add / Install dabayein — ho gaya!</span></div>
+            <button id="installBtn" type="button" style="margin-top:13px;width:100%;background:#f5b921;color:#0a2547;border:0;font-weight:800;font-size:14px;padding:12px;border-radius:10px;cursor:pointer"><span class="i18n" data-i="installBtn">Home screen par lagayein</span></button>
+          </div>
+
           <a class="row-item" href="https://wa.me/923442805977" target="_blank" rel="noopener" style="text-decoration:none;">
             <span class="ric" style="background:#e6f8ec;">
               <svg viewBox="0 0 24 24" fill="#22a35a"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.9-4.45 9.9-9.91A9.86 9.86 0 0 0 12.04 2m0 18.13h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24a8.2 8.2 0 0 1 8.24 8.25c0 4.54-3.7 8.23-8.24 8.23m4.52-6.16c-.25-.13-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.13-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.56-1.35-.77-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.13.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.6.19 1.13.16 1.56.1.48-.07 1.47-.6 1.81-1.18.35-.58.35-1.07.25-1.18-.1-.1-.23-.16-.48-.28"/></svg>
@@ -857,7 +866,7 @@
           stApps: "Apps", stGames: "Games", stApk: "Downloads",
           browse: "Browse", popular: "Popular apps", seeAll: "See all ›",
           cIslamic: "Islamic", cGames: "Games", cTools: "Tools", cShop: "Shop", cAll: "All",
-          myGames: "My Games", contact: "Contact & follow", tapChat: "tap to chat",
+          myGames: "My Games", contact: "Contact & follow", installTitle: "Put the app on your home screen", installSub: "Just 3 steps — the app icon will appear on your home screen:", installS1: "Tap the ⋮ menu at the top of your browser", installS2: "Choose \"Add to Home screen\" or \"Install app\"", installS3: "Tap Add / Install — done!", installBtn: "Add to home screen", tapChat: "tap to chat",
           fbFollow: "Follow me on Facebook", manage: "Manage",
           addApp: "Add App", addAppSub: "Add your own app to this hub",
           language: "Language", reset: "Restore default apps", resetSub: "Bring back the original list",
@@ -905,7 +914,7 @@
           stApps: "ایپس", stGames: "گیمز", stApk: "ڈاؤن لوڈ",
           browse: "زمرے", popular: "مقبول ایپس", seeAll: "‹ سب دیکھیں",
           cIslamic: "اسلامی", cGames: "گیمز", cTools: "اوزار", cShop: "دکان", cAll: "تمام",
-          myGames: "میری گیمز", contact: "رابطہ اور فالو", tapChat: "چیٹ کے لیے دبائیں",
+          myGames: "میری گیمز", contact: "رابطہ اور فالو", installTitle: "ایپ ہوم اسکرین پر لگائیں", installSub: "صرف 3 قدم — ایپ کا آئیکن ہوم اسکرین پر آ جائے گا:", installS1: "براؤزر کے اوپر ⋮ مینیو پر ٹیپ کریں", installS2: "\"Add to Home screen\" یا \"Install app\" منتخب کریں", installS3: "Add / Install دبائیں — ہو گیا!", installBtn: "ہوم اسکرین پر لگائیں", tapChat: "چیٹ کے لیے دبائیں",
           fbFollow: "فیس بک پر فالو کریں", manage: "انتظام",
           addApp: "ایپ شامل کریں", addAppSub: "اپنی ایپ اس ہب میں شامل کریں",
           language: "زبان", reset: "اصل ایپس بحال کریں", resetSub: "اصل فہرست واپس لائیں",
@@ -1688,7 +1697,7 @@
   btn.style.cssText = 'position:fixed;left:12px;right:12px;bottom:96px;z-index:99999;padding:14px 16px;border:none;border-radius:14px;background:#C9A227;color:#1a1200;font-size:16px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer;display:none;font-family:inherit';
   document.body.appendChild(btn);
   window.addEventListener('beforeinstallprompt', function(e){
-    e.preventDefault(); deferred = e; btn.style.display = 'block';
+    e.preventDefault(); deferred = e; window.__deferredInstall=e; btn.style.display = 'block';
   });
   btn.addEventListener('click', function(){
     if (deferred) { deferred.prompt(); deferred.userChoice.then(function(){ btn.style.display='none'; deferred=null; }); }
@@ -1727,6 +1736,12 @@
       });
     });
   }).catch(function(){});
+})();
+</script>
+<script>
+(function(){try{if(window.AndroidBridge)return;if(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)return;if(navigator.standalone)return;}catch(e){}
+var c=document.getElementById('installcard');if(c)c.style.display='block';
+var b=document.getElementById('installBtn');if(b)b.addEventListener('click',function(){var d=window.__deferredInstall;if(d){d.prompt();if(d.userChoice)d.userChoice.then(function(){window.__deferredInstall=null;if(c)c.style.display='none';});}});
 })();
 </script>
 </body>

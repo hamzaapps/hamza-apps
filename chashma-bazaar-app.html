@@ -2174,6 +2174,18 @@ function myPostsGrouped(posts){
   for(const g of groups){const list=g[0]==='expired'?posts.filter(l=>isExpiredAd(l)&&(l.status==='live'||l.status==='pending')):posts.filter(l=>l.status===g[0]&&!isExpiredAd(l));if(list.length)h+='<h3'+(g[0]==='expired'?' id="expired-posts"':'')+' style="margin-top:10px;font-size:14px">'+g[1]+' ('+list.length+')</h3>'+list.map(l=>myPostRow(l)).join('')}
   return h;
 }
+
+function installCardHTML(){try{if(window.AndroidBridge)return'';if(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)return'';if(navigator.standalone)return''}catch(e){}
+function st(n,t){return '<div style="display:flex;gap:10px;margin-top:8px;font-size:13px;line-height:1.55"><b style="flex:none;width:22px;height:22px;border-radius:50%;background:#f5b921;color:#0a2547;text-align:center;line-height:22px;font-size:12px">'+n+'</b><span>'+t+'</span></div>'}
+return '<div id="installcard" style="margin:12px 0;background:linear-gradient(150deg,#0a2547,#123a6e);border-radius:14px;padding:15px;color:#fff;text-align:start">'
++'<div style="font-weight:800;font-size:16px">📲 '+L('App home screen par lagayein','Put the app on your home screen','ایپ ہوم اسکرین پر لگائیں')+'</div>'
++'<div style="font-size:12.5px;color:#cfe0f5;margin:4px 0 6px">'+L('Sirf 3 qadam — app ka icon home screen par aa jayega:','Just 3 steps — the app icon will appear on your home screen:','صرف 3 قدم — ایپ کا آئیکن ہوم اسکرین پر آ جائے گا:')+'</div>'
++st(1,L('Browser ke oopar <b>⋮ menu</b> par tap karein','Tap the <b>⋮ menu</b> at the top of your browser','براؤزر کے اوپر <b>⋮ مینیو</b> پر ٹیپ کریں'))
++st(2,L('<b>&quot;Add to Home screen&quot;</b> ya <b>&quot;Install app&quot;</b> chunein','Choose <b>&quot;Add to Home screen&quot;</b> or <b>&quot;Install app&quot;</b>','<b>&quot;Add to Home screen&quot;</b> یا <b>&quot;Install app&quot;</b> منتخب کریں'))
++st(3,L('<b>Add / Install</b> dabayein — ho gaya!','Tap <b>Add / Install</b> — done!','<b>Add / Install</b> دبائیں — ہو گیا!'))
++'<button onclick="installAppNow()" style="margin-top:13px;width:100%;background:#f5b921;color:#0a2547;border:0;font-weight:800;font-size:14px;padding:12px;border-radius:10px;cursor:pointer">'+L('Home screen par lagayein','Add to home screen','ہوم اسکرین پر لگائیں')+'</button></div>'}
+function installAppNow(){var d=window.__deferredInstall;if(d){d.prompt();if(d.userChoice)d.userChoice.then(function(){window.__deferredInstall=null;if(typeof render==='function')render()})}else if(typeof toast==='function'){toast(L('Browser ke ⋮ menu se "Add to Home screen" chunein','Choose "Add to Home screen" from the browser ⋮ menu','براؤزر کے ⋮ مینیو سے "Add to Home screen" منتخب کریں'))}}
+
 function profileHtml(){
   const m=me();
   if(!m){
@@ -2185,7 +2197,7 @@ function profileHtml(){
     '<label class="fl">'+T('refCode')+'</label><input type="text" id="cp-ref" maxlength="12" placeholder="CB-XXXX">'+
     '<label class="chk"><input type="checkbox" id="cp-agree"><span>'+T('agree')+'</span></label>'+
     '<button class="btn" onclick="runBtn(this,completeSignup,L(\'Account mukammal ho raha hai…\',\'Completing account…\',\'اکاؤنٹ مکمل ہو رہا ہے…\'))">'+T('save')+'</button>'+
-    '<button class="btn ghost" onclick="runBtn(this,doLogout)">'+T('logout')+'</button></div>'+menuHtml()+adminGateHtml();
+    '<button class="btn ghost" onclick="runBtn(this,doLogout)">'+T('logout')+'</button></div>'+installCardHTML()+menuHtml()+adminGateHtml();
     if(authMode==='signup')return profileUpdateHtml()+'<div class="panel"><h3>'+T('signup')+'</h3>'+
     '<label class="fl">'+T('firstName')+'</label><input type="text" id="su-first" maxlength="30" autocomplete="given-name">'+
     '<label class="fl">'+T('lastName')+'</label><input type="text" id="su-last" maxlength="30" autocomplete="family-name">'+
@@ -2196,13 +2208,13 @@ function profileHtml(){
     '<div class="note" style="font-size:12.5px">'+L('Usool ka khulasa: asli cheez, asli tasveer, saaf qeemat, advance payment fraud hai, ek cheez ek post.','Rules summary: genuine items, real photos, clear prices, advance payment is fraud, one post per item.')+' <a href="#" onclick="openRules();return false" style="color:var(--green);font-weight:700">'+T('readRules')+'</a></div>'+
     '<label class="chk"><input type="checkbox" id="su-agree"><span>'+T('agree')+'</span></label>'+
     '<button class="btn" onclick="runBtn(this,doSignup,L(\'Account banaya ja raha hai…\',\'Creating account…\',\'اکاؤنٹ بنایا جا رہا ہے…\'))">'+T('signup')+'</button>'+
-    '<button class="btn ghost" onclick="authMode=\'login\';render()">'+T('login')+'</button></div>'+menuHtml()+adminGateHtml();
+    '<button class="btn ghost" onclick="authMode=\'login\';render()">'+T('login')+'</button></div>'+installCardHTML()+menuHtml()+adminGateHtml();
     return profileUpdateHtml()+'<div class="panel"><h3>'+T('login')+'</h3>'+
     '<label class="fl">'+T('mobile')+'</label><input type="tel" id="li-mobile" placeholder="03xxxxxxxxx">'+
     '<label class="fl">'+T('pin')+'</label><input type="password" id="li-pin" inputmode="numeric" pattern="[0-9]*" autocomplete="current-password" maxlength="10" placeholder="••••••">'+
     '<div style="text-align:end;margin-top:6px"><a href="#" onclick="openForgotPin();return false" style="color:var(--green);font-weight:700;font-size:13px">'+T('forgotPin')+'</a></div>'+
     '<button class="btn" onclick="runBtn(this,doLogin,L(\'Login ho raha hai…\',\'Logging in…\',\'لاگ ان ہو رہا ہے…\'))">'+T('login')+'</button>'+
-    '<button class="btn ghost" onclick="authMode=\'signup\';render()">'+T('signup')+'</button></div>'+menuHtml()+adminGateHtml();
+    '<button class="btn ghost" onclick="authMode=\'signup\';render()">'+T('signup')+'</button></div>'+installCardHTML()+menuHtml()+adminGateHtml();
   }
   const myPosts=all('listings').filter(l=>l.accountId===m.id).sort((a,b)=>b.createdAt-a.createdAt);
   const notices=all('notices').filter(n=>n.accountId===m.id).sort((a,b)=>b.createdAt-a.createdAt).slice(0,10);
@@ -2237,7 +2249,7 @@ function profileHtml(){
     "toggleProf('offers')");
   h+=mr('🏪',L('Meri Dukaan','My Shop','میری دکان'),myShops.length,false,false,'',"go('shops')");
   h+='<button class="btn ghost" onclick="openEditProfile()">✎ '+L('Naam / Ilaqa badlein','Edit name / area','نام / علاقہ بدلیں')+'</button>';
-  h+=menuHtml();
+  h+=installCardHTML();h+=menuHtml();
   h+='<button class="btn red" onclick="runBtn(this,doLogout)">'+T('logout')+'</button>';
   h+=adminGateHtml();
   return h;
@@ -3071,7 +3083,7 @@ if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then
   btn.style.cssText = 'position:fixed;left:12px;right:12px;bottom:96px;z-index:99999;padding:14px 16px;border:none;border-radius:14px;background:#C9A227;color:#1a1200;font-size:16px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer;display:none;font-family:inherit';
   document.body.appendChild(btn);
   window.addEventListener('beforeinstallprompt', function(e){
-    e.preventDefault(); deferred = e; btn.style.display = 'block';
+    e.preventDefault(); deferred = e; window.__deferredInstall=e; btn.style.display = 'block';
   });
   btn.addEventListener('click', function(){
     if (deferred) { deferred.prompt(); deferred.userChoice.then(function(){ btn.style.display='none'; deferred=null; }); }
