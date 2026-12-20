@@ -173,7 +173,7 @@ label.fl{display:block;font-size:12.5px;font-weight:700;color:var(--maroon);marg
    Rules ka usool: profiles sirf approved+fees-verified members ko, contact
    info kabhi public nahi, fees status sirf admin badal sakta hai. */
 const FIREBASE_CONFIG={apiKey:"AIzaSyDXBh1HxpPyM91-0OL7-YZce2W8IAMHJyc",authDomain:"chashma-marriage-bureau.firebaseapp.com",projectId:"chashma-marriage-bureau",storageBucket:"chashma-marriage-bureau.firebasestorage.app",messagingSenderId:"380574385115",appId:"1:380574385115:web:aacbbdf793b293f9a25dfe"};
-const APP_VERSION='1.2.1';
+const APP_VERSION='1.2.4';
 const ADMIN_WHATSAPP='923442805977';
 const FEE_DEFAULT=1000;
 
@@ -613,5 +613,36 @@ load();applyLang();document.getElementById('modepill').textContent='Demo';render
     });
   }).catch(function(){});
 })();
+
+/* Back par exit card — 20 Dec 2026 */
+let __allowExit=false;
+function showExitCard(){
+ var d=document.getElementById('exitcard');
+ if(!d){d=document.createElement('div');d.id='exitcard';d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;display:flex;align-items:flex-end;justify-content:center';
+ d.innerHTML='<div style="background:#fff;width:100%;max-width:480px;border-radius:18px 18px 0 0;padding:20px 18px 26px;text-align:center">'
+ +'<div style="font-size:17px;font-weight:800;color:#222">🚪 App band karni hai?</div>'
+ +'<p style="font-size:13px;color:#777;margin-top:5px">Aap app se bahir jane wale hain.</p>'
+ +'<button style="display:block;width:100%;background:#c0392b;color:#fff;border:none;border-radius:11px;padding:13px;font-size:15px;font-weight:800;margin-top:14px" onclick="exitApp()">Band karein</button>'
+ +'<button style="display:block;width:100%;background:#eef3f0;color:#05402c;border:1px solid #cfdccf;border-radius:11px;padding:13px;font-size:15px;font-weight:800;margin-top:9px" onclick="hideExitCard()">Rehne dein</button></div>';
+ document.body.appendChild(d);}
+ d.style.display='flex';
+}
+function hideExitCard(){var d=document.getElementById('exitcard');if(d)d.style.display='none'}
+function exitApp(){if(window.AndroidBridge&&AndroidBridge.exitApp){AndroidBridge.exitApp();return}__allowExit=true;history.go(-2)}
+function __handleBack(){
+ var m=document.getElementById('modal');
+ if(m&&m.classList.contains('on')){closeSheet();return}
+ if(typeof view!=='undefined'&&view!=='home'){go('home');return}
+ showExitCard();
+}
+
+try{
+ history.pushState({guard:1},'');
+ window.addEventListener('popstate',function(){
+  if(__allowExit)return;
+  history.pushState({guard:1},'');
+  __handleBack();
+ });
+}catch(e){}
 </script>
 </body></html>

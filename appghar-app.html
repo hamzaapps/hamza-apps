@@ -853,7 +853,7 @@
     <script>
       "use strict";
       /* ---- Update check config (swap UPDATE_JSON_URL when the real file is uploaded) ---- */
-      var CURRENT_VERSION_CODE = 4; /* AppGhar v1.3 */
+      var CURRENT_VERSION_CODE = 6; /* AppGhar v1.3 */
       var UPDATE_JSON_URL = "https://drive.google.com/uc?export=download&id=1aML05wNv_yAvh8Qy1eXpEVa5cRpO7sAM";
       var WAQT_APK_URL = "https://drive.usercontent.google.com/download?id=1zD20s8QIXGSxGnTCeAFMdkN4IffxhPPt&export=download&confirm=t";
       var BAZAAR_APK_URL = "https://drive.usercontent.google.com/download?id=1WnbizWMi0V7xIM6ktXPW8aBWG0qzkFzY&export=download&confirm=t";
@@ -1743,6 +1743,40 @@
 var c=document.getElementById('installcard');if(c)c.style.display='block';
 var b=document.getElementById('installBtn');if(b)b.addEventListener('click',function(){var d=window.__deferredInstall;if(d){d.prompt();if(d.userChoice)d.userChoice.then(function(){window.__deferredInstall=null;if(c)c.style.display='none';});}});
 })();
+
+/* Back par exit card — 20 Dec 2026 */
+let __allowExit=false;
+function showExitCard(){
+ var d=document.getElementById('exitcard');
+ if(!d){d=document.createElement('div');d.id='exitcard';d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;display:flex;align-items:flex-end;justify-content:center';
+ d.innerHTML='<div style="background:#fff;width:100%;max-width:480px;border-radius:18px 18px 0 0;padding:20px 18px 26px;text-align:center">'
+ +'<div style="font-size:17px;font-weight:800;color:#222">🚪 App band karni hai?</div>'
+ +'<p style="font-size:13px;color:#777;margin-top:5px">Aap app se bahir jane wale hain.</p>'
+ +'<button style="display:block;width:100%;background:#c0392b;color:#fff;border:none;border-radius:11px;padding:13px;font-size:15px;font-weight:800;margin-top:14px" onclick="exitApp()">Band karein</button>'
+ +'<button style="display:block;width:100%;background:#eef3f0;color:#05402c;border:1px solid #cfdccf;border-radius:11px;padding:13px;font-size:15px;font-weight:800;margin-top:9px" onclick="hideExitCard()">Rehne dein</button></div>';
+ document.body.appendChild(d);}
+ d.style.display='flex';
+}
+function hideExitCard(){var d=document.getElementById('exitcard');if(d)d.style.display='none'}
+function exitApp(){if(window.AndroidBridge&&AndroidBridge.exitApp){AndroidBridge.exitApp();return}__allowExit=true;history.go(-2)}
+function __handleBack(){
+ var d=document.getElementById('detailPage');
+ if(d&&d.classList.contains('show')){closeDetail();return}
+ var ids=['formSheet','confirmSheet','updateSheet','dlSheet'];
+ for(var i=0;i<ids.length;i++){var e=document.getElementById(ids[i]);if(e&&e.classList.contains('show')){closeSheets();return}}
+ var on=document.querySelector('.tabbtn.on');
+ if(on&&on.getAttribute('data-tab')!=='home'){gotoTab('home');return}
+ showExitCard();
+}
+
+try{
+ history.pushState({guard:1},'');
+ window.addEventListener('popstate',function(){
+  if(__allowExit)return;
+  history.pushState({guard:1},'');
+  __handleBack();
+ });
+}catch(e){}
 </script>
 </body>
 </html>
