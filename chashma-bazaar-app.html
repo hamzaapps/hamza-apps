@@ -198,6 +198,9 @@ button:disabled{opacity:.75;cursor:default}
 /* v1.8.1: footer ke neeche tabbar + gol "+" button jitni jagah, taake "Made by" naam button ke peeche na chhupe (Shah g phone screenshot 19 Dec 2026) */
 footer{text-align:center;padding:16px 12px calc(104px + env(safe-area-inset-bottom));font-size:12px;color:var(--mut);line-height:1.7}
 footer a{color:var(--green);font-weight:700;text-decoration:none}
+/* v1.8.12: har tab ke neeche version line (Shah g, 20 Dec 2026) */
+footer .appver{font-size:12.5px;font-weight:800;color:var(--ink)}
+footer .appver .vnum{color:var(--green)}
 /* v1.7: loading ke doran home page ka skeleton (Shah g 19 Dec 2026) */
 #loadcard{position:fixed;inset:0;background:var(--bg);z-index:100;transition:opacity .4s;overflow:hidden}
 #loadcard .skel{max-width:480px;margin:0 auto;height:100%;display:flex;flex-direction:column;opacity:.5;pointer-events:none}
@@ -564,7 +567,7 @@ body.dark .hsearch input{background:var(--card);color:var(--ink)}
 <div class="updbanner" id="updbanner"></div>
 <main id="main"></main>
 <footer>
-  <div><b>Made by Hamza Habib Shah</b></div>
+  <div class="appver" id="appverline">Chashma Bazaar v1.8.12 · Made by Hamza Habib Shah</div>
   <div>WhatsApp: <a href="https://wa.me/923442805977">03442805977</a> · <a href="https://facebook.com/61550677255578">Facebook</a></div>
   <div id="backendnote"></div>
 </footer>
@@ -593,8 +596,8 @@ body.dark .hsearch input{background:var(--card);color:var(--ink)}
 const FIREBASE_CONFIG = {apiKey:"AIzaSyD9Q5Z5dK7zZy1CJKPKLHzP0sqRuTMA0ac",authDomain:"chashma-bazaar.firebaseapp.com",projectId:"chashma-bazaar",storageBucket:"chashma-bazaar.firebasestorage.app",messagingSenderId:"658558218497",appId:"1:658558218497:web:3061ed26bb77976db06b00"}; // Firebase project chashma-bazaar (Spark free, Firestore asia-south1)
 const ADMIN_WHATSAPP = '923442805977';
 const ADMIN_EMAIL = 'hhamzaa644@gmail.com'; // Firebase Auth admin user (password set by owner in Console)
-const CURRENT_VERSION_CODE = 20;
-const CURRENT_VERSION_NAME = '1.8.11'; // v1.8.11 — Ad share behtar: image card par seller ka naam + "Web par dekhein · App download karein" patti, caption mein web ad deep-link (#ad=) aur download link dono, deep link se ad seedha khulta hai, APK native image share (Shah g, 20 Dec 2026 19:25 PKT) + v1.8.10
+const CURRENT_VERSION_CODE = 21;
+const CURRENT_VERSION_NAME = '1.8.12'; // v1.8.12 — Har tab ke neeche footer mein app version line "Chashma Bazaar v1.8.12 · Made by Hamza Habib Shah" (version hamesha isi constant se; Shah g, 20 Dec 2026 19:51 PKT) + v1.8.11 — Ad share behtar: image card par seller ka naam + "Web par dekhein · App download karein" patti, caption mein web ad deep-link (#ad=) aur download link dono, deep link se ad seedha khulta hai, APK native image share (Shah g, 20 Dec 2026 19:25 PKT) + v1.8.10
 const _VN189='1.8.9'; // v1.8.5 — Naya neela rang (Royal Blue) poori app mein + neela dukaan icon (Shah g faisla 19 Dec 2026 15:01 PKT) + v1.8.4 — Renew par ad Taza Posts mein sab se oopar bhi aata hai (renewedAt sorting mein shamil; Shah g 19 Dec 2026 14:43 PKT) + v1.8.3 — Apni ad par ⋮ menu (har member: Edit/Bump/Renew/Bik gayi/Delete tasdeeq ke sath; Shah g 19 Dec 2026 14:29 PKT) + Referral Numayan faida 1 din (pehle 3 din; Shah g 19 Dec 2026 14:28 PKT; paid 3/7 din qeematain barqarar) + Bump referral se (referral account manzoor ho to referrer ko 1 Bump; balance earned-spent se ginna jata hai; Shah g faisla 19 Dec 2026 14:27 PKT) + Renew yaad-dihani: 3 din pehle 'X din baqi hain' nishan (sirf malik ko), khatam ad par home banner + Renew button, Meri Posts mein expired ad numayan (Shah g manzoor 19 Dec 2026 14:26 PKT) + v1.8.2 — Verified badge Namoona 1 (classic scalloped neela tick, Meta tarz; Shah g 19 Dec 2026 14:11 PKT) + "Approved member" aur "Founding member" labels aam user se hataye, status sirf admin panel mein (Shah g 19 Dec 2026 14:13 PKT) + v1.8.1 — footer "Made by Hamza Habib Shah" naam gol "+" button ke peeche chhup jata tha; footer ke neeche tabbar jitni jagah de kar theek kiya (Shah g phone screenshot 19 Dec 2026) + v1.8 — WhatsApp share card, milti julti ads, apne ilaqe ke ads pehle, tasveer watermark + news ticker (chalti hui line; Shah g note 5 manzoor 19 Dec 2026 11:11 PKT) + mazboot settings system (home banner, maintenance note, tagline, category names, Numayan rates — baghair update ke tabdeeli; Shah g 19 Dec 2026 11:15 PKT) + tasveer auto-behtari (pehle/baad chunav ke sath; Shah g 19 Dec 2026 11:18 PKT) + Verified badge ID card (CNIC) tasdeeq se — ratings-auto aur report-hold khatm (Shah g 19 Dec 2026 11:47 PKT) + dawat cards (khali karigar/dukaan) + number ek tap ke peeche + raat ka mode dark (Shah g 19 Dec 2026 12:09 PKT) + v1.7 — loading screen par home page ka skeleton (Shah g 19 Dec 2026) + v1.6 — naya design (sabz gol Bech dein button sunehri kinari ke sath, rang-birange category dairay, numayan qeemat, Naya badge, naram card) + Offer (mol tol) feature (Shah g approved 19 Dec 2026) + header Sample 4 khush-khat design — sunehra naam dohri lakeer aur sitaron ke sath, tagline do sunehri lines ke darmiyan (Shah g 19 Dec 2026 12:43 PKT)
 const VERSION_JSON_URL = 'https://drive.google.com/uc?export=download&id=1seWSucC44SOa7gZSMni9SY7yoEQCDwJq'; // Drive version JSON (Hamza Apps Updates folder)
 const APK_FILE_ID = '1WnbizWMi0V7xIM6ktXPW8aBWG0qzkFzY';
@@ -2053,6 +2056,8 @@ function render(){
   else if(view==='alerts')main.innerHTML=alertsHtml();
   if(view==='sell'){renderThumbs();const ww=$('#wagewrap');const lc=$('#lf-cat');if(ww&&lc)ww.innerHTML=lc.value==='jobs'?'<label class="fl">'+T('wage')+'</label>'+pickField('lf-wage',T('wage'),[{v:'mahana',label:T('perMonth').replace('/','')},{v:'rozana',label:T('perDay').replace('/','')}],'mahana'):'<input type="hidden" id="lf-wage" value="mahana">'}
   $('#backendnote').textContent=DB.mode==='firebase'?L('Shared mode: sab phones par wohi data.','Shared mode: same data on all phones.'):L('Test mode: data abhi sirf is phone par hai.','Test mode: data is only on this phone for now.');
+  /* v1.8.12: footer version line — version hamesha CURRENT_VERSION_NAME se (Shah g, 20 Dec 2026) */
+  const avl=$('#appverline');if(avl)avl.innerHTML=(lang==='ur'?'چشمہ بازار':'Chashma Bazaar')+' <span class="vnum" dir="ltr">v'+CURRENT_VERSION_NAME+'</span> · Made by Hamza Habib Shah';
   checkNewNotices();
   if(!window.__ntBootChecked){window.__ntBootChecked=true;try{if(window.AndroidBridge&&AndroidBridge.pendingOpenAlerts&&AndroidBridge.pendingOpenAlerts())setTimeout(()=>go('alerts'),350)}catch(e){}}
 }
