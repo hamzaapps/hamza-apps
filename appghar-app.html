@@ -647,11 +647,11 @@
             <span class="chev">›</span>
           </button>
 
-          <button class="row-item" type="button" id="updBtn">
-            <span class="ric" style="background:#e7eefc;">
-              <svg viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v10m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          <button class="row-item" type="button" id="inviteBtn">
+            <span class="ric" style="background:#e6f8ec;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#22a35a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-2.8 2.8-4.2 5.5-4.2s4.9 1.4 5.5 4.2"/><path d="M16 5.4a3.2 3.2 0 0 1 0 5.6M17.8 15c1.6.5 2.7 1.7 3.1 3.6"/></svg>
             </span>
-            <span class="rt"><b class="i18n" data-i="checkUpd">Check for updates</b><span class="i18n" data-i="checkUpdSub">See if a newer version is available</span></span>
+            <span class="rt"><b class="i18n" data-i="inviteFriends">Invite Friends</b><span class="i18n" data-i="inviteFriendsSub">Share AppGhar with your friends</span></span>
             <span class="chev">›</span>
           </button>
 
@@ -853,7 +853,7 @@
     <script>
       "use strict";
       /* ---- Update check config (swap UPDATE_JSON_URL when the real file is uploaded) ---- */
-      var CURRENT_VERSION_CODE = 6; /* AppGhar v1.3 */
+      var CURRENT_VERSION_CODE = 7; /* AppGhar v1.3.3 — More se App Update option hataya (update card khud samne aata hai), Invite Friends (system share sheet, dono links ke sath) (Shah g, 20 Dec 2026) */
       var UPDATE_JSON_URL = "https://drive.google.com/uc?export=download&id=1aML05wNv_yAvh8Qy1eXpEVa5cRpO7sAM";
       var WAQT_APK_URL = "https://drive.usercontent.google.com/download?id=1zD20s8QIXGSxGnTCeAFMdkN4IffxhPPt&export=download&confirm=t";
       var BAZAAR_APK_URL = "https://drive.usercontent.google.com/download?id=1WnbizWMi0V7xIM6ktXPW8aBWG0qzkFzY&export=download&confirm=t";
@@ -871,6 +871,7 @@
           addApp: "Add App", addAppSub: "Add your own app to this hub",
           language: "Language", reset: "Restore default apps", resetSub: "Bring back the original list",
           checkUpd: "Check for updates", checkUpdSub: "See if a newer version is available",
+          inviteFriends: "Invite Friends", inviteFriendsSub: "Share AppGhar with your friends",
           upToDate: "Your app is up to date ✓", updOffline: "Update check failed — check your internet",
           updChecking: "Checking for updates…",
           madeWith: "Made with", by: "by",
@@ -919,6 +920,7 @@
           addApp: "ایپ شامل کریں", addAppSub: "اپنی ایپ اس ہب میں شامل کریں",
           language: "زبان", reset: "اصل ایپس بحال کریں", resetSub: "اصل فہرست واپس لائیں",
           checkUpd: "اپڈیٹ دیکھیں", checkUpdSub: "دیکھیں کہ نئی اپڈیٹ آئی ہے یا نہیں",
+          inviteFriends: "دوستوں کو بلائیں", inviteFriendsSub: "ایپ گھر دوستوں کے ساتھ شیئر کریں",
           upToDate: "آپ کی ایپ اپ ٹو ڈیٹ ہے ✓", updOffline: "اپڈیٹ چیک نہیں ہو سکی — انٹرنیٹ دیکھیں",
           updChecking: "اپڈیٹ دیکھی جا رہی ہے…",
           madeWith: "محبت کے ساتھ بنایا", by: "از",
@@ -1439,7 +1441,7 @@
         else if (a.apk) page = a.apk;
         var text = t("shareText") + " *" + a.name + "* — " + (a.desc || "");
         if (page) text += "\n" + t("getIt") + " " + page;
-        window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener");
+        shareEverywhere(text, a.name);
       }
 
       document.addEventListener("click", function (ev) {
@@ -1650,6 +1652,50 @@
         }
       });
 
+      /* ---------- Invite Friends (v1.3.3): share har app mein jaye
+         (system share sheet), text ke sath web + app dono links. ---------- */
+      var INVITE_WEB_URL = "https://hamzaapps.github.io/apps";
+      var INVITE_APP_URL = "https://hamzaapps.github.io/hamza-apps/appghar.html";
+      function inviteText() {
+        if (lang === "ur") {
+          return "ایپ گھر — حمزہ حبیب شاہ کی تمام ایپس ایک جگہ۔\n🌐 ویب ایپ (بغیر ڈاؤن لوڈ): " + INVITE_WEB_URL + "\n📲 اینڈرائیڈ ایپ ڈاؤن لوڈ: " + INVITE_APP_URL;
+        }
+        return "AppGhar — all of Hamza Habib Shah's apps in one place.\n🌐 Web app (no download): " + INVITE_WEB_URL + "\n📲 Download the Android app: " + INVITE_APP_URL;
+      }
+      function shareEverywhere(text, title) {
+        text = String(text || "");
+        try {
+          if (window.AndroidBridge && AndroidBridge.shareText) { AndroidBridge.shareText(text); return Promise.resolve("native"); }
+        } catch (e) {}
+        if (navigator.share) {
+          return navigator.share({ title: title || "AppGhar", text: text }).then(function () { return "webshare"; }, function (e) {
+            if (e && e.name === "AbortError") return "aborted";
+            return copyShareText(text);
+          });
+        }
+        return copyShareText(text);
+      }
+      function copyShareText(text) {
+        var done = function () {
+          toast(lang === "ur" ? "متن کاپی ہو گیا ہے — جہاں چاہیں پیسٹ کر دیں" : "Link copy ho gaya hai — jahan chahein paste kar dein");
+          return "clipboard";
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(text).then(done, function () { return legacyCopy(text, done); });
+        }
+        return Promise.resolve(legacyCopy(text, done));
+      }
+      function legacyCopy(text, done) {
+        try {
+          var ta = document.createElement("textarea");
+          ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
+          return done();
+        } catch (e) { return "failed"; }
+      }
+      function inviteFriends() { return shareEverywhere(inviteText(), "AppGhar"); }
+      window.AppGharQA = { inviteText: inviteText, inviteFriends: inviteFriends, shareEverywhere: shareEverywhere, versionCode: function () { return CURRENT_VERSION_CODE; } };
+
       /* ---------- Update check ---------- */
       var pendingUpdateUrl = "";
       function checkForUpdates(manual) {
@@ -1673,7 +1719,7 @@
           })
           .catch(function () { if (manual) toast(t("updOffline")); });
       }
-      $("updBtn").addEventListener("click", function () { checkForUpdates(true); });
+      $("inviteBtn").addEventListener("click", function () { inviteFriends(); });
       $("updLater").addEventListener("click", closeSheets);
       $("updNow").addEventListener("click", function () {
         /* Web version: naya version page refresh se aa jata hai — APK download nahi. */

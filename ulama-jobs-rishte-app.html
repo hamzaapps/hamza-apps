@@ -231,8 +231,8 @@ const FIREBASE_CONFIG={
   messagingSenderId:"909818305009",
   appId:"1:909818305009:web:ce8653181e22b7af62cc50"
 };
-const APP_VERSION='1.2.0';
-const APP_VERSION_CODE=8;
+const APP_VERSION='1.2.1'; /* v1.2.1 (Shah g, 20 Dec 2026): Profile se WhatsApp rabta button hata kar Invite Friends (system share sheet, dono links); update sheet khulne par barqarar, Profile mein App Update option nahi */
+const APP_VERSION_CODE=9;
 const UPDATE_JSON_URL='https://drive.google.com/uc?export=download&id=1sC0Gt8-xlrMUTEpDCW_SMX3PKBfMCFz0';
 const ADMIN_WHATSAPP='923442805977';
 const PROFILE_FEE_DEFAULT=1000;
@@ -744,7 +744,7 @@ function profileHTML(){
   h+='<div class="sec"><h2>ℹ️ '+L('Maloomat','Information','معلومات')+'</h2></div>';
   h+='<button class="ghost-btn" onclick="openFees()">💰 '+L('Fees ki tafseel','Fee details','فیس کی تفصیل')+'</button>';
   h+='<button class="ghost-btn" onclick="openUsool()">📜 '+L('Usool-o-Zawabit','Rules','اصول و ضوابط')+'</button>';
-  h+='<button class="ghost-btn" onclick="location.href=\'https://wa.me/'+ADMIN_WHATSAPP+'\'">💬 '+L('Admin se rabta (WhatsApp)','Contact admin (WhatsApp)','منتظم سے رابطہ (WhatsApp)')+'</button>';
+  h+='<button class="ghost-btn" onclick="inviteFriends()">👥 '+L('Doston ko bulayein','Invite Friends','دوستوں کو بلائیں')+'</button>'; /* v1.2.1: WhatsApp rabta button ki jagah Invite Friends; footer WhatsApp rabta barqarar */
   h+=footerHTML();return h;
 }
 async function logout(){if(fbReady&&fbUser){try{await fb.auth.signOut()}catch(e){}}setMe(null);if(!fbReady)save();toast(L('Logout ho gaya.','Logged out.','لاگ آؤٹ ہو گیا۔'));go('home')}
@@ -1073,6 +1073,34 @@ async function adminSaveSettings(){
   save();toast(L('Settings mehfooz ho gayin.','Settings saved.','ترتیبات محفوظ ہو گئیں۔'));openAdmin();
 }
 
+/* ===== Invite Friends (v1.2.1, Shah g 20 Dec 2026) — share har app mein jaye
+   (system share sheet), text ke sath web + app dono links. ===== */
+const INVITE_WEB_URL='https://hamzaapps.github.io/ulama';
+const INVITE_APP_URL='https://hamzaapps.github.io/hamza-apps/ulama-jobs-rishte.html';
+function inviteText(){
+  return L('Ulama Jobs & Rishte — ulama aur huffaz ke liye nokriyan aur ba-pardah rishte, bilkul muft.\n🌐 Web app (bina download): '+INVITE_WEB_URL+'\n📲 Android app download: '+INVITE_APP_URL,
+    'Ulama Jobs & Rishte — jobs and modest matches for ulama and huffaz, completely free.\n🌐 Web app (no download): '+INVITE_WEB_URL+'\n📲 Download the Android app: '+INVITE_APP_URL,
+    'علماء جابز و رشتے — علماء و حفاظ کے لیے نوکریاں اور باپردہ رشتے، بالکل مفت۔\n🌐 ویب ایپ (بغیر ڈاؤن لوڈ): '+INVITE_WEB_URL+'\n📲 اینڈرائیڈ ایپ ڈاؤن لوڈ: '+INVITE_APP_URL);
+}
+async function shareEverywhere(text){
+  text=String(text||'');
+  try{
+    if(window.AndroidBridge&&AndroidBridge.shareText){AndroidBridge.shareText(text);return 'native'}
+  }catch(e){}
+  try{
+    if(navigator.share){await navigator.share({title:'Ulama Jobs & Rishte',text});return 'webshare'}
+  }catch(e){if(e&&e.name==='AbortError')return 'aborted'}
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(text);toast(L('Link copy ho gaya hai — jahan chahein paste kar dein','Text copied — paste it anywhere you like','متن کاپی ہو گیا ہے — جہاں چاہیں پیسٹ کر دیں'));return 'clipboard'}
+  }catch(e){}
+  try{
+    const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();
+    toast(L('Link copy ho gaya hai — jahan chahein paste kar dein','Text copied — paste it anywhere you like','متن کاپی ہو گیا ہے — جہاں چاہیں پیسٹ کر دیں'));return 'clipboard'
+  }catch(e){}
+  return 'failed';
+}
+function inviteFriends(){shareEverywhere(inviteText())}
+
 /* ===== Update check (Drive version JSON) ===== */
 async function checkUpdate(){
   try{
@@ -1093,6 +1121,7 @@ async function checkUpdate(){
 
 /* ===== Init ===== */
 load();applyLang();render();initFirebase();setTimeout(checkUpdate,2500);
+window.UJR={inviteText,shareEverywhere,inviteFriends,checkUpdate,profileHTML,version:()=>APP_VERSION,code:()=>APP_VERSION_CODE,setLang:function(l){lang=l;applyLang();render()},go,render};
 if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.scope.endsWith('/hamza-apps/'))r.unregister()})}).catch(function(){});navigator.serviceWorker.register('ulama-jobs-rishte-sw.js',{scope:'ulama-jobs-rishte-app.html'}).catch(()=>{})}
 </script>
 

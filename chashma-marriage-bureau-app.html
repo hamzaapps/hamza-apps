@@ -173,7 +173,7 @@ label.fl{display:block;font-size:12.5px;font-weight:700;color:var(--maroon);marg
    Rules ka usool: profiles sirf approved+fees-verified members ko, contact
    info kabhi public nahi, fees status sirf admin badal sakta hai. */
 const FIREBASE_CONFIG={apiKey:"AIzaSyDXBh1HxpPyM91-0OL7-YZce2W8IAMHJyc",authDomain:"chashma-marriage-bureau.firebaseapp.com",projectId:"chashma-marriage-bureau",storageBucket:"chashma-marriage-bureau.firebasestorage.app",messagingSenderId:"380574385115",appId:"1:380574385115:web:aacbbdf793b293f9a25dfe"};
-const APP_VERSION='1.2.4';
+const APP_VERSION='1.2.5'; /* v1.2.5 — Invite Friends (system share sheet, dono links ke sath); Profile mein App Update option nahi (update card khud samne aata hai) (Shah g, 20 Dec 2026) */
 const ADMIN_WHATSAPP='923442805977';
 const FEE_DEFAULT=1000;
 
@@ -376,6 +376,37 @@ if(fbReady){try{await fb.db.collection('requests').doc(id).update({status:r.stat
 toast(ok?L('Darkhwast manzoor kar li gayi hai. Admin wali ka rabta karwayega.','Request accepted. The admin will arrange guardian contact.','درخواست منظور کر لی گئی ہے۔ منتظم ولی کا رابطہ کروائے گا۔'):L('Darkhwast radd kar di gayi hai.','Request declined.','درخواست رد کر دی گئی ہے۔'));render()}
 
 
+/* ===== Invite Friends (v1.2.5, Shah g 20 Dec 2026 — Chashma Bazaar v1.8.10 wala pattern):
+   share system share sheet se har app mein jaye, text ke sath web + app dono links.
+   Profile mein App Update option nahi hai — naya version aane par update card khud samne aata hai. ===== */
+const INVITE_WEB_URL='https://hamzaapps.github.io/rishta';
+const INVITE_APP_URL='https://hamzaapps.github.io/hamza-apps/chashma-marriage-bureau.html';
+function inviteText(){
+  return L('Chashma Marriage Bureau — Chashma aur qareebi ilaqon ke liye ba-pardah rishta service. Larkiyon ki tasaveer aur naam mehfooz rehte hain.\n🌐 Web app (bina download): '+INVITE_WEB_URL+'\n📲 Android app download: '+INVITE_APP_URL,
+    'Chashma Marriage Bureau — a modest, private matchmaking service for Chashma and nearby areas. Girls’ photos and names stay protected.\n🌐 Web app (no download): '+INVITE_WEB_URL+'\n📲 Download the Android app: '+INVITE_APP_URL,
+    'چشمہ میرج بیورو — چشمہ اور قریبی علاقوں کے لیے باپردہ رشتہ سروس۔ لڑکیوں کی تصاویر اور نام محفوظ رہتے ہیں۔\n🌐 ویب ایپ (بغیر ڈاؤن لوڈ): '+INVITE_WEB_URL+'\n📲 اینڈرائیڈ ایپ ڈاؤن لوڈ: '+INVITE_APP_URL);
+}
+async function shareEverywhere(text){
+  text=String(text||'');
+  try{
+    if(window.AndroidBridge&&AndroidBridge.shareText){AndroidBridge.shareText(text);return 'native'}
+  }catch(e){}
+  try{
+    if(navigator.share){await navigator.share({title:'Chashma Marriage Bureau',text});return 'webshare'}
+  }catch(e){if(e&&e.name==='AbortError')return 'aborted'}
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(text);toast(L('Link copy ho gaya hai — jahan chahein paste kar dein','Text copied — paste it anywhere you like','متن کاپی ہو گیا ہے — جہاں چاہیں پیسٹ کر دیں'));return 'clipboard'}
+  }catch(e){}
+  try{
+    const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();
+    toast(L('Link copy ho gaya hai — jahan chahein paste kar dein','Text copied — paste it anywhere you like','متن کاپی ہو گیا ہے — جہاں چاہیں پیسٹ کر دیں'));return 'clipboard'
+  }catch(e){}
+  return 'failed';
+}
+function inviteFriends(){shareEverywhere(inviteText())}
+function inviteRowHTML(){return '<button class="mrow" id="inviterow" style="background:linear-gradient(135deg,#D6B34A,#E9CD7E);border-color:#B98F1F;font-weight:800" onclick="inviteFriends()"><span class="ic">👥</span>'+L('Doston ko bulayein','Invite Friends','دوستوں کو بلائیں')+'<span class="cnt" style="color:#5a4300">›</span></button>'}
+window.CMB={inviteFriends,inviteText,shareEverywhere,version:()=>APP_VERSION,versionCode:()=>APP_VERSION_CODE};
+
 function installCardHTML(){try{if(window.AndroidBridge)return'';if(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)return'';if(navigator.standalone)return''}catch(e){}
 function st(n,t){return '<div style="display:flex;gap:10px;margin-top:8px;font-size:13px;line-height:1.55"><b style="flex:none;width:22px;height:22px;border-radius:50%;background:#f5b921;color:#0a2547;text-align:center;line-height:22px;font-size:12px">'+n+'</b><span>'+t+'</span></div>'}
 return '<div id="installcard" style="margin:12px 0;background:linear-gradient(150deg,#0a2547,#123a6e);border-radius:14px;padding:15px;color:#fff;text-align:start">'
@@ -387,10 +418,10 @@ return '<div id="installcard" style="margin:12px 0;background:linear-gradient(15
 +'<button onclick="installAppNow()" style="margin-top:13px;width:100%;background:#f5b921;color:#0a2547;border:0;font-weight:800;font-size:14px;padding:12px;border-radius:10px;cursor:pointer">'+L('Home screen par lagayein','Add to home screen','ہوم اسکرین پر لگائیں')+'</button></div>'}
 function installAppNow(){var d=window.__deferredInstall;if(d){d.prompt();if(d.userChoice)d.userChoice.then(function(){window.__deferredInstall=null;if(typeof render==='function')render()})}else if(typeof toast==='function'){toast(L('Browser ke ⋮ menu se "Add to Home screen" chunein','Choose "Add to Home screen" from the browser ⋮ menu','براؤزر کے ⋮ مینیو سے "Add to Home screen" منتخب کریں'))}}
 
-function profileHTML(){const m=me();if(!m)return '<div class="empty"><div class="ic">👤</div><h3>'+L('Khush Aamdeed','Welcome','خوش آمدید')+'</h3><p>'+L('Rishta talaash karne aur darkhwast bhejne ke liye apna profile banayein.','Create your profile to search and send requests.','رشتہ تلاش کرنے اور درخواست بھیجنے کے لیے اپنا پروفائل بنائیں۔')+'</p><button class="btn" onclick="openSignup()">'+L('Profile banayein','Create profile','پروفائل بنائیں')+'</button><button class="btn ghost" onclick="openLogin()">'+L('Login karein','Log in','لاگ اِن کریں')+'</button></div>'+installCardHTML()+footerHTML();
+function profileHTML(){const m=me();if(!m)return '<div class="empty"><div class="ic">👤</div><h3>'+L('Khush Aamdeed','Welcome','خوش آمدید')+'</h3><p>'+L('Rishta talaash karne aur darkhwast bhejne ke liye apna profile banayein.','Create your profile to search and send requests.','رشتہ تلاش کرنے اور درخواست بھیجنے کے لیے اپنا پروفائل بنائیں۔')+'</p><button class="btn" onclick="openSignup()">'+L('Profile banayein','Create profile','پروفائل بنائیں')+'</button><button class="btn ghost" onclick="openLogin()">'+L('Login karein','Log in','لاگ اِن کریں')+'</button></div><div class="menulist" style="margin-top:12px">'+inviteRowHTML()+'</div>'+installCardHTML()+footerHTML();
 const p=myProfile();let h='<div class="profile-strip"><div class="nm">'+esc(m.firstName+' '+m.lastName)+'</div><p>'+esc(m.mobile)+' · '+L('Profile Number','Profile Number','پروفائل نمبر')+' '+(p?p.profileNo:'—')+'<br>'+(p?statusText(p):'')+'</p></div>';
 if(p&&p.status!=='active')h+='<div class="notice"><b>'+L('Agla qadam:','Next step:','اگلا قدم:')+'</b> '+statusText(p)+'<button class="btn gold sm" onclick="openFees()">'+L('Fees ki tafseel','Fee details','فیس کی تفصیل')+'</button></div>';
-h+=installCardHTML();h+='<div class="menulist">';
+h+=installCardHTML();h+='<div class="menulist">';h+=inviteRowHTML();
 h+='<button class="mrow" onclick="openMyProfile()"><span class="ic">📋</span>'+L('Mera Profile dekhein / badlein','View / edit my profile','میرا پروفائل دیکھیں / بدلیں')+'</button>';
 h+='<button class="mrow" onclick="go(\'requests\')"><span class="ic">✉</span>'+L('Meri Darkhwastein','My Requests','میری درخواستیں')+'<span class="cnt">'+Object.values(S.requests).filter(r=>r.toProfileId===m.profileId&&r.status==='pending').length+'</span></button>';
 h+='<button class="mrow" onclick="openFavs()"><span class="ic">♥</span>'+L('Pasandeeda Profiles','Saved Profiles','پسندیدہ پروفائل')+'<span class="cnt">'+favs().length+'</span></button>';
