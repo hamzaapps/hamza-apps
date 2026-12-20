@@ -3132,13 +3132,13 @@ function showExitCard(){
  d.innerHTML='<div style="background:#fff;width:100%;max-width:480px;border-radius:18px 18px 0 0;padding:20px 18px 26px;text-align:center">'
  +'<div style="font-size:17px;font-weight:800;color:#222">🚪 App band karni hai?</div>'
  +'<p style="font-size:13px;color:#777;margin-top:5px">Aap app se bahir jane wale hain.</p>'
- +'<button style="display:block;width:100%;background:#c0392b;color:#fff;border:none;border-radius:11px;padding:13px;font-size:15px;font-weight:800;margin-top:14px" onclick="exitApp()">Band karein</button>'
+ +'<button style="display:block;width:100%;background:#c0392b;color:#fff;border:none;border-radius:11px;padding:13px;font-size:15px;font-weight:800;margin-top:14px" id="exit-yes" onclick="exitApp()">Band karein</button>'
  +'<button style="display:block;width:100%;background:#eef3f0;color:#05402c;border:1px solid #cfdccf;border-radius:11px;padding:13px;font-size:15px;font-weight:800;margin-top:9px" onclick="hideExitCard()">Rehne dein</button></div>';
  document.body.appendChild(d);}
  d.style.display='flex';
 }
 function hideExitCard(){var d=document.getElementById('exitcard');if(d)d.style.display='none'}
-function exitApp(){if(window.AndroidBridge&&AndroidBridge.exitApp){AndroidBridge.exitApp();return}__allowExit=true;history.go(-2)}
+function exitApp(){if(window.AndroidBridge&&AndroidBridge.exitApp){AndroidBridge.exitApp();return}__allowExit=true;var _b=document.getElementById('exit-yes');if(_b){_b.textContent='Band ho rahi hai…';_b.style.opacity='.7';_b.disabled=true}setTimeout(function(){try{window.close()}catch(e){}try{history.go(-99)}catch(e){}},120)}
 function __handleBack(){
  var lb=document.getElementById('lightbox');
  if(lb&&lb.classList.contains('on')){closeLightbox();return}
@@ -3150,6 +3150,8 @@ function __handleBack(){
 
 try{
  history.pushState({guard:1},'');
+ setTimeout(function(){try{history.pushState({guard:1},'')}catch(e){}},400);
+ setInterval(function(){if(window.__allowExit)return;try{if(!history.state||!history.state.guard)history.pushState({guard:1},'')}catch(e){}},1500);
  window.addEventListener('popstate',function(){
   if(__allowExit)return;
   history.pushState({guard:1},'');
