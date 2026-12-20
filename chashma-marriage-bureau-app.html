@@ -66,6 +66,7 @@ label.fl{display:block;font-size:12.5px;font-weight:700;color:var(--maroon);marg
 .footer .f-made{font-size:13.5px;color:#6E5741}
 .footer .f-made b{font-size:16px;color:var(--maroon);font-weight:800}
 .footer b{color:var(--maroon)}
+.footer .f-ver{font-size:12px;color:#A98B63;margin-bottom:1px;letter-spacing:.2px}
 .footer a{color:var(--maroon);font-weight:700;text-decoration:none}
 .refreshbtn{margin-top:8px;background:#fff;border:1.5px solid #E5C878;color:var(--maroon);border-radius:20px;padding:7px 14px;font-size:12.5px;font-weight:700;font-family:inherit;cursor:pointer}
 .tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;border-top:2px solid #E5C878;display:flex;padding:8px 4px calc(10px + env(safe-area-inset-bottom));z-index:50}
@@ -173,7 +174,7 @@ label.fl{display:block;font-size:12.5px;font-weight:700;color:var(--maroon);marg
    Rules ka usool: profiles sirf approved+fees-verified members ko, contact
    info kabhi public nahi, fees status sirf admin badal sakta hai. */
 const FIREBASE_CONFIG={apiKey:"AIzaSyDXBh1HxpPyM91-0OL7-YZce2W8IAMHJyc",authDomain:"chashma-marriage-bureau.firebaseapp.com",projectId:"chashma-marriage-bureau",storageBucket:"chashma-marriage-bureau.firebasestorage.app",messagingSenderId:"380574385115",appId:"1:380574385115:web:aacbbdf793b293f9a25dfe"};
-const APP_VERSION='1.2.5'; /* v1.2.5 — Invite Friends (system share sheet, dono links ke sath); Profile mein App Update option nahi (update card khud samne aata hai) (Shah g, 20 Dec 2026) */
+const APP_VERSION='1.2.6'; /* v1.2.6 — har tab ke footer mein version line (Shah g ka faisla, 20 Dec 2026); v1.2.5 Invite Friends barqarar */
 const ADMIN_WHATSAPP='923442805977';
 const FEE_DEFAULT=1000;
 
@@ -305,7 +306,7 @@ function toggleFav(id){const m=me();if(!m){openLogin();return}m.favorites=m.favo
 if(fbReady&&fbUser){fb.db.collection('accounts').doc(fbUser.uid).update({favorites:m.favorites}).catch(()=>{})}
 render();if(document.getElementById('modal').classList.contains('on'))openDetail(id)}
 
-function footerHTML(){return '<div class="footer"><div class="f-made">Made by <b>Hamza Habib Shah</b></div><a href="https://wa.me/'+ADMIN_WHATSAPP+'" target="_blank">💬 WhatsApp 03442805977</a> · <a href="https://facebook.com/61550677255578" target="_blank">Facebook</a><br>'+L('Rabta sirf admin ke zariye hota hai.','Contact is arranged only through the admin.','رابطہ صرف منتظم کے ذریعے ہوتا ہے۔')+'<br><button class="refreshbtn" onclick="location.reload()">🔄 '+L('Taza version ke liye refresh karein','Refresh for the latest version','تازہ ورژن کے لیے ریفریش کریں')+'</button></div>'}
+function footerHTML(){return '<div class="footer"><div class="f-ver">'+L('Chashma Marriage Bureau','Chashma Marriage Bureau','چشمہ میرج بیورو')+' <span dir="ltr">v'+APP_VERSION+'</span></div><div class="f-made">Made by <b>Hamza Habib Shah</b></div><a href="https://wa.me/'+ADMIN_WHATSAPP+'" target="_blank">💬 WhatsApp 03442805977</a> · <a href="https://facebook.com/61550677255578" target="_blank">Facebook</a><br>'+L('Rabta sirf admin ke zariye hota hai.','Contact is arranged only through the admin.','رابطہ صرف منتظم کے ذریعے ہوتا ہے۔')+'<br><button class="refreshbtn" onclick="location.reload()">🔄 '+L('Taza version ke liye refresh karein','Refresh for the latest version','تازہ ورژن کے لیے ریفریش کریں')+'</button></div>'}
 
 let F={gender:'all',ageMin:'',ageMax:'',area:'',education:'',maslak:'',marital:''};
 function homeHTML(){const all=allProfiles();const m=all.filter(p=>p.gender==='m').length,f=all.filter(p=>p.gender==='f').length,second=all.filter(p=>/Talaq|Bewah/.test(p.marital)).length;const feat=all.filter(p=>p.numayan).slice(0,4);const myp=myProfile();let h='<button class="searchbar" onclick="go(\'search\')">🔍 <span>'+L('Profile talaash karein — ilaqa, umar, taleem…','Search profiles — area, age, education…','پروفائل تلاش کریں — علاقہ، عمر، تعلیم…')+'</span></button>';
