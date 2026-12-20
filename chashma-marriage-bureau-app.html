@@ -549,7 +549,7 @@ toast(L('Settings mehfooz ho gayi hain.','Settings saved.','ترتیبات مح�
 function render(){renderTabs();const app=document.getElementById('app');let h='';if(view==='home')h=homeHTML();else if(view==='search')h=searchHTML();else if(view==='requests')h=requestsHTML();else h=profileHTML();app.innerHTML=h}
 load();applyLang();document.getElementById('modepill').textContent='Demo';render();initFirebase();
 </script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('chashma-marriage-bureau-sw.js',{scope:'chashma-marriage-bureau-app.html'}).catch(function(){})})}</script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.scope.endsWith('/hamza-apps/'))r.unregister()})}).catch(function(){});window.addEventListener('load',function(){navigator.serviceWorker.register('chashma-marriage-bureau-sw.js',{scope:'chashma-marriage-bureau-app.html'}).catch(function(){})})}</script>
 
 <!-- Install prompt: web app khulte hi "App Install Karein" button -->
 <script>

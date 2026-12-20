@@ -1676,7 +1676,7 @@
       showLoader(1300);
       setTimeout(function () { checkForUpdates(false); }, 1800); /* silent check on open */
     </script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('appghar-sw.js',{scope:'appghar-app.html'}).catch(function(){})})}</script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.scope.endsWith('/hamza-apps/'))r.unregister()})}).catch(function(){});window.addEventListener('load',function(){navigator.serviceWorker.register('appghar-sw.js',{scope:'appghar-app.html'}).catch(function(){})})}</script>
   
 <!-- Install prompt: web app khulte hi "App Install Karein" button -->
 <script>
