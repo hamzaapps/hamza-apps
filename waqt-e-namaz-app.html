@@ -89,6 +89,8 @@ button,select,input{font-family:inherit}
 .screen-title{font-size:20px;font-weight:800;letter-spacing:-.02em;margin:2px 2px 4px}
 .screen-title span{color:var(--teal)}
 .screen-sub{color:var(--muted);font-size:13px;margin:0 2px 14px;line-height:1.55}
+.app-footer{flex:0 0 auto;text-align:center;color:var(--muted);font-size:11.5px;font-weight:600;line-height:1.6;margin:16px 4px 2px}
+#screen-auqat .app-footer{margin-top:7px}
 
 /* Countdown hero card */
 .hero{position:relative;border-radius:22px;overflow:hidden;color:#fff;background:linear-gradient(160deg,#0A1628,#16345C 60%,#073F4A);box-shadow:var(--shadow);padding:10px 12px 12px;text-align:center}
@@ -540,6 +542,8 @@ button,select,input{font-family:inherit}
   .note{font-size:12px;margin-top:6px}
   .tabbar{padding-top:4px}
   .tab-btn{min-height:48px;font-size:10px}
+  .app-footer{font-size:10.5px;margin-top:8px}
+  #screen-auqat .app-footer{margin-top:4px}
   .tab-btn svg{width:20px;height:20px}
   .tab-ico{width:40px;height:24px}
 }
@@ -937,8 +941,7 @@ button,select,input{font-family:inherit}
         <div class="credit-card">
           <div class="credit">
             Waqt-e-Namaz — وقتِ نماز
-            <small>Made by Hamza Habib Shah</small>
-            <small id="footerVersion">Version 2.8.3</small>
+            <small id="footerVersion" data-app-footer>Waqt-e-Namaz · Made by Hamza Habib Shah</small>
             <small data-i18n="creditNote">Auqat astronomical hisab se hain — apni masjid ki jamaat ke waqt se 2–3 minute ka farq mumkin hai.</small>
           </div>
           <a class="wa" href="https://wa.me/923442805977" target="_blank" rel="noopener" aria-label="WhatsApp par rabta karein 03442805977">
@@ -956,7 +959,7 @@ button,select,input{font-family:inherit}
   </main>
 
   <!-- ===== BOTTOM TAB BAR ===== -->
-  <div class="webfoot">Made by <b>Hamza Habib Shah</b> · <a href="https://wa.me/923442805977" target="_blank" rel="noopener">WhatsApp&nbsp;03442805977</a> · <a href="https://facebook.com/61550677255578" target="_blank" rel="noopener">Facebook</a></div>
+  <div class="webfoot"><span data-app-footer>Waqt-e-Namaz · Made by Hamza Habib Shah</span> · <a href="https://wa.me/923442805977" target="_blank" rel="noopener">WhatsApp&nbsp;03442805977</a> · <a href="https://facebook.com/61550677255578" target="_blank" rel="noopener">Facebook</a></div>
   <nav class="tabbar" aria-label="Main tabs">
     <button class="tab-btn active" type="button" data-goto="screen-auqat" data-tab="auqat"><span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg></span><span class="tab-lbl" data-i18n="tabAuqat">Prayers</span></button>
     <button class="tab-btn" type="button" data-goto="screen-tracker" data-tab="tracker"><span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11.5 11 13.5 15.5 9"/><path d="M12 21a9 9 0 1 1 9-9"/></svg></span><span class="tab-lbl" data-i18n="tracker">Tracker</span></button>
@@ -1011,6 +1014,7 @@ function applyLang(){
   document.documentElement.lang=lang==='ur'?'ur':'en';
   document.getElementById('langToggle').checked=(lang==='ur');
   document.getElementById('langState').textContent=lang==='ur'?t('langStateUr'):t('langStateEn');
+  if(typeof CURRENT_VERSION_NAME!=='undefined'&&CURRENT_VERSION_NAME)syncUpdateCurrent();
 }
 
 // ================= Hijri date (tabular Islamic calendar — always "d Month YYYY AH") =================
@@ -2335,12 +2339,13 @@ document.getElementById('calToday').addEventListener('click',function(){calView=
 // aata hai — khamosh fail nahi.
 // NOTE (future builds): har nayi release par CURRENT_VERSION_CODE barhayein
 // aur Drive wali JSON mein bhi naya versionCode/versionName/apkFileId dalein.
-var CURRENT_VERSION_CODE=22;
-var CURRENT_VERSION_NAME='2.8.3';
+var CURRENT_VERSION_CODE=23;
+var CURRENT_VERSION_NAME='2.8.4';
 var UPDATE_JSON_URL='https://drive.google.com/uc?export=download&id=1ENk5q7LM1spONTOVjLxJloeDZfkjgnK6';
 var pendingUpdate=null;
 function setUpdateNote(txt){var n=document.getElementById('updateNote');if(n)n.textContent=txt}
-function syncUpdateCurrent(){var fv=document.getElementById('footerVersion');if(fv)fv.textContent=t('updateCurrent')+': v'+CURRENT_VERSION_NAME}
+function appFooterText(){return (lang==='ur'?'وقتِ نماز':'Waqt-e-Namaz')+' v'+CURRENT_VERSION_NAME+' · Made by Hamza Habib Shah'}
+function syncUpdateCurrent(){var txt=appFooterText();document.querySelectorAll('[data-app-footer]').forEach(function(el){el.textContent=txt})}
 function showUpdateBanner(d){
   pendingUpdate=d;
   document.getElementById('updateTitle').textContent='🆕 '+t('updateAvail')+' (v'+(d.versionName||'')+')';
