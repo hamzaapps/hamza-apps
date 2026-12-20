@@ -2499,7 +2499,15 @@ function showExitCard(){
  d.style.display='flex';
 }
 function hideExitCard(){var d=document.getElementById('exitcard');if(d)d.style.display='none'}
-function exitApp(){if(window.AndroidBridge&&AndroidBridge.exitApp){AndroidBridge.exitApp();return}__allowExit=true;var _b=document.getElementById('exit-yes');if(_b){_b.textContent='Band ho rahi hai…';_b.style.opacity='.7';_b.disabled=true}setTimeout(function(){try{window.close()}catch(e){}try{history.go(-99)}catch(e){}},120)}
+
+function showGoodbye(){
+ var d=document.createElement('div');
+ d.style.cssText='position:fixed;inset:0;background:linear-gradient(160deg,#075E46,#053d2c);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:999999;font-family:inherit';
+ d.innerHTML='<div style="font-size:44px">🤲</div><div style="font-size:19px;font-weight:800;margin-top:10px">App band kar di gayi hai</div><div style="font-size:13.5px;opacity:.85;margin-top:6px;line-height:1.7">Dobara kholne ke liye home screen par app ka icon dabayein.<br>Allah Hafiz!</div><button onclick="try{sessionStorage.removeItem(\'__exited\')}catch(e){};location.reload()" style="margin-top:18px;background:#D6B34A;color:#3a2a00;border:none;border-radius:12px;padding:12px 22px;font-size:14.5px;font-weight:800">Dobara kholein</button>';
+ document.body.appendChild(d);
+}
+try{if(sessionStorage.getItem('__exited')==='1'){window.__allowExit=true;document.addEventListener('DOMContentLoaded',showGoodbye);if(document.readyState!=='loading')showGoodbye()}}catch(e){}
+function exitApp(){if(window.AndroidBridge&&AndroidBridge.exitApp){AndroidBridge.exitApp();return}__allowExit=true;try{sessionStorage.setItem('__exited','1')}catch(e){}var _b=document.getElementById('exit-yes');if(_b){_b.textContent='Band ho rahi hai…';_b.style.opacity='.7';_b.disabled=true}setTimeout(function(){showGoodbye();try{window.close()}catch(e){}try{history.go(-99)}catch(e){}},250)}
 function __handleBack(){
  var p=document.getElementById('phone');
  if(p&&(p.classList.contains('loc-open')||p.classList.contains('menu-open'))){if(typeof closeLocSheet==='function')closeLocSheet();if(typeof closeMenu==='function')closeMenu();return}
@@ -2513,7 +2521,7 @@ try{
  setTimeout(function(){try{history.pushState({guard:1},'')}catch(e){}},400);
  setInterval(function(){if(window.__allowExit)return;try{if(!history.state||!history.state.guard)history.pushState({guard:1},'')}catch(e){}},1500);
  window.addEventListener('popstate',function(){
-  if(__allowExit)return;
+  if(__allowExit){showGoodbye();return}
   history.pushState({guard:1},'');
   __handleBack();
  });
