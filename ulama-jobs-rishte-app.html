@@ -164,6 +164,43 @@ header{background:linear-gradient(165deg,#0a5c40,#043d2c 72%)!important;border-b
 .step3{flex:1;background:#fff;border:1px solid #e6dcc0;border-radius:12px;padding:11px 8px;text-align:center}
 .step3 b{display:block;width:25px;height:25px;margin:0 auto 6px;border-radius:50%;background:#05402c;color:#f3d9a4;font-size:12.5px;line-height:25px}
 .step3 span{font-size:11px;color:#5b4a33;line-height:1.5;display:block}
+
+/* ===== Premium redesign v1.2.0 — 20 Dec 2026 ===== */
+:root{--g1:#053d2c;--g2:#075E46;--g3:#087A5B;--gold:#D6B34A;--gold2:#eed688;--gold3:#f3d97b;--cream:#F8F9F5;--ink:#202B27;--mut:#7B8580;--line:#E8ECE8}
+body{background:#F8F9F5!important;color:#202B27}
+header{background:linear-gradient(160deg,#075E46,#053d2c 75%)!important;border-bottom:3px solid var(--gold)}
+header::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle at 25% 25%,rgba(214,179,74,.14) 1.5px,transparent 1.6px),radial-gradient(circle at 75% 75%,rgba(214,179,74,.10) 1.5px,transparent 1.6px);background-size:26px 26px,26px 26px;pointer-events:none}
+.welcome{margin:16px 16px 0;background:linear-gradient(150deg,#ffffff,#fdf8e9);border:1px solid #eadfae;border-radius:18px;padding:16px;box-shadow:0 6px 18px rgba(90,70,10,.08)}
+.welcome .wt{font-size:17px;font-weight:800;color:#075E46}
+.welcome .ws{font-size:12.5px;color:#7B8580;margin-top:3px;line-height:1.6}
+.searchbar{display:flex;gap:8px;margin:12px 16px 0;background:#fff;border:1.5px solid #dfe7df;border-radius:14px;padding:6px;box-shadow:0 4px 14px rgba(7,94,70,.07)}
+.searchbar input{flex:1;border:none;outline:none;font-size:14px;padding:9px 10px;background:transparent;color:#202B27;min-width:0}
+.searchbar button{background:linear-gradient(150deg,#087A5B,#075E46);color:#fff;border:none;border-radius:10px;padding:9px 16px;font-weight:800;font-size:13.5px}
+.big-card{border-radius:20px!important;box-shadow:0 10px 24px rgba(5,61,44,.22)!important}
+.big-card.jobs{background:linear-gradient(150deg,#087A5B,#053d2c)!important}
+.big-card.rishte{background:linear-gradient(150deg,#9a6a1c,#6d4a0e)!important}
+.sec h2{font-size:17px!important;color:#075E46!important}
+.job-card,.profile-card{border-radius:18px!important;box-shadow:0 6px 18px rgba(32,43,39,.08)!important;border:1px solid #E8ECE8!important;border-inline-start:4px solid var(--gold)!important;transition:transform .15s ease,box-shadow .15s ease}
+.job-card:active,.profile-card:active{transform:scale(.985)}
+.job-card .role{font-size:16.5px!important;color:#075E46!important}
+.badge{border-radius:16px!important;padding:4px 10px!important}
+.badge.gold{background:linear-gradient(135deg,#eed688,#D6B34A)!important;color:#4a3503!important}
+.badge.green{background:#e2f3ea!important;color:#075E46!important;border:1px solid #9fd3b4!important}
+.chip{border-radius:18px!important;border:1.5px solid #dfe7df!important;background:#fff!important;padding:8px 14px!important;font-weight:700}
+.chip.active{background:#075E46!important;color:#fff!important;border-color:#075E46!important}
+.pickbtn{border-radius:13px!important;border:1.5px solid #dfe7df!important;background:#fff!important;box-shadow:0 3px 10px rgba(32,43,39,.05)}
+.cta{border-radius:16px!important;box-shadow:0 8px 20px rgba(7,94,70,.16)!important}
+input,select,textarea{border-radius:12px!important}
+.tabbar{background:#fff!important;border-top:1px solid #E8ECE8!important;box-shadow:0 -4px 16px rgba(32,43,39,.07)!important}
+.tab.active{color:#075E46!important}
+.tab.active .pill{background:#075E46!important;color:#f3d97b!important;border:1px solid var(--gold)!important;border-radius:16px!important}
+.detail-hero{background:linear-gradient(160deg,#087A5B,#053d2c)!important;border-radius:0 0 22px 22px}
+.rows .row{border-bottom:1px solid #eef1ee}
+.sheet{border-radius:22px 22px 0 0!important}
+.empty{background:#fff;border:1.5px dashed #d8dfd8;border-radius:16px}
+.footer{color:#7B8580}
+button{transition:transform .12s ease}
+button:active{transform:scale(.98)}
 </style></head>
 <body>
 <div class="header">
@@ -390,7 +427,8 @@ function jobCard(j){const dl=j.lastDate?daysLeft(new Date(j.lastDate+'T23:59:59'
 function profileCard(p){return '<button class="profile-card" onclick="openProfile(\''+p.id+'\')"><div class="avatar '+(p.gender==='f'?'girl':'boy')+'">'+avatarHTML(p)+'</div><div class="info"><div class="pid">PROFILE '+(p.profileNo||'—')+(p.demo?' · '+L('NAMOONA','SAMPLE','نمونہ'):'')+'</div><div class="name">'+esc(displayName(p))+'</div><div class="lines">'+L('Umar','Age','عمر')+': <b>'+esc(p.age)+'</b> · '+esc(p.taleem||'')+(p.hifz?' · <b>'+L('Hafiz/Hafiza','Hafiz/Hafiza','حافظ/حافظہ')+'</b>':'')+'<br>'+esc(p.profession||'')+' · '+esc(cityLabel(p.city))+' · '+esc(p.maslak||'')+'</div><div class="badges">'+badgesHTML(p)+'</div></div></button>'}
 function homeHTML(){
   const jobs=allJobs();const pros=allProfiles();
-  let h='<div class="big-cards"><button class="big-card jobs" onclick="go(\'jobs\')"><div class="icon">🕌</div><div class="t ur-t">نوکریاں</div><div class="d">'+L('Imam, Qari, Muazzin, Mudarris','Imam, Qari, Muazzin, Mudarris','امام، قاری، مؤذن، مدرس')+'</div><span class="count">'+jobs.length+' '+L('jobs','jobs','نوکریاں')+'</span></button><button class="big-card rishte" onclick="go(\'rishte\')"><div class="icon">💍</div><div class="t ur-t">رشتے</div><div class="d">'+L('Ulama o Huffaz ke ba-pardah rishte','Modest matches for Ulama & Huffaz','علماء و حفاظ کے باپردہ رشتے')+'</div><span class="count">'+pros.length+' '+L('profiles','profiles','پروفائل')+'</span></button></div>';
+  let h='<div class="welcome"><div class="wt">'+L('Assalamu Alaikum!','Assalamu Alaikum!','السلام علیکم!')+'</div><div class="ws">'+L('Ulama o Huffaz ke liye masajid o madaris ki nokriyan aur ba-pardah rishte — ek hi jagah.','Masjid & madrasa jobs and modest matches for Ulama & Huffaz — in one place.','علماء و حفاظ کے لیے مساجد و مدارس کی نوکریاں اور باپردہ رشتے — ایک ہی جگہ۔')+'</div></div><div class="searchbar"><input id="homeq" placeholder="'+L('Job, sheher ya idara search karein…','Search job, city or institution…','نوکری، شہر یا ادارہ تلاش کریں…')+'" onkeydown="if(event.key===\'Enter\')homeSearch()"><button onclick="homeSearch()">🔍 '+L('Search','Search','تلاش')+'</button></div>';
+h+='<div class="big-cards"><button class="big-card jobs" onclick="go(\'jobs\')"><div class="icon">🕌</div><div class="t ur-t">نوکریاں</div><div class="d">'+L('Imam, Qari, Muazzin, Mudarris','Imam, Qari, Muazzin, Mudarris','امام، قاری، مؤذن، مدرس')+'</div><span class="count">'+jobs.length+' '+L('jobs','jobs','نوکریاں')+'</span></button><button class="big-card rishte" onclick="go(\'rishte\')"><div class="icon">💍</div><div class="t ur-t">رشتے</div><div class="d">'+L('Ulama o Huffaz ke ba-pardah rishte','Modest matches for Ulama & Huffaz','علماء و حفاظ کے باپردہ رشتے')+'</div><span class="count">'+pros.length+' '+L('profiles','profiles','پروفائل')+'</span></button></div>';
   h+='<div class="truststrip"><div class="av">H</div><div style="flex:1;min-width:0"><div class="nm">'+L('Admin: Hamza Habib Shah','Admin: Hamza Habib Shah','منتظم: محمد حمزہ حبیب شاہ')+'</div><div class="sm">'+L('Chashma, Mianwali — masajid o madaris ki nokriyan aur ba-pardah rishte.','Chashma, Mianwali — masjid & madrasa jobs and modest matches.','چشمہ، میانوالی — مساجد و مدارس کی نوکریاں اور باپردہ رشتے۔')+'</div></div><a class="wa" href="https://wa.me/'+ADMIN_WHATSAPP+'">WhatsApp</a></div>';
 h+='<div class="sec"><h2>🕌 '+L('Taaza Jobs','Latest Jobs','تازہ نوکریاں')+'</h2><button onclick="go(\'jobs\')">'+L('Sab dekhein','See all','سب دیکھیں')+(lang==='ur'?' ‹':' ›')+'</button></div><div class="cards">'+(jobs.length?jobs.slice(0,3).map(jobCard).join(''):emptyBox('🕌',L('Abhi koi job nahi hai. Masjid/madrasa nokri shaya karein to yahan nazar aaye gi.','No jobs yet. When a masjid/madrasa posts a job it will appear here.','ابھی کوئی نوکری نہیں ہے۔ مسجد/مدرسہ نوکری شائع کرے تو یہاں نظر آئے گی۔')))+'</div>';
   const numPros=pros.filter(p=>p.numayan).slice(0,3);
@@ -405,13 +443,16 @@ h+='<div class="usool-card"><div class="t">ہمارا اصول</div><p>'+L('Kisi
 function emptyBox(icon,text){return '<div class="empty"><span class="e-ic">'+icon+'</span>'+esc(text)+'</div>'}
 
 /* ===== Jobs ===== */
-let JF={role:'',city:''};
+let JF={role:'',city:'',q:''};
+function homeSearch(){const v=document.getElementById('homeq');JF.q=v?v.value.trim():'';go('jobs')}
 function jobsHTML(){
   const m=me();
   let h='<div class="sec"><h2>🕌 '+L('Jobs','Jobs','نوکریاں')+'</h2>'+(m&&m.type==='committee'?'<button onclick="openJobForm()">+ '+L('Nokri shaya karein','Post job','نوکری شائع کریں')+'</button>':'')+'</div>';
+  h+='<div class="searchbar" style="margin:10px 16px 0"><input id="jq" value="'+esc(JF.q||'')+'" placeholder="'+L('Job, sheher ya idara search karein…','Search job, city or institution…','نوکری، شہر یا ادارہ تلاش کریں…')+'" onkeydown="if(event.key===\'Enter\'){JF.q=this.value.trim();render()}"><button onclick="JF.q=document.getElementById(\'jq\').value.trim();render()">🔍</button></div>';
   h+='<div class="filters"><button class="chip'+(!JF.role?' active':'')+'" onclick="JF.role=\'\';render()">'+L('Sab','All','سب')+'</button>'+ROLES.map(r=>'<button class="chip'+(JF.role===r?' active':'')+'" onclick="JF.role=\''+r+'\';render()">'+esc(roleLabel(r))+'</button>').join('')+'</div>';
   h+='<div style="padding:10px 16px 0"><button class="pickbtn'+(JF.city?'':' ph')+'" onclick="openPicker(\''+L('Sheher chunein','Choose city','شہر منتخب کریں')+'\',[\''+L('Sab sheher','All cities','سب شہر')+'\'].concat(cityList().map(cityLabel)),JF.city?cityLabel(JF.city):\''+L('Sab sheher','All cities','سب شہر')+'\',v=>{JF.city=(v===\''+L('Sab sheher','All cities','سب شہر')+'\')?\'\':cityFromLabel(v);render()})"><span>📍 '+esc(JF.city?cityLabel(JF.city):L('Sab sheher','All cities','سب شہر'))+'</span><span>▾</span></button></div>';
   let list=allJobs();
+  if(JF.q){const q=JF.q.toLowerCase();list=list.filter(j=>((j.orgName||'')+' '+roleLabel(j.role)+' '+cityLabel(j.city)+' '+(j.reqTaleem||'')).toLowerCase().includes(q))}
   if(JF.role)list=list.filter(j=>j.role===JF.role);
   if(JF.city)list=list.filter(j=>j.city===JF.city);
   h+='<div class="cards">'+(list.length?list.map(jobCard).join(''):emptyBox('🕌',L('Is filter mein koi job nahi mili. Filter badal kar dekhein.','No jobs match this filter. Try another filter.','اس فلٹر میں کوئی نوکری نہیں ملی۔ فلٹر بدل کر دیکھیں۔')))+'</div>';
@@ -561,12 +602,14 @@ async function numayanFeesSent(){
 }
 
 /* ===== Rishte ===== */
-let RF={gender:'',qual:'',city:''};
+let RF={gender:'',qual:'',city:'',q:''};
 function rishteHTML(){
   let h='<div class="sec"><h2>💍 '+L('Rishte','Matches','رشتے')+'</h2></div>';
+  h+='<div class="searchbar" style="margin:10px 16px 0"><input id="rq" value="'+esc(RF.q||'')+'" placeholder="'+L('Taleem, pesha ya sheher search karein…','Search education, profession or city…','تعلیم، پیشہ یا شہر تلاش کریں…')+'" onkeydown="if(event.key===\'Enter\'){RF.q=this.value.trim();render()}"><button onclick="RF.q=document.getElementById(\'rq\').value.trim();render()">🔍</button></div>';
   h+='<div class="filters"><button class="chip'+(!RF.gender?' active':'')+'" onclick="RF.gender=\'\';render()">'+L('Sab','All','سب')+'</button><button class="chip'+(RF.gender==='m'?' active':'')+'" onclick="RF.gender=\'m\';render()">'+L('Larke','Boys','لڑکے')+'</button><button class="chip'+(RF.gender==='f'?' active':'')+'" onclick="RF.gender=\'f\';render()">'+L('Larkiyan','Girls','لڑکیاں')+'</button><button class="chip'+(RF.qual==='hafiz'?' active':'')+'" onclick="RF.qual=RF.qual===\'hafiz\'?\'\':\'hafiz\';render()">'+L('Hafiz/Hafiza','Hafiz/Hafiza','حافظ/حافظہ')+'</button><button class="chip'+(RF.qual==='alim'?' active':'')+'" onclick="RF.qual=RF.qual===\'alim\'?\'\':\'alim\';render()">'+L('Alim/Alima','Alim/Alima','عالم/عالمہ')+'</button></div>';
   h+='<div style="padding:10px 16px 0"><button class="pickbtn'+(RF.city?'':' ph')+'" onclick="openPicker(\''+L('Sheher chunein','Choose city','شہر منتخب کریں')+'\',[\''+L('Sab sheher','All cities','سب شہر')+'\'].concat(cityList().map(cityLabel)),RF.city?cityLabel(RF.city):\''+L('Sab sheher','All cities','سب شہر')+'\',v=>{RF.city=(v===\''+L('Sab sheher','All cities','سب شہر')+'\')?\'\':cityFromLabel(v);render()})"><span>📍 '+esc(RF.city?cityLabel(RF.city):L('Sab sheher','All cities','سب شہر'))+'</span><span>▾</span></button></div>';
   let list=allProfiles();
+  if(RF.q){const q=RF.q.toLowerCase();list=list.filter(p=>((p.taleem||'')+' '+(p.profession||'')+' '+cityLabel(p.city)+' '+(p.maslak||'')).toLowerCase().includes(q))}
   if(RF.gender)list=list.filter(p=>p.gender===RF.gender);
   if(RF.qual==='hafiz')list=list.filter(p=>p.hifz);
   if(RF.qual==='alim')list=list.filter(p=>/Dars-e-Nizami/.test(p.taleem||''));
