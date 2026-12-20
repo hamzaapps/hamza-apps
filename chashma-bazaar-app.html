@@ -602,8 +602,8 @@ body.dark .hsearch input{background:var(--card);color:var(--ink)}
 const FIREBASE_CONFIG = {apiKey:"AIzaSyD9Q5Z5dK7zZy1CJKPKLHzP0sqRuTMA0ac",authDomain:"chashma-bazaar.firebaseapp.com",projectId:"chashma-bazaar",storageBucket:"chashma-bazaar.firebasestorage.app",messagingSenderId:"658558218497",appId:"1:658558218497:web:3061ed26bb77976db06b00"}; // Firebase project chashma-bazaar (Spark free, Firestore asia-south1)
 const ADMIN_WHATSAPP = '923442805977';
 const ADMIN_EMAIL = 'hhamzaa644@gmail.com'; // Firebase Auth admin user (password set by owner in Console)
-const CURRENT_VERSION_CODE = 18;
-const CURRENT_VERSION_NAME = '1.8.9'; // v1.8.9 — mukammal notification system (Shah g, 20 Dec 2026): header bell + alerts screen, account/ad/rating/shop/karigar/Numayan/referral notices, live toast
+const CURRENT_VERSION_CODE = 19;
+const CURRENT_VERSION_NAME = '1.8.10'; // v1.8.10 — Profile se App Update option hataya (update card khud samne aata hai), WhatsApp share ki jagah Invite Friends (system share sheet, dono links ke sath) (Shah g, 20 Dec 2026 18:35 PKT) + v1.8.9 mukammal notification system
 const _VN189='1.8.9'; // v1.8.5 — Naya neela rang (Royal Blue) poori app mein + neela dukaan icon (Shah g faisla 19 Dec 2026 15:01 PKT) + v1.8.4 — Renew par ad Taza Posts mein sab se oopar bhi aata hai (renewedAt sorting mein shamil; Shah g 19 Dec 2026 14:43 PKT) + v1.8.3 — Apni ad par ⋮ menu (har member: Edit/Bump/Renew/Bik gayi/Delete tasdeeq ke sath; Shah g 19 Dec 2026 14:29 PKT) + Referral Numayan faida 1 din (pehle 3 din; Shah g 19 Dec 2026 14:28 PKT; paid 3/7 din qeematain barqarar) + Bump referral se (referral account manzoor ho to referrer ko 1 Bump; balance earned-spent se ginna jata hai; Shah g faisla 19 Dec 2026 14:27 PKT) + Renew yaad-dihani: 3 din pehle 'X din baqi hain' nishan (sirf malik ko), khatam ad par home banner + Renew button, Meri Posts mein expired ad numayan (Shah g manzoor 19 Dec 2026 14:26 PKT) + v1.8.2 — Verified badge Namoona 1 (classic scalloped neela tick, Meta tarz; Shah g 19 Dec 2026 14:11 PKT) + "Approved member" aur "Founding member" labels aam user se hataye, status sirf admin panel mein (Shah g 19 Dec 2026 14:13 PKT) + v1.8.1 — footer "Made by Hamza Habib Shah" naam gol "+" button ke peeche chhup jata tha; footer ke neeche tabbar jitni jagah de kar theek kiya (Shah g phone screenshot 19 Dec 2026) + v1.8 — WhatsApp share card, milti julti ads, apne ilaqe ke ads pehle, tasveer watermark + news ticker (chalti hui line; Shah g note 5 manzoor 19 Dec 2026 11:11 PKT) + mazboot settings system (home banner, maintenance note, tagline, category names, Numayan rates — baghair update ke tabdeeli; Shah g 19 Dec 2026 11:15 PKT) + tasveer auto-behtari (pehle/baad chunav ke sath; Shah g 19 Dec 2026 11:18 PKT) + Verified badge ID card (CNIC) tasdeeq se — ratings-auto aur report-hold khatm (Shah g 19 Dec 2026 11:47 PKT) + dawat cards (khali karigar/dukaan) + number ek tap ke peeche + raat ka mode dark (Shah g 19 Dec 2026 12:09 PKT) + v1.7 — loading screen par home page ka skeleton (Shah g 19 Dec 2026) + v1.6 — naya design (sabz gol Bech dein button sunehri kinari ke sath, rang-birange category dairay, numayan qeemat, Naya badge, naram card) + Offer (mol tol) feature (Shah g approved 19 Dec 2026) + header Sample 4 khush-khat design — sunehra naam dohri lakeer aur sitaron ke sath, tagline do sunehri lines ke darmiyan (Shah g 19 Dec 2026 12:43 PKT)
 const VERSION_JSON_URL = 'https://drive.google.com/uc?export=download&id=1seWSucC44SOa7gZSMni9SY7yoEQCDwJq'; // Drive version JSON (Hamza Apps Updates folder)
 const APK_FILE_ID = '1WnbizWMi0V7xIM6ktXPW8aBWG0qzkFzY';
@@ -1940,6 +1940,44 @@ async function shareCardNow(){
     window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');
   }
 }
+/* v1.8.10 (Shah g, 20 Dec 2026 18:35 PKT): Invite Friends — share har app
+   mein jaye (system share sheet), text ke sath web + app dono links. */
+const INVITE_WEB_URL='https://hamzaapps.github.io/bazaar';
+const INVITE_APP_URL='https://hamzaapps.github.io/hamza-apps/chashma-bazaar.html';
+function inviteText(){
+  let t=L('Chashma Bazaar — Chashma aur qareebi ilaqon ka apna bazaar! Yahan muft ishtehar lagayein, cheezein khareedein/bechsein aur karigar bhi dhoondein.\n🌐 Web app (bina download): '+INVITE_WEB_URL+'\n📲 Android app download: '+INVITE_APP_URL,
+    'Chashma Bazaar — the local marketplace for Chashma and nearby areas! Post free ads, buy and sell, and find skilled workers.\n🌐 Web app (no download): '+INVITE_WEB_URL+'\n📲 Download the Android app: '+INVITE_APP_URL,
+    'چشمہ بازار — چشمہ اور قریبی علاقوں کا اپنا بازار! یہاں مفت اشتہار لگائیں، چیزیں خریدیں/بیچیں اور کاریگر بھی تلاش کریں۔\n🌐 ویب ایپ (بغیر ڈاؤن لوڈ): '+INVITE_WEB_URL+'\n📲 اینڈرائیڈ ایپ ڈاؤن لوڈ: '+INVITE_APP_URL);
+  const m=me();
+  if(m&&m.referralCode)t+='\n'+L('Mera referral code: '+m.referralCode+' (account banate waqt likhein)','My referral code: '+m.referralCode+' (enter it when signing up)','میرا ریفرل کوڈ: '+m.referralCode+' (اکاؤنٹ بناتے وقت لکھیں)');
+  return t;
+}
+async function shareEverywhere(text){
+  text=String(text||'');
+  try{
+    if(window.AndroidBridge&&AndroidBridge.shareText){AndroidBridge.shareText(text);return 'native'}
+  }catch(e){}
+  try{
+    if(navigator.share){await navigator.share({title:'Chashma Bazaar',text});return 'webshare'}
+  }catch(e){if(e&&e.name==='AbortError')return 'aborted'}
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(text);toast(L('Link copy ho gaya hai — jahan chahein paste kar dein','Text copied — paste it anywhere you like','متن کاپی ہو گیا ہے — جہاں چاہیں پیسٹ کر دیں'));return 'clipboard'}
+  }catch(e){}
+  try{
+    const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();
+    toast(L('Link copy ho gaya hai — jahan chahein paste kar dein','Text copied — paste it anywhere you like','متن کاپی ہو گیا ہے — جہاں چاہیں پیسٹ کر دیں'));return 'clipboard'
+  }catch(e){}
+  return 'failed';
+}
+function inviteFriends(){shareEverywhere(inviteText())}
+function dawatShareText(kind){
+  const isK=kind==='karigar';
+  const base=isK
+    ?L('Assalamualaikum! Chashma Bazaar app mein Karigar Directory shuru ho gayi hai. Agar aap karigar hain (bijli, nalka, mistri, painter waghera) to apna naam muft likhwayein — ilaqe ke log aap ko yahin se bulayenge. App kholein: Chashma Bazaar > Karigar > naam likhwayein.','Assalamualaikum! Chashma Bazaar app now has a Karigar Directory. If you are a tradesman (electrician, plumber, mason, painter etc.), register your name for free — people in your area will call you from here. Open the app: Chashma Bazaar > Tradesmen > register.','السلام علیکم! چشمہ بازار ایپ میں کاریگر فہرست شروع ہو گئی ہے۔ اگر آپ کاریگر ہیں (بجلی، نلکا، مستری، پینٹر وغیرہ) تو اپنا نام مفت لکھوائیں — علاقے کے لوگ آپ کو یہیں سے بلائیں گے۔ ایپ کھولیں: چشمہ بازار > کاریگر > نام لکھوائیں۔')
+    :L('Assalamualaikum! Chashma Bazaar app par apni dukaan muft banayein — grahak aap ko yahin se dekhega aur seedha WhatsApp par rabta karega. App kholein: Chashma Bazaar > Dukanein > Apni dukaan jodein.','Assalamualaikum! Create your shop for free on the Chashma Bazaar app — customers will see you here and contact you directly on WhatsApp. Open the app: Chashma Bazaar > Shops > Add your shop.','السلام علیکم! چشمہ بازار ایپ پر اپنی دکان مفت بنائیں — گاہک آپ کو یہیں سے دیکھے گا اور سیدھا واٹس ایپ پر رابطہ کرے گا۔ ایپ کھولیں: چشمہ بازار > دکانیں > اپنی دکان جوڑیں۔');
+  return base+'\n'+L('🌐 Web app (bina download): '+INVITE_WEB_URL+'\n📲 Android app download: '+INVITE_APP_URL,'🌐 Web app (no download): '+INVITE_WEB_URL+'\n📲 Download the Android app: '+INVITE_APP_URL,'🌐 ویب ایپ (بغیر ڈاؤن لوڈ): '+INVITE_WEB_URL+'\n📲 اینڈرائیڈ ایپ ڈاؤن لوڈ: '+INVITE_APP_URL);
+}
+function shareDawat(kind){shareEverywhere(dawatShareText(kind))}
 const POPCHIPS=[{q:'iphone',ru:'iPhone',en:'iPhone',ur:'آئی فون'},{q:'bike',ru:'Bike',en:'Bike',ur:'بائیک'},{q:'aseel',ru:'Aseel',en:'Aseel',ur:'اصیل'},{q:'mobile',ru:'Mobile',en:'Mobile',ur:'موبائل'},{q:'gari',ru:'Gari',en:'Car',ur:'گاڑی'},{q:'bakra',ru:'Bakra',en:'Goat',ur:'بکرا'},{q:'fridge',ru:'Fridge',en:'Fridge',ur:'فریج'},{q:'sofa',ru:'Sofa',en:'Sofa',ur:'صوفہ'}];
 function popSearch(q){searchState.q=q;searchState.cat='all';go('search')}
 function hintCardHtml(){
@@ -2186,10 +2224,7 @@ function numRowHtml(key,mobile,label,mine){
 /* v1.8g: dawat card — khali karigar/dukaan par bulawa */
 function dawatCardHtml(kind){
   const isK=kind==='karigar';
-  const shareTxt=isK
-    ?L('Assalamualaikum! Chashma Bazaar app mein Karigar Directory shuru ho gayi hai. Agar aap karigar hain (bijli, nalka, mistri, painter waghera) to apna naam muft likhwayein — ilaqe ke log aap ko yahin se bulayenge. App kholein: Chashma Bazaar > Karigar > naam likhwayein.','Assalamualaikum! Chashma Bazaar app now has a Karigar Directory. If you are a tradesman (electrician, plumber, mason, painter etc.), register your name for free — people in your area will call you from here. Open the app: Chashma Bazaar > Tradesmen > register.','السلام علیکم! چشمہ بازار ایپ میں کاریگر فہرست شروع ہو گئی ہے۔ اگر آپ کاریگر ہیں (بجلی، نلکا، مستری، پینٹر وغیرہ) تو اپنا نام مفت لکھوائیں — علاقے کے لوگ آپ کو یہیں سے بلائیں گے۔ ایپ کھولیں: چشمہ بازار > کاریگر > نام لکھوائیں۔')
-    :L('Assalamualaikum! Chashma Bazaar app par apni dukaan muft banayein — grahak aap ko yahin se dekhega aur seedha WhatsApp par rabta karega. App kholein: Chashma Bazaar > Dukanein > Apni dukaan jodein.','Assalamualaikum! Create your shop for free on the Chashma Bazaar app — customers will see you here and contact you directly on WhatsApp. Open the app: Chashma Bazaar > Shops > Add your shop.','السلام علیکم! چشمہ بازار ایپ پر اپنی دکان مفت بنائیں — گاہک آپ کو یہیں سے دیکھے گا اور سیدھا واٹس ایپ پر رابطہ کرے گا۔ ایپ کھولیں: چشمہ بازار > دکانیں > اپنی دکان جوڑیں۔');
-  return '<div class="dawatcard"><div class="dicon">'+(isK?'🔧':'🏪')+'</div><h3>'+T(isK?'karDawatT':'shopDawatT')+'</h3><p>'+T(isK?'karDawatD':'shopDawatD')+'</p><div class="rowbtns"><button class="btn gold" onclick="openDawatForm(\''+kind+'\')">✋ '+T('dawatBtn')+'</button><a class="btn" style="background:#1D4ED8;text-align:center;text-decoration:none" href="'+waLink('',shareTxt)+'">'+L('WhatsApp par bhejein','Share on WhatsApp','واٹس ایپ پر بھیجیں')+'</a></div></div>';
+  return '<div class="dawatcard"><div class="dicon">'+(isK?'🔧':'🏪')+'</div><h3>'+T(isK?'karDawatT':'shopDawatT')+'</h3><p>'+T(isK?'karDawatD':'shopDawatD')+'</p><div class="rowbtns"><button class="btn gold" onclick="openDawatForm(\''+kind+'\')">✋ '+T('dawatBtn')+'</button><button class="btn" style="background:#1D4ED8" onclick="shareDawat(\''+kind+'\')">📤 '+L('Doston ko bulayein','Invite Friends','دوستوں کو بلائیں')+'</button></div></div>';
 }
 function openDawatForm(kind){
   if(kind==='karigar'){
@@ -2328,7 +2363,7 @@ function installAppNow(){var d=window.__deferredInstall;if(d){d.prompt();if(d.us
 function profileHtml(){
   const m=me();
   if(!m){
-    if(needComplete&&authUser)return profileUpdateHtml()+'<div class="panel"><h3>'+T('completeTitle')+'</h3>'+
+    if(needComplete&&authUser)return '<div class="panel"><h3>'+T('completeTitle')+'</h3>'+
     '<div class="note">'+L('Aap ka number register ho gaya hai — bas naam aur ilaqa likh kar account mukammal karein.','Your number is registered — just add your name and area to complete the account.','آپ کا نمبر رجسٹر ہو گیا ہے — بس نام اور علاقہ لکھ کر اکاؤنٹ مکمل کریں۔')+'</div>'+
     '<label class="fl">'+T('firstName')+'</label><input type="text" id="cp-first" maxlength="30" autocomplete="given-name">'+
     '<label class="fl">'+T('lastName')+'</label><input type="text" id="cp-last" maxlength="30" autocomplete="family-name">'+
@@ -2337,7 +2372,7 @@ function profileHtml(){
     '<label class="chk"><input type="checkbox" id="cp-agree"><span>'+T('agree')+'</span></label>'+
     '<button class="btn" onclick="runBtn(this,completeSignup,L(\'Account mukammal ho raha hai…\',\'Completing account…\',\'اکاؤنٹ مکمل ہو رہا ہے…\'))">'+T('save')+'</button>'+
     '<button class="btn ghost" onclick="runBtn(this,doLogout)">'+T('logout')+'</button></div>'+installCardHTML()+menuHtml()+adminGateHtml();
-    if(authMode==='signup')return profileUpdateHtml()+'<div class="panel"><h3>'+T('signup')+'</h3>'+
+    if(authMode==='signup')return '<div class="panel"><h3>'+T('signup')+'</h3>'+
     '<label class="fl">'+T('firstName')+'</label><input type="text" id="su-first" maxlength="30" autocomplete="given-name">'+
     '<label class="fl">'+T('lastName')+'</label><input type="text" id="su-last" maxlength="30" autocomplete="family-name">'+
     '<label class="fl">'+T('mobile')+'</label><input type="tel" id="su-mobile" placeholder="03xxxxxxxxx">'+
@@ -2348,7 +2383,7 @@ function profileHtml(){
     '<label class="chk"><input type="checkbox" id="su-agree"><span>'+T('agree')+'</span></label>'+
     '<button class="btn" onclick="runBtn(this,doSignup,L(\'Account banaya ja raha hai…\',\'Creating account…\',\'اکاؤنٹ بنایا جا رہا ہے…\'))">'+T('signup')+'</button>'+
     '<button class="btn ghost" onclick="authMode=\'login\';render()">'+T('login')+'</button></div>'+installCardHTML()+menuHtml()+adminGateHtml();
-    return profileUpdateHtml()+'<div class="panel"><h3>'+T('login')+'</h3>'+
+    return '<div class="panel"><h3>'+T('login')+'</h3>'+
     '<label class="fl">'+T('mobile')+'</label><input type="tel" id="li-mobile" placeholder="03xxxxxxxxx">'+
     '<label class="fl">'+T('pin')+'</label><input type="password" id="li-pin" inputmode="numeric" pattern="[0-9]*" autocomplete="current-password" maxlength="10" placeholder="••••••">'+
     '<div style="text-align:end;margin-top:6px"><a href="#" onclick="openForgotPin();return false" style="color:var(--green);font-weight:700;font-size:13px">'+T('forgotPin')+'</a></div>'+
@@ -2365,13 +2400,13 @@ function profileHtml(){
   '<div>'+statusChip+(m.trusted?'<span class="idbadge">'+T('trusted')+'</span>':'')+(isVerified(m.id)?'<span class="idbadge vblue">'+vIco(13)+T('verified')+'</span>':'')+(sellerSoldCount(m.id)?'<span class="idbadge">✅ '+soldCountTxt(sellerSoldCount(m.id))+'</span>':'')+'</div></div></div>'+
   '<div class="creditcard"><div class="cnum">'+(m.featuredCredits||0)+'</div><div style="flex:1;min-width:0"><div class="ctitle">'+T('credits')+'</div><div class="cbenefit">'+L('1 credit = 1 din Numayan muft. Credit se aap ka ad 1 din tak sab se upar nazar aayega — zyada log dekhenge, cheez jald bikegi.','1 credit = 1 day featured free. With a credit your ad stays on top for 1 day — more people see it, it sells faster.','1 کریڈٹ = 1 دن نمایاں مفت۔ کریڈٹ سے آپ کا اشتہار 1 دن تک سب سے اوپر نظر آئے گا — زیادہ لوگ دیکھیں گے، چیز جلد بکے گی۔')+'</div></div></div>'+
   '<div class="creditcard"><div class="cnum">⬆ '+myBumps()+'</div><div style="flex:1;min-width:0"><div class="ctitle">'+L('Mere Bumps','My Bumps','میرے Bumps')+'</div><div class="cbenefit">'+L('Bump se aap ka ad Taza Posts mein sab se oopar aa jata hai. Dost ko bulayein — us ka account manzoor hote hi aap ko 1 Bump milega.','A Bump puts your ad at the very top of Latest Posts. Invite a friend — when their account is approved, you get 1 Bump.','Bump سے آپ کا اشتہار تازہ پوسٹوں میں سب سے اوپر آ جاتا ہے۔ دوست کو بلائیں — اس کا اکاؤنٹ منظور ہوتے ہی آپ کو 1 Bump ملے گا۔')+'</div></div></div>';
-  h+=profileUpdateHtml();
+  
   h+=idVerifyHtml(m);
   if(DB.mode==='firebase'&&!m.authUid)h+='<div class="note" style="background:#fdf3d0;border:1px solid #e8cf7a"><b>🔐 '+T('migTitle')+'</b><div style="margin-top:4px">'+T('migText')+'</div><button class="btn gold" onclick="openMigrationSheet(me(),true)">'+T('newPin')+'</button></div>';
   if(m.status==='pending')h+=pendingCard(m);
   if(m.status==='suspended')h+='<div class="note err">'+T('suspended')+'</div>';
   if(m.status==='rejected')h+='<div class="note err">'+T('rejected')+'</div>';
-  if(m.status==='approved')h+='<div class="panel"><h3>'+T('yourRef')+': <span style="color:var(--green)">'+esc(m.referralCode||'')+'</span></h3><div style="font-size:13px;line-height:1.6">'+T('refShare')+'</div><div style="font-size:13px;line-height:1.6;margin-top:6px"><b>⬆ '+L('Bump kya hai?','What is a Bump?','Bump کیا ہے؟')+'</b> '+L('Bump karne se aap ka purana ad sab se oopar aa jata hai aur zyada logon ko nazar aata hai. Bump kamane ka tareeqa: dost ko bulayein — us ka account manzoor hote hi aap ko 1 Bump + 1 din Numayan milega.','Bumping pushes your old ad to the very top so more people see it. How to earn a Bump: invite a friend — when their account is approved, you get 1 Bump + 1 day featured.','Bump کرنے سے آپ کا پرانا اشتہار سب سے اوپر آ جاتا ہے اور زیادہ لوگوں کو نظر آتا ہے۔ Bump کمانے کا طریقہ: دوست کو بلائیں — اس کا اکاؤنٹ منظور ہوتے ہی آپ کو 1 Bump + 1 دن نمایاں ملے گا۔')+'</div><a class="btn" style="background:#1D4ED8;text-align:center;text-decoration:none" href="'+waLink('',L('Chashma Bazaar app par account banayein aur referral code likhein: '+m.referralCode,'Join Chashma Bazaar and use my referral code: '+m.referralCode))+'">WhatsApp par bhejein</a></div>';
+  if(m.status==='approved')h+='<div class="panel"><h3>'+T('yourRef')+': <span style="color:var(--green)">'+esc(m.referralCode||'')+'</span></h3><div style="font-size:13px;line-height:1.6">'+T('refShare')+'</div><div style="font-size:13px;line-height:1.6;margin-top:6px"><b>⬆ '+L('Bump kya hai?','What is a Bump?','Bump کیا ہے؟')+'</b> '+L('Bump karne se aap ka purana ad sab se oopar aa jata hai aur zyada logon ko nazar aata hai. Bump kamane ka tareeqa: dost ko bulayein — us ka account manzoor hote hi aap ko 1 Bump + 1 din Numayan milega.','Bumping pushes your old ad to the very top so more people see it. How to earn a Bump: invite a friend — when their account is approved, you get 1 Bump + 1 day featured.','Bump کرنے سے آپ کا پرانا اشتہار سب سے اوپر آ جاتا ہے اور زیادہ لوگوں کو نظر آتا ہے۔ Bump کمانے کا طریقہ: دوست کو بلائیں — اس کا اکاؤنٹ منظور ہوتے ہی آپ کو 1 Bump + 1 دن نمایاں ملے گا۔')+'</div><button class="btn" style="background:#1D4ED8" onclick="inviteFriends()">👥 '+L('Doston ko bulayein','Invite Friends','دوستوں کو بلائیں')+'</button></div>';
   const unseenN=notices.filter(n=>!n.seen).length;
   const myShops=all('shops').filter(sh=>sh.requestedBy===m.id);
   const mr=(icon,label,count,hot,open,inner,onclick)=>'<div class="menurow" onclick="'+onclick+'"><div class="mrhead"><span class="mricon">'+icon+'</span><span class="mrlabel">'+label+'</span><span class="mrcount'+(hot?' hot':'')+'">'+count+'</span><span class="mrchev">'+(open?'▾':'›')+'</span></div>'+(open?'<div style="margin-top:10px" onclick="event.stopPropagation()">'+inner+'</div>':'')+'</div>';
@@ -2403,7 +2438,7 @@ function adminGateHtml(){
 }
 function menuHtml(){
   return '<div class="panel" style="padding:6px 12px">'+
-  [['🔧 '+T('karigarDir'),'openKarigar()'],['📢 '+T('announcements'),'openAelaanat()'],['🩸 '+T('donors'),'openDonors()'],['⚖ '+T('rules'),'openRules()']].map(r=>'<div class="kv" style="cursor:pointer" onclick="'+r[1]+'"><span>'+r[0]+'</span><span>›</span></div>').join('')+'<div class="kv" style="cursor:pointer" onclick="toggleDark()"><span>'+(darkMode?'☀️':'🌙')+' '+T('darkMode')+'</span><b>'+(darkMode?T('onTxt'):T('offTxt'))+'</b></div></div>';
+  [['🔧 '+T('karigarDir'),'openKarigar()'],['📢 '+T('announcements'),'openAelaanat()'],['🩸 '+T('donors'),'openDonors()'],['⚖ '+T('rules'),'openRules()'],['👥 '+L('Doston ko bulayein','Invite Friends','دوستوں کو بلائیں'),'inviteFriends()']].map(r=>'<div class="kv" style="cursor:pointer" onclick="'+r[1]+'"><span>'+r[0]+'</span><span>›</span></div>').join('')+'<div class="kv" style="cursor:pointer" onclick="toggleDark()"><span>'+(darkMode?'☀️':'🌙')+' '+T('darkMode')+'</span><b>'+(darkMode?T('onTxt'):T('offTxt'))+'</b></div></div>';
 }
 function myPostRow(l){
   const expd=isExpiredAd(l)&&(l.status==='live'||l.status==='pending');
@@ -2925,7 +2960,7 @@ async function admDismissReport(id){await DB.del('reports',id,true);render()}
 let updateInfo=null;
 let updateChecking=false;
 let updateCheckedOnce=false;
-function updateDownloadUrl(j){return location.href.split('#')[0]} /* WEB version: update = page refresh, naya version server se aa jata hai */
+function updateDownloadUrl(j){const id=(j&&j.apkFileId)||APK_FILE_ID;return 'https://drive.usercontent.google.com/download?id='+id+'&export=download&confirm=t'}
 function updateDismissedToday(){
   if(!updateInfo)return false;
   try{const d=JSON.parse(localStorage.getItem('cb-update-dismissed')||'null');return !!(d&&d.date===todayPKT()&&Number(d.code)===Number(updateInfo.versionCode))}catch(e){return false}
@@ -2943,21 +2978,9 @@ function updateCardHtml(){
     +(vn?'<div class="upd-ver">v'+vn+'</div>':'')
     +(updateInfo.notes?'<div class="upd-notes" dir="auto">'+esc(updateInfo.notes)+'</div>':'')
     +'<a class="upd-btn" href="'+esc(updateInfo.url)+'">⬇ '+L('Update karein','Update now','اپ ڈیٹ کریں')+'</a>'
-    +'<div class="upd-sub">'+L('Button dabayein — page refresh ho kar naya version aa jayega. Aap ke ads aur login mehfooz rahenge.','Tap the button — the page will refresh with the new version. Your ads and login stay safe.','بٹن دبائیں — صفحہ ریفریش ہو کر نیا ورژن آ جائے گا۔ آپ کے اشتہارات اور لاگ ان محفوظ رہیں گے۔')+'</div></div>';
+    +'<div class="upd-sub">'+L('Button dabayein — naya version download ho jayega. Aap ke ads aur login mehfooz rahenge.','Tap the button to download the new version. Your ads and login stay safe.','بٹن دبائیں — نیا ورژن ڈاؤن لوڈ ہو جائے گا۔ آپ کے اشتہارات اور لاگ ان محفوظ رہیں گے۔')+'</div></div>';
 }
-function profileUpdateHtml(){
-  const has=!!updateInfo;
-  const vn=has?esc(updateInfo.versionName||''):'';
-  let status;
-  if(has)status=L('Naya version maujood hai — abhi update karein taake naye features aur behtari mil sake.','A new version is available — update now to get the latest features and improvements.','نیا ورژن موجود ہے — ابھی اپ ڈیٹ کریں تاکہ نئے فیچرز اور بہتری مل سکے۔')+(updateInfo.notes?' <span dir="auto">'+esc(updateInfo.notes)+'</span>':'');
-  else if(updateChecking)status=L('Naya version check ho raha hai…','Checking for a new version…','نیا ورژن چیک ہو رہا ہے…');
-  else if(updateCheckedOnce)status=L('Aap ke paas sab se naya version hai.','You already have the latest version.','آپ کے پاس سب سے نیا ورژن ہے۔');
-  else status=L('Naya version aane par yahan aur home screen par bara update card nazar aayega.','When a new version arrives, a big update card will appear here and on the home screen.','نیا ورژن آنے پر یہاں اور ہوم اسکرین پر بڑا اپ ڈیٹ کارڈ نظر آئے گا۔');
-  const btn=has
-    ? '<a class="updp-btn" href="'+esc(updateInfo.url)+'">⬇ '+L('Update karein','Update now','اپ ڈیٹ کریں')+(vn?' (v'+vn+')':'')+'</a>'
-    : '<button class="updp-btn" onclick="checkUpdate(true)"'+(updateChecking?' disabled':'')+'>🔄 '+(updateChecking?L('Check ho raha hai…','Checking…','چیک ہو رہا ہے…'):L('Update check karein','Check for updates','اپ ڈیٹ چیک کریں'))+'</button>';
-  return '<div class="updprofile'+(has?' hasupd':'')+'" id="updprofile"><div class="updp-head"><div class="updp-ic">⬆</div><div class="updp-title">'+L('App Update','App Update','ایپ اپ ڈیٹ')+'</div>'+(has?'<span class="updp-badge">'+L('NAYA VERSION','NEW VERSION','نیا ورژن')+'</span>':'')+'</div><div class="updp-status">'+status+'</div>'+btn+'<div class="updp-cur">'+L('Maujooda version','Current version','موجودہ ورژن')+': v'+CURRENT_VERSION_NAME+'</div></div>';
-}
+function profileUpdateHtml(){return ''} /* v1.8.10: Profile se App Update option hataya gaya (Shah g, 20 Dec 2026 18:35 PKT) — update aane par home card khud samne aata hai. */
 function refreshUpdateUi(){
   try{const p=document.querySelector('#updprofile');if(p)p.outerHTML=profileUpdateHtml()}catch(e){}
   try{if(S&&view==='home')render()}catch(e){}
@@ -3280,7 +3303,7 @@ async function noticeClick(nid){
   const _m=me();
   if(DB.mode==='firebase'&&_m&&!_m.authUid&&!authUser)setTimeout(async()=>{const mm=me();if(!mm||mm.authUid||authUser)return;const pr=await getPinReset(mm.id);if(pr&&!pr.used&&pr.exp>now()){toast(L('Aap ke liye aarzi PIN laga hua hai — Logout kar ke Login par apna number aur aarzi PIN likhein, phir naya PIN rakhein.','A temporary PIN is set for you — log out, then on Login enter your number and the temporary PIN to set a new PIN.','آپ کے لیے عارضی PIN لگا ہوا ہے — لاگ آؤٹ کر کے لاگ ان پر اپنا نمبر اور عارضی PIN لکھیں، پھر نیا PIN رکھیں۔'));return}openMigrationSheet(mm,true)},800);
   // Test hooks (used for automated screenshots; no privileged shortcuts)
-window.CB={go,openListing,openRules,openKarigar,openAelaanat,openDonors,openShop,openChat,startChat,unreadTotal,adminLogin,render,state:()=>S,setView:v=>{view=v;render()},revealAdmin:()=>{adminRevealed=true;go('profile')},fromCache:()=>DB.fromCache,mode:()=>DB.mode,view:()=>view,closeLightbox,openLightbox,setGal,authUser:()=>authUser?{email:authUser.email,uid:authUser.uid}:null,adminOn:()=>adminOn,meId:()=>meId,renewListing,shareListing,isExpiredAd,adDaysLeft,featDaysTxt,daysLeftTxt,myExpiredAds,renewBannerHtml,dismissRenewBanner,openMyExpired,bumpListing,doBump,myBumps,earnedBumps,spentBumps,effTs,toggleDots,dotsMenuHtml,doDeleteListing,deleteListing,dotsId:()=>openDotsId,sellerSoldCount,popSearch,dismissHint,visibleCats,requestFeature,featureSheet,visibleListing,cardHtml,parseOfferMsg,offerState,openOfferSheet,sendOffer,respondOffer,mySellerOffers,myBuyerOffers,offerable,sendThreadText,offerBadgeCount,pendingSellerOffers,quickAsk,prevPriceFor,hasPriceDrop,similarAds,makeShareCard,shareCardNow,downloadShareCard,homePrioArea,shareCardData:()=>shareCardCache,tickerText,renderTicker,tickerNote,admSaveTicker,admTickerDefault,defaultTicker:()=>DEFAULT_TICKER,triText,homeBannerHtml,maintNoteHtml,taglineText,openBannerLink,admSaveBanner,admSaveMaint,admSaveTagline,admSaveCatNames,catName,enhanceDataUrl,setEnhDefault,openPhotoPreview,setPhotoChoice,setDpChoice,setShopChoice,formPhotos:()=>formPhotos,enhDefault:()=>enhDefault,compressPhoto,isVerified,sellerRatingStats,sellerRatingsDedup,admVerified,vBadge,idVerOf,myIdVer,idVerifyHtml,openIdVerifySheet,onIdPhotoPick,compressIdPhoto,submitIdVerify,openIdPhotoView,openIdReject,admIdApprove,admIdReject,stripIdImages,idImgs:()=>({front:idFrontImg,back:idBackImg}),toggleDark,applyDark,isDark:()=>darkMode,maskNum,revealNum,openDawatForm,dawatCardHtml,numRowHtml,revealedNums:()=>[...revealedNums],rateSeller,pickStars,checkUpdate,applyUpdateInfo,updateInfo:()=>updateInfo,updateCardHtml,profileUpdateHtml,dismissUpdateCard,updateDismissedToday,versionCode:()=>CURRENT_VERSION_CODE,versionName:()=>CURRENT_VERSION_NAME,alertsHtml,myNotices,unseenNotices,noticeIcon,checkNewNotices,noticeClick,markSeen,adminNotices,unseenAdminNotices,totalUnseen,adminNoticeClick,markAdminSeen,notify,doSignup,submitListing,regKarigar,submitShop,reportListing,admAccount,admPost,admShop,admKarigar,admResolveFeature,admFeature,rateKarigar,__ntReset:function(back){__ntStart=Date.now()-(back||0);__ntShown.clear();__ntAdmStart=Date.now()-(back||0);__ntShownAdm.clear()},__setAdmin:function(on){adminOn=!!on;if(adminOn)attachAdminNoticeListener();render()},__setIdImgs:function(f,b){idFrontImg=f;idBackImg=b},setMe,setLang:function(l){lang=l;localStorage.setItem('cb-lang',l);applyLangDir();render()},lang:()=>lang,adminTab:()=>adminTab,noticeBgCardHtml,noticeBgToggle,noticeBgAsk,pushNoticeAuth,closeSheet};
+window.CB={go,openListing,openRules,openKarigar,openAelaanat,openDonors,openShop,openChat,startChat,unreadTotal,adminLogin,render,state:()=>S,setView:v=>{view=v;render()},revealAdmin:()=>{adminRevealed=true;go('profile')},fromCache:()=>DB.fromCache,mode:()=>DB.mode,view:()=>view,closeLightbox,openLightbox,setGal,authUser:()=>authUser?{email:authUser.email,uid:authUser.uid}:null,adminOn:()=>adminOn,meId:()=>meId,renewListing,shareListing,isExpiredAd,adDaysLeft,featDaysTxt,daysLeftTxt,myExpiredAds,renewBannerHtml,dismissRenewBanner,openMyExpired,bumpListing,doBump,myBumps,earnedBumps,spentBumps,effTs,toggleDots,dotsMenuHtml,doDeleteListing,deleteListing,dotsId:()=>openDotsId,sellerSoldCount,popSearch,dismissHint,visibleCats,requestFeature,featureSheet,visibleListing,cardHtml,parseOfferMsg,offerState,openOfferSheet,sendOffer,respondOffer,mySellerOffers,myBuyerOffers,offerable,sendThreadText,offerBadgeCount,pendingSellerOffers,quickAsk,prevPriceFor,hasPriceDrop,similarAds,makeShareCard,shareCardNow,downloadShareCard,homePrioArea,shareCardData:()=>shareCardCache,tickerText,renderTicker,tickerNote,admSaveTicker,admTickerDefault,defaultTicker:()=>DEFAULT_TICKER,triText,homeBannerHtml,maintNoteHtml,taglineText,openBannerLink,admSaveBanner,admSaveMaint,admSaveTagline,admSaveCatNames,catName,enhanceDataUrl,setEnhDefault,openPhotoPreview,setPhotoChoice,setDpChoice,setShopChoice,formPhotos:()=>formPhotos,enhDefault:()=>enhDefault,compressPhoto,isVerified,sellerRatingStats,sellerRatingsDedup,admVerified,vBadge,idVerOf,myIdVer,idVerifyHtml,openIdVerifySheet,onIdPhotoPick,compressIdPhoto,submitIdVerify,openIdPhotoView,openIdReject,admIdApprove,admIdReject,stripIdImages,idImgs:()=>({front:idFrontImg,back:idBackImg}),toggleDark,applyDark,isDark:()=>darkMode,maskNum,revealNum,openDawatForm,dawatCardHtml,numRowHtml,revealedNums:()=>[...revealedNums],rateSeller,pickStars,checkUpdate,applyUpdateInfo,updateInfo:()=>updateInfo,updateCardHtml,profileUpdateHtml,dismissUpdateCard,updateDismissedToday,versionCode:()=>CURRENT_VERSION_CODE,versionName:()=>CURRENT_VERSION_NAME,alertsHtml,myNotices,unseenNotices,noticeIcon,checkNewNotices,noticeClick,markSeen,adminNotices,unseenAdminNotices,totalUnseen,adminNoticeClick,markAdminSeen,notify,doSignup,submitListing,regKarigar,submitShop,reportListing,admAccount,admPost,admShop,admKarigar,admResolveFeature,admFeature,rateKarigar,__ntReset:function(back){__ntStart=Date.now()-(back||0);__ntShown.clear();__ntAdmStart=Date.now()-(back||0);__ntShownAdm.clear()},__setAdmin:function(on){adminOn=!!on;if(adminOn)attachAdminNoticeListener();render()},__setIdImgs:function(f,b){idFrontImg=f;idBackImg=b},setMe,setLang:function(l){lang=l;localStorage.setItem('cb-lang',l);applyLangDir();render()},lang:()=>lang,adminTab:()=>adminTab,noticeBgCardHtml,noticeBgToggle,noticeBgAsk,pushNoticeAuth,closeSheet,inviteFriends,inviteText,shareEverywhere,shareDawat,dawatShareText};
 })();
 
 /* Back par exit card — 20 Dec 2026 */
