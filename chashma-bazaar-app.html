@@ -111,6 +111,10 @@ textarea{min-height:74px;resize:vertical}
 .note.err{background:#fdecea;border-color:#f3b8b3;color:#7c1d18}
 .note.ok{background:#EFF6FF;border-color:#BFDBFE;color:#1D4ED8}
 .panel{background:#fff;border:1px solid var(--line);border-radius:13px;padding:12px;margin-top:12px}
+.dangerpanel{border:2px solid #f3b8b3;background:#fff7f6}
+body.dark .dangerpanel{background:#2a1210;border-color:#7c2d26}
+.dellist{margin:8px 0 4px;padding-inline-start:20px;font-size:13.5px;line-height:1.7}
+.dellist li{margin:2px 0}
 .panel h3{font-size:14.5px;margin-bottom:8px}
 .kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13.5px;flex-wrap:wrap}
 .kv>span{min-width:0;word-break:normal;overflow-wrap:break-word}
@@ -596,8 +600,8 @@ body.dark .hsearch input{background:var(--card);color:var(--ink)}
 const FIREBASE_CONFIG = {apiKey:"AIzaSyD9Q5Z5dK7zZy1CJKPKLHzP0sqRuTMA0ac",authDomain:"chashma-bazaar.firebaseapp.com",projectId:"chashma-bazaar",storageBucket:"chashma-bazaar.firebasestorage.app",messagingSenderId:"658558218497",appId:"1:658558218497:web:3061ed26bb77976db06b00"}; // Firebase project chashma-bazaar (Spark free, Firestore asia-south1)
 const ADMIN_WHATSAPP = '923442805977';
 const ADMIN_EMAIL = 'hhamzaa644@gmail.com'; // Firebase Auth admin user (password set by owner in Console)
-const CURRENT_VERSION_CODE = 22;
-const CURRENT_VERSION_NAME = '1.8.13'; // v1.8.12 — Har tab ke neeche footer mein app version line "Chashma Bazaar v1.8.12 · Made by Hamza Habib Shah" (version hamesha isi constant se; Shah g, 20 Dec 2026 19:51 PKT) + v1.8.11 — Ad share behtar: image card par seller ka naam + "Web par dekhein · App download karein" patti, caption mein web ad deep-link (#ad=) aur download link dono, deep link se ad seedha khulta hai, APK native image share (Shah g, 20 Dec 2026 19:25 PKT) + v1.8.10
+const CURRENT_VERSION_CODE = 24;
+const CURRENT_VERSION_NAME = '1.8.15'; // v1.8.12 — Har tab ke neeche footer mein app version line "Chashma Bazaar v1.8.12 · Made by Hamza Habib Shah" (version hamesha isi constant se; Shah g, 20 Dec 2026 19:51 PKT) + v1.8.11 — Ad share behtar: image card par seller ka naam + "Web par dekhein · App download karein" patti, caption mein web ad deep-link (#ad=) aur download link dono, deep link se ad seedha khulta hai, APK native image share (Shah g, 20 Dec 2026 19:25 PKT) + v1.8.10
 const _VN189='1.8.9'; // v1.8.5 — Naya neela rang (Royal Blue) poori app mein + neela dukaan icon (Shah g faisla 19 Dec 2026 15:01 PKT) + v1.8.4 — Renew par ad Taza Posts mein sab se oopar bhi aata hai (renewedAt sorting mein shamil; Shah g 19 Dec 2026 14:43 PKT) + v1.8.3 — Apni ad par ⋮ menu (har member: Edit/Bump/Renew/Bik gayi/Delete tasdeeq ke sath; Shah g 19 Dec 2026 14:29 PKT) + Referral Numayan faida 1 din (pehle 3 din; Shah g 19 Dec 2026 14:28 PKT; paid 3/7 din qeematain barqarar) + Bump referral se (referral account manzoor ho to referrer ko 1 Bump; balance earned-spent se ginna jata hai; Shah g faisla 19 Dec 2026 14:27 PKT) + Renew yaad-dihani: 3 din pehle 'X din baqi hain' nishan (sirf malik ko), khatam ad par home banner + Renew button, Meri Posts mein expired ad numayan (Shah g manzoor 19 Dec 2026 14:26 PKT) + v1.8.2 — Verified badge Namoona 1 (classic scalloped neela tick, Meta tarz; Shah g 19 Dec 2026 14:11 PKT) + "Approved member" aur "Founding member" labels aam user se hataye, status sirf admin panel mein (Shah g 19 Dec 2026 14:13 PKT) + v1.8.1 — footer "Made by Hamza Habib Shah" naam gol "+" button ke peeche chhup jata tha; footer ke neeche tabbar jitni jagah de kar theek kiya (Shah g phone screenshot 19 Dec 2026) + v1.8 — WhatsApp share card, milti julti ads, apne ilaqe ke ads pehle, tasveer watermark + news ticker (chalti hui line; Shah g note 5 manzoor 19 Dec 2026 11:11 PKT) + mazboot settings system (home banner, maintenance note, tagline, category names, Numayan rates — baghair update ke tabdeeli; Shah g 19 Dec 2026 11:15 PKT) + tasveer auto-behtari (pehle/baad chunav ke sath; Shah g 19 Dec 2026 11:18 PKT) + Verified badge ID card (CNIC) tasdeeq se — ratings-auto aur report-hold khatm (Shah g 19 Dec 2026 11:47 PKT) + dawat cards (khali karigar/dukaan) + number ek tap ke peeche + raat ka mode dark (Shah g 19 Dec 2026 12:09 PKT) + v1.7 — loading screen par home page ka skeleton (Shah g 19 Dec 2026) + v1.6 — naya design (sabz gol Bech dein button sunehri kinari ke sath, rang-birange category dairay, numayan qeemat, Naya badge, naram card) + Offer (mol tol) feature (Shah g approved 19 Dec 2026) + header Sample 4 khush-khat design — sunehra naam dohri lakeer aur sitaron ke sath, tagline do sunehri lines ke darmiyan (Shah g 19 Dec 2026 12:43 PKT)
 const VERSION_JSON_URL = 'https://drive.google.com/uc?export=download&id=1seWSucC44SOa7gZSMni9SY7yoEQCDwJq'; // Drive version JSON (Hamza Apps Updates folder)
 const APK_FILE_ID = '1WnbizWMi0V7xIM6ktXPW8aBWG0qzkFzY';
@@ -1226,6 +1230,7 @@ function idVerifyHtml(m){
   else if(iv&&iv.status==='pending'){inner='<b>🪪 '+T('idVerifyTitle')+'</b><div style="font-size:13px;margin-top:2px;line-height:1.6">⏳ '+T('idPending')+'</div>'}
   else if(iv&&iv.status==='rejected'){inner='<b>🪪 '+T('idVerifyTitle')+'</b><div style="font-size:13px;margin-top:2px;line-height:1.6">'+T('idRejectedTxt')+(iv.rejectReason?'<br><b>'+L('Wajah: ','Reason: ','وجہ: ')+'</b>'+esc(iv.rejectReason):'')+'</div>'+(m.status==='approved'?'<button class="btn gold" style="margin-top:8px" onclick="openIdVerifySheet()">'+T('idResubmit')+'</button>':'<div style="font-size:13px;margin-top:6px;color:var(--amber);font-weight:700">'+T('idNotApproved')+'</div>')}
   else{inner='<b>🪪 '+T('idVerifyTitle')+'</b><div style="font-size:13px;margin-top:2px;line-height:1.6">'+T('idVerifyDesc')+'</div>'+(m.status==='approved'?'<button class="btn gold" style="margin-top:8px" onclick="openIdVerifySheet()">✓ '+T('idVerifyTitle')+'</button>':'<div style="font-size:13px;margin-top:6px;color:var(--amber);font-weight:700">'+T('idNotApproved')+'</div>')}
+  if(iv&&(iv.frontImg||iv.backImg))inner+='<button class="btn red" style="margin-top:8px" onclick="openDeleteIdImagesSheet()">🗑 '+L('Meri ID tasveerein khatam karein','Delete my ID card photos','میری شناختی کارڈ تصویریں ختم کریں')+'</button>';
   return '<div class="panel" style="margin-top:10px">'+inner+'</div>';
 }
 let idFrontImg='',idBackImg='';
@@ -1302,6 +1307,166 @@ async function admIdDeleteImages(accId){
   iv.frontImg='';iv.backImg='';
   try{await DB.put('idVerifications',iv,true)}catch(e){return toast(saveFailedMsg(e))}
   closeSheet();toast(L('Tasveerein khatam ho gayi hain.','Photos deleted.','تصویریں ختم ہو گئی ہیں۔'));render();
+}
+/* ================= ACCOUNT DELETION (v1.8.15) =================
+   Google Play policy: member app ke andar se apna account aur data
+   hamesha ke liye delete kar sakta hai. Profile -> "Account delete
+   karein" -> tafseel + PIN dobara -> delete. Firebase mode mein
+   account doc sab se pehle delete hota hai (preflight): server rules
+   purani hon to yahin permission-denied aayega aur kuch bhi delete
+   nahi hoga. Us ke baad uidMap ki bunyad par baqi tamam data
+   (ads, chats, dukaan, karigar, ratings, ID tasveerein, alerts,
+   pasandeeda) delete hota hai, phir uidMap, aakhir mein Auth user.
+   Kuch reh jaye to admin ko notice jata hai taake woh saaf kar de. */
+function openDeleteIdImagesSheet(){
+  const m=me();if(!m)return;
+  const iv=idVerOf(m.id);if(!iv||!(iv.frontImg||iv.backImg))return;
+  openSheet('<span class="x" onclick="closeSheet()">×</span><h3>🗑 '+L('Meri ID tasveerein khatam karein','Delete my ID card photos','میری شناختی کارڈ تصویریں ختم کریں')+'</h3>'+
+  '<div class="note err">'+L('Aap ke ID card (CNIC) ki dono tasveerein hamesha ke liye khatam ho jayengi — ye wapas nahi aayengi. Aap ka account, ads aur chats bilkul waisay hi rahenge.','Both of your ID card (CNIC) photos will be permanently deleted — this cannot be undone. Your account, ads and chats will stay as they are.','آپ کے شناختی کارڈ (CNIC) کی دونوں تصویریں ہمیشہ کے لیے ختم ہو جائیں گی — یہ واپس نہیں آئیں گی۔ آپ کا اکاؤنٹ، اشتہارات اور چیٹس بالکل ویسے ہی رہیں گے۔')+'</div>'+
+  '<div class="note">'+(iv.status==='pending'
+    ? L('Aap ki tasdeeq abhi jaari hai — tasveerein khatam karne se darkhwast bhi band ho jayegi. Baad mein dobara bhej sakte hain.','Your verification is still in progress — deleting the photos will also close the request. You can submit again later.','آپ کی تصدیق ابھی جاری ہے — تصویریں ختم کرنے سے درخواست بھی بند ہو جائے گی۔ بعد میں دوبارہ بھیج سکتے ہیں۔')
+    : L('Agar aap ko Verified badge mil chuka hai to woh rehta hai — badge sirf ye batata hai ke aap ki tasdeeq ho chuki thi. Tasveerein khud khatam ho jayengi.','If you already have the Verified badge, it stays — the badge only shows that your verification was completed. The photos themselves will be deleted.','اگر آپ کو تصدیق شدہ بیج مل چکا ہے تو وہ رہتا ہے — بیج صرف یہ بتاتا ہے کہ آپ کی تصدیق ہو چکی تھی۔ تصویریں خود ختم ہو جائیں گی۔'))+'</div>'+
+  '<button class="btn red" onclick="runBtn(this,submitDeleteIdImages,L(\'Tasveerein khatam ho rahi hain…\',\'Deleting photos…\',\'تصویریں ختم ہو رہی ہیں…\'))">'+L('Tasveerein khatam karein','Delete my photos','تصویریں ختم کریں')+'</button>'+
+  '<button class="btn ghost" onclick="closeSheet()">'+T('cancel')+'</button>');
+}
+async function submitDeleteIdImages(){
+  const m=me();if(!m)return;
+  try{await DB.del('idVerifications',m.id)}catch(e){return toast(saveFailedMsg(e))}
+  closeSheet();toast(L('Aap ki ID tasveerein khatam ho gayi hain.','Your ID card photos have been deleted.','آپ کی شناختی کارڈ تصویریں ختم ہو گئی ہیں۔'));render();
+}
+function openDeleteAccountSheet(){
+  const m=me();if(!m)return;
+  const ads=all('listings').filter(l=>l.accountId===m.id).length;
+  const chats=all('threads').filter(t=>t.buyerId===m.id||t.sellerId===m.id).length;
+  const shops=all('shops').filter(s=>s.requestedBy===m.id).length;
+  const kars=all('karigars').filter(k=>k.accountId===m.id).length;
+  const iv=idVerOf(m.id);const hasId=!!(iv&&(iv.frontImg||iv.backImg));
+  const li=(ru,en,ur)=>'<li>'+L(ru,en,ur)+'</li>';
+  openSheet('<span class="x" onclick="closeSheet()">×</span><h3>🗑 '+L('Account delete karein','Delete my account','اکاؤنٹ حذف کریں')+'</h3>'+
+  '<div class="note err"><b>'+L('Ye hamesha ke liye hai — wapas nahi aayega.','This is permanent — it cannot be undone.','یہ ہمیشہ کے لیے ہے — واپس نہیں آئے گا۔')+'</b> '+L('Account delete karne par ye sab khatam ho jayega:','Deleting your account will permanently remove:','اکاؤنٹ حذف کرنے پر یہ سب ختم ہو جائے گا:')+'</div>'+
+  '<ul class="dellist">'+
+  li('Aap ka account (naam, number, ilaqa, profile tasveer)','Your account (name, number, area, profile photo)','آپ کا اکاؤنٹ (نام، نمبر، علاقہ، پروفائل تصویر)')+
+  li('Aap ke tamam ads'+(ads?' ('+ads+')':'')+' — tasveeron samet','All your ads'+(ads?' ('+ads+')':'')+' — including their photos','آپ کے تمام اشتہارات'+(ads?' ('+ads+')':'')+' — تصویروں سمیت')+
+  li('Aap ki chats aur offers'+(chats?' ('+chats+')':''),'Your chats and offers'+(chats?' ('+chats+')':''),'آپ کی چیٹس اور آفرز'+(chats?' ('+chats+')':''))+
+  (shops?li('Aap ki dukaan ki listing','Your shop listing','آپ کی دکان کی لسٹنگ'):'')+
+  (kars?li('Aap ki karigar listing','Your karigar (worker) listing','آپ کی کاریگر لسٹنگ'):'')+
+  (hasId?li('Aap ke ID card (CNIC) ki tasveerein','Your ID card (CNIC) photos','آپ کے شناختی کارڈ (CNIC) کی تصویریں'):'')+
+  li('Pasandeeda ads, alerts aur ratings','Favourites, alerts and ratings','پسندیدہ اشتہارات، اطلاعات اور درجہ بندیاں')+
+  '</ul>'+
+  '<div class="note">'+L('Delete ke baad aap guest ban jayenge. Dobara account banana ho to naye account se shuru karna hoga — purana data wapas nahi milega.','After deletion you will be a guest. If you want an account again, you will start fresh — old data will not come back.','حذف کے بعد آپ مہمان بن جائیں گے۔ دوبارہ اکاؤنٹ بنانا ہو تو نئے اکاؤنٹ سے شروع کرنا ہوگا — پرانا ڈیٹا واپس نہیں ملے گا۔')+'</div>'+
+  '<label class="fl">'+L('Tasdeeq ke liye apna PIN dobara likhein','Enter your PIN again to confirm','تصدیق کے لیے اپنا PIN دوبارہ لکھیں')+'</label>'+
+  '<input type="password" id="del-pin" inputmode="numeric" pattern="[0-9]*" autocomplete="current-password" maxlength="6" placeholder="••••••">'+
+  '<button class="btn red" onclick="runBtn(this,submitDeleteAccount,L(\'Account delete ho raha hai…\',\'Deleting account…\',\'اکاؤنٹ حذف ہو رہا ہے…\'))">'+L('Haan, account hamesha ke liye delete karein','Yes, permanently delete my account','ہاں، اکاؤنٹ ہمیشہ کے لیے حذف کریں')+'</button>'+
+  '<button class="btn ghost" onclick="closeSheet()">'+T('cancel')+'</button>');
+}
+async function verifyMyPin(pin){
+  const m=me();if(!m||!pin)return false;
+  if(DB.mode==='firebase'){
+    if(m.authUid){
+      if(!fb||!fb.auth||!fb.auth.currentUser)return false;
+      try{const cred=firebase.auth.EmailAuthProvider.credential(authEmailFor(m),pin);await fb.auth.currentUser.reauthenticateWithCredential(cred);return true}catch(e){return false}
+    }
+    if(m.pinHash){const h=await sha256(m.pinSalt+':'+pin);return h===m.pinHash}
+    return false;
+  }
+  if(!m.pinHash)return false;
+  const h=await sha256(m.pinSalt+':'+pin);return h===m.pinHash;
+}
+async function fsDelQuery(q){
+  const snap=await q.get();const refs=snap.docs.map(d=>d.ref);
+  for(let i=0;i<refs.length;i+=400){const b=fb.db.batch();refs.slice(i,i+400).forEach(r=>b.delete(r));await b.commit()}
+  return refs.length;
+}
+async function deleteMyAccountData(btn){
+  const m=me();const myId=m.id;const failed=[];
+  const step=async(name,label,fn)=>{btnStep(btn,label);try{await fn()}catch(e){failed.push(name)}};
+  if(DB.mode==='firebase'){
+    const C=n=>fb.db.collection(n);
+    const auid=m.authUid||(fb.auth.currentUser&&fb.auth.currentUser.uid);
+    /* Preflight: account doc pehle. Rules purani hon to yahin
+       permission-denied aayega — caller ruk jayega, kuch delete nahi hoga. */
+    btnStep(btn,L('Account delete ho raha hai…','Deleting account…','اکاؤنٹ حذف ہو رہا ہے…'));
+    await C('accounts').doc(myId).delete();
+    delete S.accounts[myId];
+    await step('listings',L('Ads khatam ho rahe hain…','Deleting ads…','اشتہارات ختم ہو رہے ہیں…'),()=>fsDelQuery(C('listings').where('accountId','==',myId)));
+    await step('chats',L('Chats khatam ho rahi hain…','Deleting chats…','چیٹس ختم ہو رہی ہیں…'),async()=>{
+      const tids=new Set();
+      for(const f of ['buyerId','sellerId']){const s=await C('threads').where(f,'==',myId).get();s.forEach(d=>tids.add(d.id))}
+      for(const tid of tids){await fsDelQuery(C('messages').where('threadId','==',tid));await C('threads').doc(tid).delete()}
+    });
+    await step('ratings',L('Ratings khatam ho rahi hain…','Deleting ratings…','درجہ بندیاں ختم ہو رہی ہیں…'),async()=>{
+      await fsDelQuery(C('sellerRatings').where('accountId','==',myId));
+      await fsDelQuery(C('sellerRatings').where('sellerId','==',myId));
+      await fsDelQuery(C('karigarRatings').where('accountId','==',myId));
+      const ks=await C('karigars').where('accountId','==',myId).get();
+      for(const d of ks.docs)await fsDelQuery(C('karigarRatings').where('karigarId','==',d.id));
+    });
+    await step('shops',L('Dukaan / karigar khatam ho rahe hain…','Deleting shop / karigar…','دکان / کاریگر ختم ہو رہے ہیں…'),async()=>{
+      await fsDelQuery(C('shops').where('requestedBy','==',myId));
+      await fsDelQuery(C('karigars').where('accountId','==',myId));
+      await fsDelQuery(C('announcements').where('submittedBy','==',myId));
+    });
+    await step('misc',L('Baaki data khatam ho raha hai…','Deleting remaining data…','باقی ڈیٹا ختم ہو رہا ہے…'),async()=>{
+      await fsDelQuery(C('donorContacts').where('accountId','==',myId));
+      await fsDelQuery(C('donors').where('accountId','==',myId));
+      await fsDelQuery(C('favorites').where('accountId','==',myId));
+      await fsDelQuery(C('notices').where('accountId','==',myId));
+      await fsDelQuery(C('featureRequests').where('accountId','==',myId));
+      await fsDelQuery(C('reports').where('reporterAccountId','==',myId));
+      await fsDelQuery(C('photoHashes').where('accountId','==',myId));
+      await C('idVerifications').doc(myId).delete();
+      await C('pinResets').doc(myId).delete();
+    });
+    if(failed.length){
+      /* Kuch reh gaya: admin ko khabar dein taake woh haath se saaf kar de. */
+      try{await C('notices').doc(uid()).set({accountId:'admin',listingId:'',kind:'admin_delete',text:'Account deletion adhoora reh gaya ('+failed.join(', ')+') — number: '+m.mobile+' — meharbani karke baqi data haath se saaf kar dein.',threadId:'',seen:false,createdAt:now()})}catch(e){}
+    }
+    if(auid)await step('uidmap',L('Aakhri safai ho rahi hai…','Finishing up…','آخری صفائی ہو رہی ہے…'),()=>C('uidMap').doc(auid).delete());
+    try{await fb.auth.currentUser.delete()}catch(e){failed.push('auth');try{await fb.auth.signOut()}catch(e2){}}
+  }else{
+    const delWhere=(coll,fn)=>{Object.values(S[coll]||{}).filter(fn).forEach(d=>delete S[coll][d.id])};
+    delWhere('listings',l=>l.accountId===myId);
+    const tids=Object.values(S.threads||{}).filter(t=>t.buyerId===myId||t.sellerId===myId).map(t=>t.id);
+    delWhere('messages',x=>tids.includes(x.threadId)||x.senderId===myId);
+    delWhere('threads',t=>tids.includes(t.id));
+    const kids=Object.values(S.karigars||{}).filter(k=>k.accountId===myId).map(k=>k.id);
+    delWhere('sellerRatings',r=>r.accountId===myId||r.sellerId===myId);
+    delWhere('karigarRatings',r=>r.accountId===myId||kids.includes(r.karigarId));
+    delWhere('shops',s=>s.requestedBy===myId);
+    delWhere('karigars',k=>k.accountId===myId);
+    delWhere('announcements',a=>a.submittedBy===myId);
+    delWhere('donorContacts',d=>d.accountId===myId);
+    delWhere('donors',d=>d.accountId===myId);
+    delWhere('favorites',f=>f.accountId===myId);
+    delWhere('notices',n=>n.accountId===myId);
+    delWhere('featureRequests',f=>f.accountId===myId);
+    delWhere('reports',r=>r.reporterAccountId===myId);
+    delWhere('photoHashes',p=>p.accountId===myId);
+    delete S.idVerifications[myId];delete S.pinResets[myId];
+    delete S.accounts[myId];
+    DB.saveLocal();
+  }
+  return failed;
+}
+async function submitDeleteAccount(btn){
+  const m=me();if(!m)return;
+  const pin=(($('#del-pin')||{}).value||'').trim();
+  if(!/^\d{4,6}$/.test(pin))return toast(L('Apna PIN likhein.','Enter your PIN.','اپنا PIN لکھیں۔'));
+  btnStep(btn,L('PIN jaanch ho rahi hai…','Checking PIN…','PIN جانچ ہو رہی ہے…'));
+  const okPin=await verifyMyPin(pin);
+  if(!okPin)return toast(L('PIN ghalat hai — account delete nahi hua.','Wrong PIN — your account was not deleted.','PIN غلط ہے — اکاؤنٹ حذف نہیں ہوا۔'));
+  let failed;
+  try{failed=await deleteMyAccountData(btn)}
+  catch(e){
+    if(e&&e.code==='permission-denied')return toast(L('Account abhi delete nahi ho saka — server ka update baqi hai. Kuch bhi delete nahi hua, aap ka account bilkul mehfooz hai. Thodi der baad dobara koshish karein, ya hhamzaa644@gmail.com par email kar dein — hum delete kar dein ge.','Your account could not be deleted yet — a server update is still pending. Nothing was deleted; your account is safe. Please try again later, or email hhamzaa644@gmail.com and we will delete it for you.','اکاؤنٹ ابھی حذف نہیں ہو سکا — سرور کا اپڈیٹ باقی ہے۔ کچھ بھی حذف نہیں ہوا، آپ کا اکاؤنٹ بالکل محفوظ ہے۔ تھوڑی دیر بعد دوبارہ کوشش کریں، یا hhamzaa644@gmail.com پر ای میل کر دیں — ہم حذف کر دیں گے۔'));
+    return toast(saveFailedMsg(e));
+  }
+  try{if(window.AndroidBridge&&AndroidBridge.clearNoticeAuth)AndroidBridge.clearNoticeAuth()}catch(e){}
+  setMe(null);DB.clearPrivate();
+  try{localStorage.removeItem(CACHE_KEY)}catch(e){}
+  authMode='login';closeSheet();go('home');
+  if(failed&&failed.length)toast(L('Aap ka account delete ho gaya hai. Kuch purana data server par reh gaya tha — admin ko khabar kar di gayi hai, woh saaf kar dega.','Your account has been deleted. Some old data remained on the server — the admin has been notified and will clean it up.','آپ کا اکاؤنٹ حذف ہو گیا ہے۔ کچھ پرانا ڈیٹا سرور پر رہ گیا تھا — ایڈمن کو خبر کر دی گئی ہے، وہ صاف کر دے گا۔'));
+  else toast(L('Aap ka account aur tamam data hamesha ke liye delete ho gaya hai. Allah Hafiz!','Your account and all your data have been permanently deleted. Allah Hafiz!','آپ کا اکاؤنٹ اور تمام ڈیٹا ہمیشہ کے لیے حذف ہو گیا ہے۔ اللہ حافظ!'));
 }
 function karigarAvg(kid){const r=all('karigarRatings').filter(x=>x.karigarId===kid);if(!r.length)return{avg:0,count:0,recent:[]};return{avg:r.reduce((a,b)=>a+b.stars,0)/r.length,count:r.length,recent:r.sort((a,b)=>b.createdAt-a.createdAt).slice(0,5)}}
 function myFavs(){if(!meId)return[];return all('favorites').filter(f=>f.accountId===meId)}
@@ -2455,6 +2620,7 @@ function profileHtml(){
     "toggleProf('offers')");
   h+=mr('🏪',L('Meri Dukaan','My Shop','میری دکان'),myShops.length,false,false,'',"go('shops')");
   h+='<button class="btn ghost" onclick="openEditProfile()">✎ '+L('Naam / Ilaqa badlein','Edit name / area','نام / علاقہ بدلیں')+'</button>';
+  h+='<div class="panel dangerpanel"><h3>⚠ '+L('Account ki hifazat','Account safety','اکاؤنٹ کی حفاظت')+'</h3><div style="font-size:13px;line-height:1.6">'+L('Account delete karne se aap ka account, tamam ads, chats aur ID card tasveerein hamesha ke liye khatam ho jayengi.','Deleting your account permanently removes your account, all ads, chats and ID card photos.','اکاؤنٹ حذف کرنے سے آپ کا اکاؤنٹ، تمام اشتہارات، چیٹس اور شناختی کارڈ تصویریں ہمیشہ کے لیے ختم ہو جائیں گی۔')+'</div><button class="btn red" onclick="openDeleteAccountSheet()">🗑 '+L('Account delete karein','Delete my account','اکاؤنٹ حذف کریں')+'</button></div>';
   h+=installCardHTML();h+=noticeBgCardHtml();h+=menuHtml();
   h+='<button class="btn red" onclick="runBtn(this,doLogout)">'+T('logout')+'</button>';
   h+=adminGateHtml();
@@ -3295,7 +3461,7 @@ window.addEventListener('hashchange',()=>{__deepAdDone='';openDeepLinkAd()});
   const _m=me();
   if(DB.mode==='firebase'&&_m&&!_m.authUid&&!authUser)setTimeout(async()=>{const mm=me();if(!mm||mm.authUid||authUser)return;const pr=await getPinReset(mm.id);if(pr&&!pr.used&&pr.exp>now()){toast(L('Aap ke liye aarzi PIN laga hua hai — Logout kar ke Login par apna number aur aarzi PIN likhein, phir naya PIN rakhein.','A temporary PIN is set for you — log out, then on Login enter your number and the temporary PIN to set a new PIN.','آپ کے لیے عارضی PIN لگا ہوا ہے — لاگ آؤٹ کر کے لاگ ان پر اپنا نمبر اور عارضی PIN لکھیں، پھر نیا PIN رکھیں۔'));return}openMigrationSheet(mm,true)},800);
   // Test hooks (used for automated screenshots; no privileged shortcuts)
-window.CB={go,openListing,openRules,openKarigar,openAelaanat,openDonors,openShop,openChat,startChat,unreadTotal,adminLogin,render,state:()=>S,setView:v=>{view=v;render()},revealAdmin:()=>{adminRevealed=true;go('profile')},fromCache:()=>DB.fromCache,mode:()=>DB.mode,view:()=>view,closeLightbox,openLightbox,setGal,authUser:()=>authUser?{email:authUser.email,uid:authUser.uid}:null,adminOn:()=>adminOn,meId:()=>meId,renewListing,shareListing,isExpiredAd,adDaysLeft,featDaysTxt,daysLeftTxt,myExpiredAds,renewBannerHtml,dismissRenewBanner,openMyExpired,bumpListing,doBump,myBumps,earnedBumps,spentBumps,effTs,toggleDots,dotsMenuHtml,doDeleteListing,deleteListing,dotsId:()=>openDotsId,sellerSoldCount,popSearch,dismissHint,visibleCats,requestFeature,featureSheet,visibleListing,cardHtml,parseOfferMsg,offerState,openOfferSheet,sendOffer,respondOffer,mySellerOffers,myBuyerOffers,offerable,sendThreadText,offerBadgeCount,pendingSellerOffers,quickAsk,prevPriceFor,hasPriceDrop,similarAds,makeShareCard,shareCardNow,downloadShareCard,homePrioArea,shareCardData:()=>shareCardCache,tickerText,renderTicker,tickerNote,admSaveTicker,admTickerDefault,defaultTicker:()=>DEFAULT_TICKER,triText,homeBannerHtml,maintNoteHtml,taglineText,openBannerLink,admSaveBanner,admSaveMaint,admSaveTagline,admSaveCatNames,catName,enhanceDataUrl,setEnhDefault,openPhotoPreview,setPhotoChoice,setDpChoice,setShopChoice,formPhotos:()=>formPhotos,enhDefault:()=>enhDefault,compressPhoto,isVerified,sellerRatingStats,sellerRatingsDedup,admVerified,vBadge,idVerOf,myIdVer,idVerifyHtml,openIdVerifySheet,onIdPhotoPick,compressIdPhoto,submitIdVerify,openIdPhotoView,openIdReject,admIdApprove,admIdReject,stripIdImages,idImgs:()=>({front:idFrontImg,back:idBackImg}),toggleDark,applyDark,isDark:()=>darkMode,maskNum,revealNum,openDawatForm,dawatCardHtml,numRowHtml,revealedNums:()=>[...revealedNums],rateSeller,pickStars,checkUpdate,applyUpdateInfo,updateInfo:()=>updateInfo,updateCardHtml,profileUpdateHtml,dismissUpdateCard,updateDismissedToday,versionCode:()=>CURRENT_VERSION_CODE,versionName:()=>CURRENT_VERSION_NAME,alertsHtml,myNotices,unseenNotices,noticeIcon,checkNewNotices,noticeClick,markSeen,adminNotices,unseenAdminNotices,totalUnseen,adminNoticeClick,markAdminSeen,notify,doSignup,submitListing,regKarigar,submitShop,reportListing,admAccount,admPost,admShop,admKarigar,admResolveFeature,admFeature,rateKarigar,__ntReset:function(back){__ntStart=Date.now()-(back||0);__ntShown.clear();__ntAdmStart=Date.now()-(back||0);__ntShownAdm.clear()},__setAdmin:function(on){adminOn=!!on;if(adminOn)attachAdminNoticeListener();render()},__setIdImgs:function(f,b){idFrontImg=f;idBackImg=b},setMe,setLang:function(l){lang=l;localStorage.setItem('cb-lang',l);applyLangDir();render()},lang:()=>lang,adminTab:()=>adminTab,noticeBgCardHtml,noticeBgToggle,noticeBgAsk,pushNoticeAuth,closeSheet,inviteFriends,inviteText,shareEverywhere,shareDawat,dawatShareText,shareTxt,openDeepLinkAd};
+window.CB={go,openListing,openRules,openKarigar,openAelaanat,openDonors,openShop,openChat,startChat,unreadTotal,adminLogin,render,state:()=>S,setView:v=>{view=v;render()},revealAdmin:()=>{adminRevealed=true;go('profile')},fromCache:()=>DB.fromCache,mode:()=>DB.mode,view:()=>view,closeLightbox,openLightbox,setGal,authUser:()=>authUser?{email:authUser.email,uid:authUser.uid}:null,adminOn:()=>adminOn,meId:()=>meId,renewListing,shareListing,isExpiredAd,adDaysLeft,featDaysTxt,daysLeftTxt,myExpiredAds,renewBannerHtml,dismissRenewBanner,openMyExpired,bumpListing,doBump,myBumps,earnedBumps,spentBumps,effTs,toggleDots,dotsMenuHtml,doDeleteListing,deleteListing,dotsId:()=>openDotsId,sellerSoldCount,popSearch,dismissHint,visibleCats,requestFeature,featureSheet,visibleListing,cardHtml,parseOfferMsg,offerState,openOfferSheet,sendOffer,respondOffer,mySellerOffers,myBuyerOffers,offerable,sendThreadText,offerBadgeCount,pendingSellerOffers,quickAsk,prevPriceFor,hasPriceDrop,similarAds,makeShareCard,shareCardNow,downloadShareCard,homePrioArea,shareCardData:()=>shareCardCache,tickerText,renderTicker,tickerNote,admSaveTicker,admTickerDefault,defaultTicker:()=>DEFAULT_TICKER,triText,homeBannerHtml,maintNoteHtml,taglineText,openBannerLink,admSaveBanner,admSaveMaint,admSaveTagline,admSaveCatNames,catName,enhanceDataUrl,setEnhDefault,openPhotoPreview,setPhotoChoice,setDpChoice,setShopChoice,formPhotos:()=>formPhotos,enhDefault:()=>enhDefault,compressPhoto,isVerified,sellerRatingStats,sellerRatingsDedup,admVerified,vBadge,idVerOf,myIdVer,idVerifyHtml,openIdVerifySheet,onIdPhotoPick,compressIdPhoto,submitIdVerify,openIdPhotoView,openIdReject,admIdApprove,admIdReject,admIdDeleteImages,openDeleteIdImagesSheet,submitDeleteIdImages,openDeleteAccountSheet,submitDeleteAccount,verifyMyPin,deleteMyAccountData,stripIdImages,idImgs:()=>({front:idFrontImg,back:idBackImg}),toggleDark,applyDark,isDark:()=>darkMode,maskNum,revealNum,openDawatForm,dawatCardHtml,numRowHtml,revealedNums:()=>[...revealedNums],rateSeller,pickStars,checkUpdate,applyUpdateInfo,updateInfo:()=>updateInfo,updateCardHtml,profileUpdateHtml,dismissUpdateCard,updateDismissedToday,versionCode:()=>CURRENT_VERSION_CODE,versionName:()=>CURRENT_VERSION_NAME,alertsHtml,myNotices,unseenNotices,noticeIcon,checkNewNotices,noticeClick,markSeen,adminNotices,unseenAdminNotices,totalUnseen,adminNoticeClick,markAdminSeen,notify,doSignup,submitListing,regKarigar,submitShop,reportListing,admAccount,admPost,admShop,admKarigar,admResolveFeature,admFeature,rateKarigar,__ntReset:function(back){__ntStart=Date.now()-(back||0);__ntShown.clear();__ntAdmStart=Date.now()-(back||0);__ntShownAdm.clear()},__setAdmin:function(on){adminOn=!!on;if(adminOn)attachAdminNoticeListener();render()},__setIdImgs:function(f,b){idFrontImg=f;idBackImg=b},setMe,setLang:function(l){lang=l;localStorage.setItem('cb-lang',l);applyLangDir();render()},lang:()=>lang,adminTab:()=>adminTab,noticeBgCardHtml,noticeBgToggle,noticeBgAsk,pushNoticeAuth,closeSheet,inviteFriends,inviteText,shareEverywhere,shareDawat,dawatShareText,shareTxt,openDeepLinkAd};
 })();
 
 /* Back par exit card — 20 Dec 2026 */

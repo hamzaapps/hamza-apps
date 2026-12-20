@@ -1,6 +1,6 @@
 /* Chashma Bazaar web version service worker.
    Network-first: hamesha taza version mile, internet na ho to cache se khul jaye. */
-const CACHE = 'chashma-bazaar-web-v9';
+const CACHE = 'chashma-bazaar-web-v10';
 const CORE = ['chashma-bazaar-app.html', 'chashma-icon-neela.png', 'chashma-bazaar.webmanifest'];
 
 self.addEventListener('install', (e) => {
