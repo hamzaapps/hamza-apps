@@ -3086,5 +3086,31 @@ if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then
   }
 })();
 </script>
+<script>
+/* Web update banner: nayi version aane par "Update karein" option dikhayein */
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  function banner(){
+    if(document.getElementById('webupd'))return;
+    var d=document.createElement('div');d.id='webupd';
+    d.style.cssText='position:fixed;left:12px;right:12px;bottom:76px;z-index:99999;background:#0a2547;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.35);font-family:inherit';
+    d.innerHTML='<div style="flex:1;font-size:14px">⬆ Nayi update aa gayi hai</div><button id="webupd-go" style="background:#f5b921;color:#0a2547;border:0;border-radius:10px;padding:9px 14px;font-weight:700">Update karein</button><button id="webupd-x" style="background:transparent;color:#fff;border:0;font-size:18px">✕</button>';
+    document.body.appendChild(d);
+    document.getElementById('webupd-go').onclick=function(){location.reload()};
+    document.getElementById('webupd-x').onclick=function(){d.remove()};
+  }
+  navigator.serviceWorker.getRegistration().then(function(reg){
+    if(!reg)return;
+    reg.update().catch(function(){});
+    setInterval(function(){reg.update().catch(function(){})},1800000);
+    reg.addEventListener('updatefound',function(){
+      var nw=reg.installing;if(!nw)return;
+      nw.addEventListener('statechange',function(){
+        if(nw.state==='installed'&&navigator.serviceWorker.controller)banner();
+      });
+    });
+  }).catch(function(){});
+})();
+</script>
 </body>
 </html>

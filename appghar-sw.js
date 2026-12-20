@@ -1,6 +1,6 @@
 /* AppGhar web version service worker.
    Network-first: hamesha taza version mile, internet na ho to cache se khul jaye. */
-const CACHE = 'appghar-web-v1';
+const CACHE = 'appghar-web-v2';
 const CORE = ['appghar-app.html', 'appghar-icon.png', 'appghar.webmanifest'];
 
 self.addEventListener('install', (e) => {

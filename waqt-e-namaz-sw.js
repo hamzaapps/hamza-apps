@@ -1,6 +1,6 @@
 /* Waqt-e-Namaz web version service worker.
    Network-first: hamesha taza version mile, internet na ho to cache se khul jaye. */
-const CACHE = 'waqt-e-namaz-web-v1';
+const CACHE = 'waqt-e-namaz-web-v2';
 const CORE = ['waqt-e-namaz-app.html', 'waqt-e-namaz-icon.png', 'waqt-e-namaz.webmanifest'];
 
 self.addEventListener('install', (e) => {
