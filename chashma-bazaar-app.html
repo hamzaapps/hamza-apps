@@ -260,6 +260,22 @@ body.ur #loadcard .sk-t2{font-size:12px;line-height:1.9}
 #refreshpill{position:fixed;top:8px;left:50%;transform:translateX(-50%);background:#17233B;color:#fff;font-size:11.5px;padding:5px 12px;border-radius:99px;z-index:90;display:none;box-shadow:0 4px 14px rgba(0,0,0,.25);align-items:center;gap:6px}
 #refreshpill .rdot{width:8px;height:8px;border-radius:50%;background:var(--gold2);animation:sp 1s linear infinite}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:86px;background:#17233B;color:#fff;padding:10px 16px;border-radius:11px;font-size:13.5px;z-index:80;display:none;max-width:88%;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+/* v1.8.9 notifications */
+.bellbtn{position:relative;padding:7px 11px}
+.bellbadge{position:absolute;top:-5px;inset-inline-end:-5px;background:var(--red);color:#fff;font-size:10px;font-weight:800;min-width:17px;height:17px;line-height:17px;border-radius:99px;padding:0 4px;text-align:center;display:none}
+.noticerow{display:flex;gap:11px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 13px;margin-top:9px;cursor:pointer}
+.noticerow.new{background:#fdf3d0;border-color:#e8cf7a}
+.noticerow .nic{font-size:20px;flex:none;line-height:1.3}
+.noticerow .ntx{flex:1;min-width:0;font-size:13.5px;line-height:1.55}
+.noticerow .ndot{width:10px;height:10px;border-radius:50%;background:var(--red);flex:none;margin-top:6px}
+body.dark .noticerow{background:var(--card);color:var(--ink)}
+body.dark .noticerow.new{background:#332d12;border-color:#6b5d1e}
+#noticetoast{position:fixed;left:50%;transform:translateX(-50%);bottom:150px;width:92%;max-width:440px;background:#fff7d6;border:1.5px solid #f5c542;color:#202B27;border-radius:14px;padding:11px 14px;z-index:85;display:none;box-shadow:0 8px 24px rgba(0,0,0,.3);cursor:pointer}
+#noticetoast .nt-in{display:flex;gap:10px;align-items:flex-start}
+#noticetoast .nt-ic{font-size:20px;flex:none}
+#noticetoast .nt-tx{flex:1;min-width:0;font-size:13.5px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#noticetoast .nt-x{flex:none;background:none;border:none;font-size:16px;color:#7a6a1f;cursor:pointer;padding:0 2px}
+body.dark #noticetoast{background:#332d12;color:#f5ecd0;border-color:#6b5d1e}
 .updbanner{display:none!important}
 /* v1.8.6: Update wala option wazeh — bara card (Shah g, 19 Dec 2026 15:09 PKT) */
 .updcard{position:relative;margin:12px 2px 4px;background:linear-gradient(150deg,#1E3A8A 0%,#1D4ED8 58%,#2563EB 100%);border:2.5px solid var(--gold2);border-radius:18px;padding:16px 16px 15px;color:#fff;box-shadow:0 8px 22px rgba(30,58,138,.38);overflow:hidden}
@@ -547,7 +563,7 @@ body.dark .hsearch input{background:var(--card);color:var(--ink)}
     </div>
     <button class="hbtn" id="authbtn" onclick="go('profile')">Login</button>
   </div>
-  <div class="t2row"><div class="t2"><span class="t2txt" id="appt2">Chashma Colony ka apna bazaar</span></div><button class="hbtn" id="darkbtn" onclick="toggleDark()" title="Raat ka mode / Dark mode">🌙</button><button class="hbtn" id="langbtn" onclick="toggleLang()">EN</button></div>
+  <div class="t2row"><div class="t2"><span class="t2txt" id="appt2">Chashma Colony ka apna bazaar</span></div><button class="hbtn bellbtn" id="bellbtn" onclick="go('alerts')" style="display:none" aria-label="Alerts">🔔<span class="bellbadge" id="bellbadge"></span></button><button class="hbtn" id="darkbtn" onclick="toggleDark()" title="Raat ka mode / Dark mode">🌙</button><button class="hbtn" id="langbtn" onclick="toggleLang()">EN</button></div>
   <div class="hsearch" id="hsearch">
     <input id="hq" onkeydown="if(event.key==='Enter'){searchState.q=this.value;go('search')}">
     <span class="ilaqachip" id="ilaqachip" onclick="openAreaPicker()">📍 Sab ilaqay ▾</span>
@@ -576,6 +592,7 @@ body.dark .hsearch input{background:var(--card);color:var(--ink)}
   <div id="lb-title"></div>
 </div>
 <div id="toast"></div>
+<div id="noticetoast" onclick="noticeToastTap()"><div class="nt-in"><span class="nt-ic" id="nt-ic">🔔</span><div class="nt-tx" id="nt-tx"></div><button class="nt-x" onclick="event.stopPropagation();hideNoticeToast()" aria-label="Band karein">✕</button></div></div>
 <script>
 'use strict';
 /* ================= CONFIG ================= */
@@ -585,8 +602,9 @@ body.dark .hsearch input{background:var(--card);color:var(--ink)}
 const FIREBASE_CONFIG = {apiKey:"AIzaSyD9Q5Z5dK7zZy1CJKPKLHzP0sqRuTMA0ac",authDomain:"chashma-bazaar.firebaseapp.com",projectId:"chashma-bazaar",storageBucket:"chashma-bazaar.firebasestorage.app",messagingSenderId:"658558218497",appId:"1:658558218497:web:3061ed26bb77976db06b00"}; // Firebase project chashma-bazaar (Spark free, Firestore asia-south1)
 const ADMIN_WHATSAPP = '923442805977';
 const ADMIN_EMAIL = 'hhamzaa644@gmail.com'; // Firebase Auth admin user (password set by owner in Console)
-const CURRENT_VERSION_CODE = 17;
-const CURRENT_VERSION_NAME = '1.8.8'; // v1.8.5 — Naya neela rang (Royal Blue) poori app mein + neela dukaan icon (Shah g faisla 19 Dec 2026 15:01 PKT) + v1.8.4 — Renew par ad Taza Posts mein sab se oopar bhi aata hai (renewedAt sorting mein shamil; Shah g 19 Dec 2026 14:43 PKT) + v1.8.3 — Apni ad par ⋮ menu (har member: Edit/Bump/Renew/Bik gayi/Delete tasdeeq ke sath; Shah g 19 Dec 2026 14:29 PKT) + Referral Numayan faida 1 din (pehle 3 din; Shah g 19 Dec 2026 14:28 PKT; paid 3/7 din qeematain barqarar) + Bump referral se (referral account manzoor ho to referrer ko 1 Bump; balance earned-spent se ginna jata hai; Shah g faisla 19 Dec 2026 14:27 PKT) + Renew yaad-dihani: 3 din pehle 'X din baqi hain' nishan (sirf malik ko), khatam ad par home banner + Renew button, Meri Posts mein expired ad numayan (Shah g manzoor 19 Dec 2026 14:26 PKT) + v1.8.2 — Verified badge Namoona 1 (classic scalloped neela tick, Meta tarz; Shah g 19 Dec 2026 14:11 PKT) + "Approved member" aur "Founding member" labels aam user se hataye, status sirf admin panel mein (Shah g 19 Dec 2026 14:13 PKT) + v1.8.1 — footer "Made by Hamza Habib Shah" naam gol "+" button ke peeche chhup jata tha; footer ke neeche tabbar jitni jagah de kar theek kiya (Shah g phone screenshot 19 Dec 2026) + v1.8 — WhatsApp share card, milti julti ads, apne ilaqe ke ads pehle, tasveer watermark + news ticker (chalti hui line; Shah g note 5 manzoor 19 Dec 2026 11:11 PKT) + mazboot settings system (home banner, maintenance note, tagline, category names, Numayan rates — baghair update ke tabdeeli; Shah g 19 Dec 2026 11:15 PKT) + tasveer auto-behtari (pehle/baad chunav ke sath; Shah g 19 Dec 2026 11:18 PKT) + Verified badge ID card (CNIC) tasdeeq se — ratings-auto aur report-hold khatm (Shah g 19 Dec 2026 11:47 PKT) + dawat cards (khali karigar/dukaan) + number ek tap ke peeche + raat ka mode dark (Shah g 19 Dec 2026 12:09 PKT) + v1.7 — loading screen par home page ka skeleton (Shah g 19 Dec 2026) + v1.6 — naya design (sabz gol Bech dein button sunehri kinari ke sath, rang-birange category dairay, numayan qeemat, Naya badge, naram card) + Offer (mol tol) feature (Shah g approved 19 Dec 2026) + header Sample 4 khush-khat design — sunehra naam dohri lakeer aur sitaron ke sath, tagline do sunehri lines ke darmiyan (Shah g 19 Dec 2026 12:43 PKT)
+const CURRENT_VERSION_CODE = 18;
+const CURRENT_VERSION_NAME = '1.8.9'; // v1.8.9 — mukammal notification system (Shah g, 20 Dec 2026): header bell + alerts screen, account/ad/rating/shop/karigar/Numayan/referral notices, live toast
+const _VN189='1.8.9'; // v1.8.5 — Naya neela rang (Royal Blue) poori app mein + neela dukaan icon (Shah g faisla 19 Dec 2026 15:01 PKT) + v1.8.4 — Renew par ad Taza Posts mein sab se oopar bhi aata hai (renewedAt sorting mein shamil; Shah g 19 Dec 2026 14:43 PKT) + v1.8.3 — Apni ad par ⋮ menu (har member: Edit/Bump/Renew/Bik gayi/Delete tasdeeq ke sath; Shah g 19 Dec 2026 14:29 PKT) + Referral Numayan faida 1 din (pehle 3 din; Shah g 19 Dec 2026 14:28 PKT; paid 3/7 din qeematain barqarar) + Bump referral se (referral account manzoor ho to referrer ko 1 Bump; balance earned-spent se ginna jata hai; Shah g faisla 19 Dec 2026 14:27 PKT) + Renew yaad-dihani: 3 din pehle 'X din baqi hain' nishan (sirf malik ko), khatam ad par home banner + Renew button, Meri Posts mein expired ad numayan (Shah g manzoor 19 Dec 2026 14:26 PKT) + v1.8.2 — Verified badge Namoona 1 (classic scalloped neela tick, Meta tarz; Shah g 19 Dec 2026 14:11 PKT) + "Approved member" aur "Founding member" labels aam user se hataye, status sirf admin panel mein (Shah g 19 Dec 2026 14:13 PKT) + v1.8.1 — footer "Made by Hamza Habib Shah" naam gol "+" button ke peeche chhup jata tha; footer ke neeche tabbar jitni jagah de kar theek kiya (Shah g phone screenshot 19 Dec 2026) + v1.8 — WhatsApp share card, milti julti ads, apne ilaqe ke ads pehle, tasveer watermark + news ticker (chalti hui line; Shah g note 5 manzoor 19 Dec 2026 11:11 PKT) + mazboot settings system (home banner, maintenance note, tagline, category names, Numayan rates — baghair update ke tabdeeli; Shah g 19 Dec 2026 11:15 PKT) + tasveer auto-behtari (pehle/baad chunav ke sath; Shah g 19 Dec 2026 11:18 PKT) + Verified badge ID card (CNIC) tasdeeq se — ratings-auto aur report-hold khatm (Shah g 19 Dec 2026 11:47 PKT) + dawat cards (khali karigar/dukaan) + number ek tap ke peeche + raat ka mode dark (Shah g 19 Dec 2026 12:09 PKT) + v1.7 — loading screen par home page ka skeleton (Shah g 19 Dec 2026) + v1.6 — naya design (sabz gol Bech dein button sunehri kinari ke sath, rang-birange category dairay, numayan qeemat, Naya badge, naram card) + Offer (mol tol) feature (Shah g approved 19 Dec 2026) + header Sample 4 khush-khat design — sunehra naam dohri lakeer aur sitaron ke sath, tagline do sunehri lines ke darmiyan (Shah g 19 Dec 2026 12:43 PKT)
 const VERSION_JSON_URL = 'https://drive.google.com/uc?export=download&id=1seWSucC44SOa7gZSMni9SY7yoEQCDwJq'; // Drive version JSON (Hamza Apps Updates folder)
 const APK_FILE_ID = '1WnbizWMi0V7xIM6ktXPW8aBWG0qzkFzY';
 const AREAS = ['Chashma Colony','Chashma Barrage','Kundian','Piplan','Mianwali','Isa Khel','Kamarmushani','Other'];
@@ -897,6 +915,8 @@ const DB={
     try{await fb.adminAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)}catch(e){}
     authReady=new Promise(res=>{let first=true;fb.auth.onAuthStateChanged(u=>{onAuthChanged(u);if(first){first=false;res()}})});
     fb.adminAuth.onAuthStateChanged(u=>onAdminAuthChanged(u));
+    fb.auth.onIdTokenChanged(()=>pushNoticeAuth());
+    fb.adminAuth.onIdTokenChanged(()=>pushNoticeAuth());
     await new Promise(res=>{
       let pending=PUB_COLLS.length+1;const done=()=>{if(--pending===0)res()};
       PUB_COLLS.forEach(c=>{let first=true;fb.db.collection(c).onSnapshot(snap=>{S[c]={};snap.forEach(d=>S[c][d.id]={id:d.id,...d.data()});saveCache();if(first){first=false;done()}else render()},()=>{if(first){first=false;done()}})});
@@ -1027,7 +1047,7 @@ async function onAuthChanged(u){
 function onAdminAuthChanged(u){
   adminOn=!!(u&&u.email===ADMIN_EMAIL);
   if(adminOn)sessionStorage.setItem('cb-admin','1');else sessionStorage.removeItem('cb-admin');
-  DB.syncPrivate();render();
+  DB.syncPrivate();render();pushNoticeAuth();
 }
 function sellerOf(l){return byId('accounts',l.accountId)}
 /* DP (profile photo): account.photo / shop.photo — chhoti square
@@ -1250,6 +1270,7 @@ async function submitIdVerify(){
   if(!idFrontImg||!idBackImg)return toast(T('idNeedBoth'));
   const doc={id:m.id,accountId:m.id,frontImg:idFrontImg,backImg:idBackImg,status:'pending',submittedAt:now(),decidedAt:null,rejectReason:''};
   try{await DB.put('idVerifications',doc)}catch(e){return toast(saveFailedMsg(e))}
+  try{await notify('admin','','admin_idver',L('ID tasdeeq ki nayi darkhwast: ','A new ID verification request: ','شناختی کارڈ تصدیق کی نئی درخواست: ')+m.name)}catch(e){}
   idFrontImg='';idBackImg='';closeSheet();toast(T('idSent'));render();
 }
 function openIdPhotoView(accId,side){
@@ -1286,6 +1307,8 @@ function myFavs(){if(!meId)return[];return all('favorites').filter(f=>f.accountI
 function isFav(lid){return myFavs().some(f=>f.listingId===lid)}
 async function notify(accountId,listingId,kind,text,threadId){if(accountId===meId)return;const n={id:uid(),accountId,listingId,kind,text,threadId:threadId||'',seen:false,createdAt:now()};await DB.put('notices',n,adminOn&&!meId)}
 async function notifyFavoriters(listing,kind,text){for(const f of all('favorites').filter(f=>f.listingId===listing.id)){if(f.accountId!==listing.accountId)await notify(f.accountId,listing.id,kind,text)}}
+function nTitle(l){return (l&&l.title?String(l.title):'').slice(0,80)}
+function starsTxt(n){n=Math.max(1,Math.min(5,n||0));return '★'.repeat(n)+' ('+n+'/5)'}
 
 /* ================= AUTH =================
    Firebase mode (v1.4): Firebase Auth email/password.
@@ -1347,7 +1370,9 @@ async function doSignup(){
     if(accountByMobile(mobile))return toast(L('Ye number pehle se registered hai — login karein.','This number is already registered — log in.'));
     const salt=uid();const pinHash=await sha256(salt+':'+pin);
     const acc=newAccountDoc(first,last,mobile,area,rc.referredBy,null);acc.pinHash=pinHash;acc.pinSalt=salt;
-    await DB.put('accounts',acc);setMe(acc.id);
+    await DB.put('accounts',acc);
+    try{await notify('admin','','admin_account',L('Naya account manzoori ke liye aya hai: ','A new account is waiting for approval: ','نیا اکاؤنٹ منظوری کے لیے آیا ہے: ')+acc.name+' ('+acc.area+')')}catch(e){}
+    setMe(acc.id);
     toast(L('Account ban gaya — ab WhatsApp tasdeeq bhejein.','Account created — now send WhatsApp verification.'));
     go('profile');return;
   }
@@ -1372,6 +1397,7 @@ async function doSignup(){
     try{await DB.put('accounts',acc)}
     catch(e){authFlowInFlight=false;return toast(saveFailedMsg(e))}
     try{await fb.db.collection('uidMap').doc(auid).set({accountId:acc.id})}catch(e){}
+    try{await notify('admin','','admin_account',L('Naya account manzoori ke liye aya hai: ','A new account is waiting for approval: ','نیا اکاؤنٹ منظوری کے لیے آیا ہے: ')+acc.name+' ('+acc.area+')')}catch(e){}
   }
   authFlowInFlight=false;
   needComplete=false;setMe(acc.id);
@@ -1557,6 +1583,7 @@ async function submitPinReset(){
 }
 async function doLogout(){
   if(DB.mode==='firebase'&&fb&&fb.auth){try{await fb.auth.signOut()}catch(e){}}
+  try{if(window.AndroidBridge&&AndroidBridge.clearNoticeAuth)AndroidBridge.clearNoticeAuth()}catch(e){}
   setMe(null);DB.clearPrivate();authMode='login';go('home');
 }
 async function adminLogout(){
@@ -1708,6 +1735,7 @@ async function submitListing(btn){
   if(old&&old.status==='live'&&price!=null&&old.price!=null&&price<old.price){
     try{await notifyFavoriters(listing,'price_drop',L('Qeemat kam ho gayi: ','Price dropped: ')+title+' — '+fmtRs(old.price)+' → '+fmtRs(price))}catch(e){}
   }
+  if(listing.status==='pending'){try{await notify('admin',listing.id,'admin_ad',L('Naya ishtehar manzoori ke liye aya hai: ','A new ad is waiting for approval: ','نیا اشتہار منظوری کے لیے آیا ہے: ')+nTitle(listing)+' — '+m.name)}catch(e){}}
   editId=null;formPhotos=[];
   if(listing.dupFlag)showDupHeldSheet(dup||byId('listings',listing.dupOf));
   else if(listing.status==='pending')showPendingSheet();
@@ -1768,6 +1796,7 @@ async function reportListing(id){
   if(reason.trim().length<3)return toast(L('Wajah likhein.','Write a reason.'));
   try{await DB.put('reports',{id:uid(),listingId:id,reporterAccountId:meId,reason:reason.trim(),createdAt:now()})}
   catch(e){return toast(saveFailedMsg(e))}
+  try{await notify('admin',id,'admin_report',L('Ek ishtehar par report ayi hai: ','A report was filed on an ad: ','ایک اشتہار پر رپورٹ آئی ہے: ')+nTitle(byId('listings',id)))}catch(e){}
   toast(L('Report admin ko bhej di gayi. Shukriya.','Report sent to admin. Thank you.'));closeSheet();
 }
 async function rateSeller(listingId){
@@ -1776,11 +1805,13 @@ async function rateSeller(listingId){
   if(l.accountId===meId)return;
   if(!ratePick)return toast(L('Stars chunein.','Pick stars.','ستارے چنیں۔'));
   const existing=all('sellerRatings').find(r=>r.sellerId===l.accountId&&r.accountId===meId);
+  const cmt=(($('#rate-comment')||{}).value||'').trim();
   try{
-    if(existing)await DB.put('sellerRatings',{...existing,stars:ratePick,comment:($('#rate-comment')||{}).value||'',createdAt:now()});
-    else await DB.put('sellerRatings',{id:uid(),sellerId:l.accountId,listingId,accountId:meId,stars:ratePick,comment:($('#rate-comment')||{}).value||'',createdAt:now()});
+    if(existing)await DB.put('sellerRatings',{...existing,stars:ratePick,comment:cmt,createdAt:now()});
+    else await DB.put('sellerRatings',{id:uid(),sellerId:l.accountId,listingId,accountId:meId,stars:ratePick,comment:cmt,createdAt:now()});
   }
   catch(e){return toast(saveFailedMsg(e))}
+  try{await notify(l.accountId,listingId,'rating',(existing?L('Aap ki rating update hui hai: ','Your rating was updated: ','آپ کی درجہ بندی اپ ڈیٹ ہوئی ہے: '):L('Aap ko nayi rating mili hai: ','You received a new rating: ','آپ کو نئی درجہ بندی ملی ہے: '))+starsTxt(ratePick)+(cmt?' — "'+cmt.slice(0,60)+'"':'')+' ('+nTitle(l)+')')}catch(e){}
   toast(existing?L('Rating badal gayi. Shukriya!','Rating updated. Thank you!','درجہ بندی بدل گئی۔ شکریہ!'):L('Rating ka shukriya!','Thanks for rating!','درجہ بندی کا شکریہ!'));openListing(listingId);
 }
 let ratePick=0;
@@ -1935,6 +1966,7 @@ async function requestFeature(listingId,days){
     await DB.put('featureRequests',req);
     if(paidVia==='credit'){m.featuredCredits--;m.lastCreditReq=req.id;await DB.put('accounts',m)}
   }catch(e){return toast(saveFailedMsg(e))}
+  try{await notify('admin',listingId,'admin_numayan',L('Numayan ki nayi darkhwast: ','A new featured request: ','نمایاں کی نئی درخواست: ')+nTitle(l))}catch(e){}
   toast(L('Numayan darkhwast bhej di gayi.','Feature request sent.'));closeSheet();render();
 }
 </script>
@@ -1962,7 +1994,7 @@ function render(){
   const hs=$('#hsearch');hs.style.display=view==='home'?'flex':'none';
   if(view==='home'){const hq=$('#hq');hq.placeholder=T('searchPh');$('#ilaqachip').textContent='📍 '+(homeArea==='all'?T('allAreas'):homeArea)+' ▾'}
   const m=me();$('#authbtn').textContent=m?m.name.split(' ')[0]:T('login');
-  renderTabs();renderTicker();
+  renderTabs();renderTicker();renderBell();if(adminOn)attachAdminNoticeListener();
   const main=$('#main');
   if(view==='home')main.innerHTML=homeHtml();
   else if(view==='search')main.innerHTML=searchHtml();
@@ -1970,15 +2002,120 @@ function render(){
   else if(view==='shops')main.innerHTML=shopsHtml();
   else if(view==='inbox')main.innerHTML=inboxHtml();
   else if(view==='profile')main.innerHTML=profileHtml();
+  else if(view==='alerts')main.innerHTML=alertsHtml();
   if(view==='sell'){renderThumbs();const ww=$('#wagewrap');const lc=$('#lf-cat');if(ww&&lc)ww.innerHTML=lc.value==='jobs'?'<label class="fl">'+T('wage')+'</label>'+pickField('lf-wage',T('wage'),[{v:'mahana',label:T('perMonth').replace('/','')},{v:'rozana',label:T('perDay').replace('/','')}],'mahana'):'<input type="hidden" id="lf-wage" value="mahana">'}
   $('#backendnote').textContent=DB.mode==='firebase'?L('Shared mode: sab phones par wohi data.','Shared mode: same data on all phones.'):L('Test mode: data abhi sirf is phone par hai.','Test mode: data is only on this phone for now.');
+  checkNewNotices();
+  if(!window.__ntBootChecked){window.__ntBootChecked=true;try{if(window.AndroidBridge&&AndroidBridge.pendingOpenAlerts&&AndroidBridge.pendingOpenAlerts())setTimeout(()=>go('alerts'),350)}catch(e){}}
 }
 function myThreads(){if(!meId)return[];return all('threads').filter(t=>t.buyerId===meId||t.sellerId===meId).sort((a,b)=>(b.lastAt||0)-(a.lastAt||0))}
 function unreadTotal(){return myThreads().reduce((n,t)=>n+(t.buyerId===meId?(t.unreadBuyer||0):(t.unreadSeller||0)),0)}
+/* v1.8.9 — mukammal notification system (Shah g, 20 Dec 2026) */
+function myNotices(){if(!meId)return[];return all('notices').filter(n=>n.accountId===meId).sort((a,b)=>b.createdAt-a.createdAt)}
+function unseenNotices(){return myNotices().filter(n=>!n.seen).length}
+function noticeIcon(k){return k==='price_drop'?'🏷':k==='message'?'💬':k==='offer'?'💰':k==='rating_reply'?'↩':k==='idver'||k==='admin_idver'?'🪪':k==='account'?'✅':k==='adlive'?'📢':k==='adrejected'?'❌':k==='rating'?'⭐':k==='shop'||k==='admin_shop'?'🏪':k==='karigar'||k==='admin_karigar'?'🛠️':k==='numayan'||k==='admin_numayan'?'★':k==='referral'?'🎁':k==='admin_account'?'👤':k==='admin_ad'?'📝':k==='admin_report'?'⚠️':'🔔'}
+/* Admin notices (Shah g, 20 Dec 2026): naya account/ad/shop/karigar/ID/Numayan/report
+   par admin ko bhi khabar mile — notices accountId='admin' par likhe jate hain. */
+function adminNotices(){const src=DB.mode==='firebase'?(S.adminNotices||[]):all('notices').filter(n=>n.accountId==='admin');return [...src].sort((a,b)=>b.createdAt-a.createdAt)}
+function unseenAdminNotices(){return adminNotices().filter(n=>!n.seen).length}
+function totalUnseen(){return unseenNotices()+(adminOn?unseenAdminNotices():0)}
+let __admNtUnsub=null;
+function attachAdminNoticeListener(){
+  if(DB.mode!=='firebase'||__admNtUnsub)return;
+  const adb=(typeof fb!=='undefined'&&fb&&fb.adminDb)?fb.adminDb:null;if(!adb)return;
+  __admNtUnsub=adb.collection('notices').where('accountId','==','admin').onSnapshot(snap=>{S.adminNotices=snap.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{});
+}
+async function adminNoticeClick(nid){
+  const n=adminNotices().find(x=>x.id===nid);if(!n)return;
+  if(!n.seen){try{await DB.put('notices',{...n,seen:true},true)}catch(e){}}
+  const tabs={admin_account:'accounts',admin_ad:'posts',admin_shop:'shops',admin_karigar:'karigar',admin_idver:'idver',admin_numayan:'featured',admin_report:'reports'};
+  adminTab=tabs[n.kind]||'accounts';go('admin');
+}
+async function markAdminSeen(){for(const n of adminNotices().filter(x=>!x.seen)){try{await DB.put('notices',{...n,seen:true},true)}catch(e){}}toast(L('Sab alerts parh liye gaye.','All alerts marked as read.','تمام اطلاعات پڑھی ہوئی نشان زد ہو گئیں۔'));render()}
+function renderBell(){const b=$('#bellbtn');if(!b)return;const show=!!me()||adminOn;b.style.display=show?'':'none';if(!show)return;const un=totalUnseen();const bd=$('#bellbadge');bd.style.display=un?'block':'none';bd.textContent=un>99?'99+':un}
+function alertsHtml(){
+  const m=me();let h='';
+  if(adminOn){
+    const alist=adminNotices().slice(0,50);const aun=alist.filter(n=>!n.seen).length;
+    h+='<div class="sec"><div class="sech"><h2>🛡 '+L('Admin alerts','Admin alerts','ایڈمن اطلاعات')+(aun?' ('+aun+')':'')+'</h2>'+(aun?'<span class="more" onclick="runBtn(this,markAdminSeen)">'+T('markSeen')+'</span>':'')+'</div>';
+    if(!alist.length)h+=emptyHtml('🛡',T('noAlerts'),L('Naya account ya ishtehar aane par khabar yahan milegi.','You will be notified here when a new account or ad arrives.','نیا اکاؤنٹ یا اشتہار آنے پر خبر یہاں ملے گی۔'),'','');
+    else h+=alist.map(n=>'<div class="noticerow'+(n.seen?'':' new')+'" onclick="adminNoticeClick(\''+n.id+'\')"><span class="nic">'+noticeIcon(n.kind)+'</span><div class="ntx"><div>'+esc(n.text)+'</div><div class="meta">'+timeAgo(n.createdAt)+'</div></div>'+(n.seen?'':'<span class="ndot"></span>')+'</div>').join('');
+    h+='</div>';
+  }
+  if(!m){if(!adminOn)return '<div class="sec">'+emptyHtml('🔔',T('alerts'),L('Alerts dekhne ke liye pehle login karein.','Log in to see your alerts.','اطلاعات دیکھنے کے لیے پہلے لاگ ان کریں۔'),T('login'),"go('profile')")+'</div>';return h}
+  const list=myNotices().slice(0,50);const un=list.filter(n=>!n.seen).length;
+  h+='<div class="sec"><div class="sech"><h2>🔔 '+T('alerts')+(un?' ('+un+')':'')+'</h2>'+(un?'<span class="more" onclick="runBtn(this,markSeen)">'+T('markSeen')+'</span>':'')+'</div>';
+  if(!list.length)h+=emptyHtml('🔔',T('noAlerts'),L('Nayi khabar yahan nazar aayegi — account manzoori, ishtehar live, comment aur message ki khabar sab yahin milegi.','New updates will appear here — account approval, ad live, comments and messages.','نئی خبر یہاں نظر آئے گی — اکاؤنٹ منظوری، اشتہار لائیو، تبصرے اور پیغام کی خبر سب یہیں ملے گی۔'),'','');
+  else h+=list.map(n=>'<div class="noticerow'+(n.seen?'':' new')+'" onclick="noticeClick(\''+n.id+'\')"><span class="nic">'+noticeIcon(n.kind)+'</span><div class="ntx"><div>'+esc(n.text)+'</div><div class="meta">'+timeAgo(n.createdAt)+'</div></div>'+(n.seen?'':'<span class="ndot"></span>')+'</div>').join('');
+  return h+'</div>';
+}
+/* Live toast: app khuli ho aur naya notice aye to 5 second ka banner.
+   Banner hatne se notice parha hua NAHI hota — bell ka number tab tak
+   rehta hai jab tak member alerts khol kar na dekh le (Shah g, 20 Dec). */
+let __ntStart=Date.now(),__ntMe=null,__ntTimer=null;const __ntShown=new Set();
+let __ntAdmStart=0,__ntAdmWas=false;const __ntShownAdm=new Set();
+function checkNewNotices(){
+  if(meId!==__ntMe){__ntMe=meId;__ntStart=Date.now();__ntShown.clear()}
+  if(adminOn&&!__ntAdmWas){__ntAdmStart=Date.now();__ntShownAdm.clear()}
+  __ntAdmWas=adminOn;
+  if(view==='alerts')return;
+  if(meId){
+    const fresh=myNotices().filter(n=>!n.seen&&n.createdAt>__ntStart&&!__ntShown.has(n.id));
+    if(fresh.length){fresh.forEach(n=>__ntShown.add(n.id));showNoticeToast(fresh[0]);return}
+  }
+  if(adminOn){
+    const afresh=adminNotices().filter(n=>!n.seen&&n.createdAt>__ntAdmStart&&!__ntShownAdm.has(n.id));
+    if(afresh.length){afresh.forEach(n=>__ntShownAdm.add(n.id));showNoticeToast(afresh[0])}
+  }
+}
+function showNoticeToast(n){
+  const t=$('#noticetoast');if(!t)return;
+  $('#nt-ic').textContent=noticeIcon(n.kind);
+  $('#nt-tx').textContent=n.text;
+  t.style.display='block';
+  clearTimeout(__ntTimer);__ntTimer=setTimeout(hideNoticeToast,5000);
+}
+function hideNoticeToast(){const t=$('#noticetoast');if(t)t.style.display='none';clearTimeout(__ntTimer)}
+function noticeToastTap(){hideNoticeToast();go('alerts')}
+/* v1.8.9 APK background notifications: JS login ke baad native ko tokens deta
+   hai; native har ~15 minute Firestore REST se naye notices check karke phone
+   notification dikhata hai (app band ho tab bhi). Web par ye sab chhupa hai. */
+async function pushNoticeAuth(){
+  try{
+    const B=window.AndroidBridge;if(!B||!B.setNoticeAuth)return;
+    if(DB.mode!=='firebase'||!fb||!fb.auth)return;
+    const u=fb.auth.currentUser;
+    if(!u||!meId){if(B.clearNoticeAuth)B.clearNoticeAuth();return}
+    const tr=await u.getIdTokenResult();
+    const payload={accountId:meId,idToken:tr.token,refreshToken:u.refreshToken,expiry:Date.parse(tr.expirationTime),apiKey:FIREBASE_CONFIG.apiKey,projectId:FIREBASE_CONFIG.projectId};
+    const au=fb.adminAuth?fb.adminAuth.currentUser:null;
+    if(au&&adminOn){const atr=await au.getIdTokenResult();payload.adminIdToken=atr.token;payload.adminRefreshToken=au.refreshToken;payload.adminExpiry=Date.parse(atr.expirationTime)}
+    B.setNoticeAuth(JSON.stringify(payload));
+  }catch(e){}
+}
+function noticeBgCardHtml(){
+  const B=window.AndroidBridge;if(!B||!B.noticeBgState||!me())return '';
+  let st={};try{st=JSON.parse(B.noticeBgState())}catch(e){}
+  const on=!!st.enabled,perm=!!st.permission;
+  let btn='';
+  if(!perm)btn='<button class="btn gold" style="width:100%;margin-top:10px" onclick="noticeBgAsk()">'+L('Ijazat dein aur on karein','Allow and turn on','اجازت دیں اور آن کریں')+'</button>';
+  else if(on)btn='<button class="btn ghost" style="width:100%;margin-top:10px" onclick="noticeBgToggle(false)">'+L('Band karein','Turn off','بند کریں')+'</button>';
+  else btn='<button class="btn gold" style="width:100%;margin-top:10px" onclick="noticeBgToggle(true)">'+L('On karein','Turn on','آن کریں')+'</button>';
+  return '<div class="panel" style="margin-top:12px"><h3>🔔 '+L('Phone par khabar paayein','Get alerts on your phone','فون پر خبر پائیں')+'</h3>'
+  +'<div class="note">'+L('App band ho tab bhi nayi khabar (account manzoori, ishtehar live, comment, message) phone par notification ban kar aayegi. Har takreeban 15 minute mein check hota hai.','Even when the app is closed, new updates (account approval, ad live, comments, messages) will arrive as a phone notification. It checks about every 15 minutes.','ایپ بند ہو تب بھی نئی خبر (اکاؤنٹ منظوری، اشتہار لائیو، تبصرہ، پیغام) فون پر اطلاع بن کر آئے گی۔ ہر تقریباً 15 منٹ میں جانچ ہوتی ہے۔')+'</div>'
+  +'<div class="note" style="margin-top:6px"><b>'+(perm?(on?L('✅ On hai.','✅ Turned on.','✅ آن ہے۔'):L('Abhi band hai.','Currently off.','ابھی بند ہے۔')):L('Pehle phone ki ijazat chahiye.','Phone permission is needed first.','پہلے فون کی اجازت چاہیے۔'))+'</b></div>'
+  +btn
+  +'<div class="note" style="margin-top:8px">'+L('Kuch phones par battery saver khabar rok sakta hai. Agar notification na aye to battery setting mein Chashma Bazaar ko ijazat dein:','On some phones the battery saver can block alerts. If notifications do not arrive, allow Chashma Bazaar in battery settings:','کچھ فونز پر بیٹری سیور خبر روک سکتا ہے۔ اگر اطلاع نہ آئے تو بیٹری سیٹنگ میں چشمہ بازار کو اجازت دیں:')+'</div>'
+  +'<button class="btn ghost sm" style="margin-top:6px" onclick="noticeBgBattery()">🔋 '+L('Battery setting kholein','Open battery settings','بیٹری سیٹنگ کھولیں')+'</button></div>';
+}
+function noticeBgAsk(){try{AndroidBridge.requestNoticePermission()}catch(e){}setTimeout(render,700)}
+function noticeBgToggle(on){try{AndroidBridge.setNoticeBgEnabled(on)}catch(e){}render()}
+function noticeBgBattery(){try{AndroidBridge.openBatterySettings()}catch(e){}}
+window.__openAlerts=function(){go('alerts')};
 function renderTabs(){
   const tabs=[['home','⌂',T('home')],['shops','🏪',T('shops')],['sell','+',T('sell')],['inbox','💬',T('inbox')],['profile','👤',T('profile')]];
-  const un=offerBadgeCount();
-  $('#tabbar').innerHTML=tabs.map(t=>'<div class="tab'+(view===t[0]?' on':'')+(t[0]==='sell'?' sell':'')+'" data-view="'+t[0]+'" onclick="go(\''+t[0]+'\')"><span class="ic">'+t[1]+'</span>'+t[2]+(t[0]==='inbox'&&un?'<span class="tabbadge">'+un+'</span>':'')+'</div>').join('');
+  const un=offerBadgeCount();const unN=totalUnseen();
+  $('#tabbar').innerHTML=tabs.map(t=>'<div class="tab'+(view===t[0]?' on':'')+(t[0]==='sell'?' sell':'')+'" data-view="'+t[0]+'" onclick="go(\''+t[0]+'\')"><span class="ic">'+t[1]+'</span>'+t[2]+(t[0]==='inbox'&&un?'<span class="tabbadge">'+un+'</span>':'')+(t[0]==='profile'&&unN?'<span class="tabbadge">'+(unN>99?'99+':unN)+'</span>':'')+'</div>').join('');
 }
 function cardHtml(l,feat){
   const fav=isFav(l.id);
@@ -2159,8 +2296,10 @@ async function submitShop(){
   const name=$('#sh-name').value.trim(),cat=$('#sh-cat').value.trim(),wa=$('#sh-wa').value.trim();
   if(name.length<3||cat.length<2)return toast(L('Dukaan ka naam aur category likhein.','Enter shop name and category.'));
   if(!/^03\d{9}$/.test(wa))return toast(L('Sahi WhatsApp number likhein.','Enter a valid WhatsApp number.'));
-  try{await DB.put('shops',{id:uid(),name,category:cat,area:$('#sh-area').value,whatsapp:wa,desc:$('#sh-desc').value.trim(),photo:shopPhoto||'',requestedBy:meId,status:'pending',createdAt:now()})}
+  const shop={id:uid(),name,category:cat,area:$('#sh-area').value,whatsapp:wa,desc:$('#sh-desc').value.trim(),photo:shopPhoto||'',requestedBy:meId,status:'pending',createdAt:now()};
+  try{await DB.put('shops',shop)}
   catch(e){return toast(saveFailedMsg(e))}
+  try{await notify('admin',shop.id,'admin_shop',L('Nayi dukaan ki darkhwast ayi hai: ','A new shop request has arrived: ','نئی دکان کی درخواست آئی ہے: ')+String(name).slice(0,60))}catch(e){}
   shopPhoto='';toast(L('Dukaan ki darkhwast bhej di gayi.','Shop request sent.'));render();
 }
 </script>
@@ -2237,7 +2376,7 @@ function profileHtml(){
   const myShops=all('shops').filter(sh=>sh.requestedBy===m.id);
   const mr=(icon,label,count,hot,open,inner,onclick)=>'<div class="menurow" onclick="'+onclick+'"><div class="mrhead"><span class="mricon">'+icon+'</span><span class="mrlabel">'+label+'</span><span class="mrcount'+(hot?' hot':'')+'">'+count+'</span><span class="mrchev">'+(open?'▾':'›')+'</span></div>'+(open?'<div style="margin-top:10px" onclick="event.stopPropagation()">'+inner+'</div>':'')+'</div>';
   h+=mr('🔔',T('alerts'),notices.length,unseenN>0,profOpen.alerts,
-    notices.length?notices.map(n=>'<div class="kv" style="cursor:pointer;'+(n.seen?'':'background:#fdf3d0;border-radius:8px;padding:6px')+'" onclick="noticeClick(\''+n.id+'\')"><span>'+(n.kind==='price_drop'?'🏷 ':n.kind==='message'?'💬 ':n.kind==='offer'?'💰 ':n.kind==='rating_reply'?'↩ ':n.kind==='idver'?'🪪 ':'✅ ')+esc(n.text)+'</span></div>').join('')+'<button class="btn ghost sm" style="margin-top:8px" onclick="runBtn(this,markSeen)">'+T('markSeen')+'</button>':emptyHtml('🔔',T('noAlerts'),L('Nayi khabar yahan nazar aayegi.','New updates will appear here.','نئی خبر یہاں نظر آئے گی۔'),'',''),
+    notices.length?notices.map(n=>'<div class="kv" style="cursor:pointer;'+(n.seen?'':'background:#fdf3d0;border-radius:8px;padding:6px')+'" onclick="noticeClick(\''+n.id+'\')"><span>'+noticeIcon(n.kind)+' '+esc(n.text)+'</span></div>').join('')+'<button class="btn ghost sm" style="margin-top:8px" onclick="runBtn(this,markSeen)">'+T('markSeen')+'</button>':emptyHtml('🔔',T('noAlerts'),L('Nayi khabar yahan nazar aayegi.','New updates will appear here.','نئی خبر یہاں نظر آئے گی۔'),'',''),
     "toggleProf('alerts')");
   h+=mr('📣',T('myPosts'),myPosts.length,myExpiredAds().length>0,profOpen.posts,myPostsGrouped(myPosts),"toggleProf('posts')");
   h+=mr('♥',T('favs'),favList.length,false,profOpen.favs,
@@ -2249,7 +2388,7 @@ function profileHtml(){
     "toggleProf('offers')");
   h+=mr('🏪',L('Meri Dukaan','My Shop','میری دکان'),myShops.length,false,false,'',"go('shops')");
   h+='<button class="btn ghost" onclick="openEditProfile()">✎ '+L('Naam / Ilaqa badlein','Edit name / area','نام / علاقہ بدلیں')+'</button>';
-  h+=installCardHTML();h+=menuHtml();
+  h+=installCardHTML();h+=noticeBgCardHtml();h+=menuHtml();
   h+='<button class="btn red" onclick="runBtn(this,doLogout)">'+T('logout')+'</button>';
   h+=adminGateHtml();
   return h;
@@ -2454,17 +2593,21 @@ function karigarFullRow(k){
   return h;
 }
 async function rateKarigar(kid,stars){
+  let ex=null;
   try{
-    const ex=all('karigarRatings').find(r=>r.karigarId===kid&&r.accountId===meId);
+    ex=all('karigarRatings').find(r=>r.karigarId===kid&&r.accountId===meId);
     if(ex){ex.stars=stars;await DB.put('karigarRatings',ex)}else await DB.put('karigarRatings',{id:uid(),karigarId:kid,accountId:meId,stars,comment:'',createdAt:now()});
   }catch(e){return toast(saveFailedMsg(e))}
+  try{const k=byId('karigars',kid);if(k&&k.accountId&&k.accountId!==meId)await notify(k.accountId,'','rating',(ex?L('Aap ki rating update hui hai: ','Your rating was updated: ','آپ کی درجہ بندی اپ ڈیٹ ہوئی ہے: '):L('Aap ko nayi rating mili hai: ','You received a new rating: ','آپ کو نئی درجہ بندی ملی ہے: '))+starsTxt(stars)+' ('+String(k.name||'').slice(0,40)+')')}catch(e){}
   toast(L('Rating ka shukriya!','Thanks for rating!'));openKarigar();
 }
 async function setAvail(v){if(setAvail.busy)return;setAvail.busy=true;try{const k=all('karigars').find(k=>k.accountId===meId);if(k){k.availableToday=v;try{await DB.put('karigars',k)}catch(e){toast(saveFailedMsg(e));openKarigar();return}openKarigar()}}finally{setAvail.busy=false}}
 async function regKarigar(){
   const name=$('#kg-name').value.trim();if(name.length<3)return toast(L('Naam likhein.','Enter name.'));
-  try{await DB.put('karigars',{id:uid(),accountId:meId,name,trade:$('#kg-trade').value,area:$('#kg-area').value,mobile:me().mobile,availableToday:true,status:'pending',createdAt:now()})}
+  const trade=$('#kg-trade').value;
+  try{await DB.put('karigars',{id:uid(),accountId:meId,name,trade,area:$('#kg-area').value,mobile:me().mobile,availableToday:true,status:'pending',createdAt:now()})}
   catch(e){return toast(saveFailedMsg(e))}
+  try{await notify('admin','','admin_karigar',L('Nayi karigar darkhwast ayi hai: ','A new tradesman request has arrived: ','نئی کاریگر درخواست آئی ہے: ')+String(name).slice(0,40)+' ('+String(trade).slice(0,30)+')')}catch(e){}
   toast(L('Darkhwast bhej di gayi — admin approve karega.','Request sent — admin will approve.'));openKarigar();
 }
 function openAelaanat(){
@@ -2502,6 +2645,62 @@ async function joinDonor(){
   toast(L('Shukriya! Naam shamil ho gaya.','Thank you! You are listed.'));openDonors();
 }
 async function leaveDonor(){const d=all('donors').find(d=>d.accountId===meId);if(d){try{await DB.del('donorContacts',d.id)}catch(e){}try{await DB.del('donors',d.id)}catch(e){return toast(saveFailedMsg(e))}}openDonors()}
+</script>
+<script>
+/* WEB version: service worker — "Add to Home screen / Install app" ke liye */
+if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.scope.endsWith('/hamza-apps/'))r.unregister()})}).catch(function(){});window.addEventListener('load',function(){navigator.serviceWorker.register('chashma-bazaar-sw.js',{scope:'chashma-bazaar-app.html'}).catch(function(){})})}
+</script>
+
+<!-- Install prompt: web app khulte hi "App Install Karein" button -->
+<script>
+(function(){
+  if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) return;
+  var deferred = null;
+  var btn = document.createElement('button');
+  btn.textContent = '📲 App Install Karein — Home Screen par lagayein';
+  btn.style.cssText = 'position:fixed;left:12px;right:12px;bottom:96px;z-index:99999;padding:14px 16px;border:none;border-radius:14px;background:#C9A227;color:#1a1200;font-size:16px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer;display:none;font-family:inherit';
+  document.body.appendChild(btn);
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault(); deferred = e; window.__deferredInstall=e; btn.style.display = 'block';
+  });
+  btn.addEventListener('click', function(){
+    if (deferred) { deferred.prompt(); deferred.userChoice.then(function(){ btn.style.display='none'; deferred=null; }); }
+  });
+  window.addEventListener('appinstalled', function(){ btn.style.display='none'; });
+  // iPhone (Safari) ke liye hidayat
+  var ua = navigator.userAgent;
+  if (/iPhone|iPad|iPod/.test(ua) && !window.navigator.standalone) {
+    btn.textContent = '📲 Home Screen par lagayein: neeche Share (⬆) dabayein → "Add to Home Screen"';
+    btn.style.display = 'block';
+    btn.addEventListener('click', function(){ btn.style.display='none'; });
+  }
+})();
+</script>
+<script>
+/* Web update banner: nayi version aane par "Update karein" option dikhayein */
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  function banner(){
+    if(document.getElementById('webupd'))return;
+    var d=document.createElement('div');d.id='webupd';
+    d.style.cssText='position:fixed;left:12px;right:12px;bottom:76px;z-index:99999;background:#0a2547;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.35);font-family:inherit';
+    d.innerHTML='<div style="flex:1;font-size:14px">⬆ Nayi update aa gayi hai</div><button id="webupd-go" style="background:#f5b921;color:#0a2547;border:0;border-radius:10px;padding:9px 14px;font-weight:700">Update karein</button><button id="webupd-x" style="background:transparent;color:#fff;border:0;font-size:18px">✕</button>';
+    document.body.appendChild(d);
+    document.getElementById('webupd-go').onclick=function(){location.reload()};
+    document.getElementById('webupd-x').onclick=function(){d.remove()};
+  }
+  navigator.serviceWorker.getRegistration().then(function(reg){
+    if(!reg)return;
+    reg.update().catch(function(){});
+    setInterval(function(){reg.update().catch(function(){})},1800000);
+    reg.addEventListener('updatefound',function(){
+      var nw=reg.installing;if(!nw)return;
+      nw.addEventListener('statechange',function(){
+        if(nw.state==='installed'&&navigator.serviceWorker.controller)banner();
+      });
+    });
+  }).catch(function(){});
+})();
 </script>
 <script>
 /* ================= ADMIN ================= */
@@ -2625,13 +2824,24 @@ function adminHtml(){
 }
 async function admAccount(id,status){
   const a=byId('accounts',id);if(!a)return;
-  const wasPending=a.status==='pending';a.status=status;
+  const wasPending=a.status==='pending';const prevStatus=a.status;a.status=status;
+  let refRewarded=false;
   if(status==='approved'&&wasPending){
     const approvedCount=all('accounts').filter(x=>x.status==='approved').length;
     if(!a.founding&&approvedCount<=100){a.founding=true;a.featuredCredits=(a.featuredCredits||0)+1}
-    if(a.referredBy&&!a.referralRewarded){const inv=byId('accounts',a.referredBy);if(inv){inv.featuredCredits=(inv.featuredCredits||0)+1;await DB.put('accounts',inv,true)}a.referralRewarded=true}
+    if(a.referredBy&&!a.referralRewarded){const inv=byId('accounts',a.referredBy);if(inv){inv.featuredCredits=(inv.featuredCredits||0)+1;await DB.put('accounts',inv,true);refRewarded=true}a.referralRewarded=true}
   }
-  await DB.put('accounts',a,true);toast('Account: '+status);render();
+  await DB.put('accounts',a,true);toast('Account: '+status);
+  if(prevStatus!==status){
+    try{
+      if(status==='approved'&&wasPending)await notify(id,'','account',L('Mubarak! Aap ka account manzoor ho gaya hai — ab aap ishtehar laga sakte hain.','Congratulations! Your account has been approved — you can now post ads.','مبارک! آپ کا اکاؤنٹ منظور ہو گیا ہے — اب آپ اشتہار لگا سکتے ہیں۔'));
+      else if(status==='approved'&&prevStatus==='suspended')await notify(id,'','account',L('Aap ka account dobara bahal ho gaya hai — aap phir se ishtehar laga sakte hain.','Your account has been restored — you can post ads again.','آپ کا اکاؤنٹ دوبارہ بحال ہو گیا ہے — آپ پھر سے اشتہار لگا سکتے ہیں۔'));
+      else if(status==='rejected')await notify(id,'','account',L('Aap ka account manzoor nahi ho saka. Mazeed maloomat ke liye admin se rabta karein.','Your account could not be approved. Please contact the admin for details.','آپ کا اکاؤنٹ منظور نہیں ہو سکا۔ مزید معلومات کے لیے ایڈمن سے رابطہ کریں۔'));
+      else if(status==='suspended')await notify(id,'','account',L('Aap ka account muattal kar diya gaya hai.','Your account has been suspended.','آپ کا اکاؤنٹ معطل کر دیا گیا ہے۔'));
+      if(refRewarded&&a.referredBy)await notify(a.referredBy,'','referral',L('Mubarak! Aap ke dost ka account manzoor ho gaya — aap ko 1 Bump mila hai.','Congratulations! Your friend\'s account was approved — you received 1 Bump.','مبارک! آپ کے دوست کا اکاؤنٹ منظور ہو گیا — آپ کو 1 Bump ملا ہے۔'));
+    }catch(e){}
+  }
+  render();
 }
 async function admTrusted(id){const a=byId('accounts',id);a.trusted=!a.trusted;await DB.put('accounts',a,true);render()}
 async function admVerified(id,mode){const a=byId('accounts',id);if(!a)return;if(mode)a.verifiedOverride=mode;else delete a.verifiedOverride;await DB.put('accounts',a,true);render()}
@@ -2667,9 +2877,9 @@ async function admDeletePinReset(id){
   toast('Aarzi PIN khatam ho gaya');openAdmPinReset(id);
 }
 async function admCredit(id){const a=byId('accounts',id);a.featuredCredits=(a.featuredCredits||0)+1;await DB.put('accounts',a,true);toast('+1 credit');render()}
-async function admPost(id,status){const l=byId('listings',id);if(!l)return;l.status=status;if(status==='live'){l.dupFlag=false;l.dupOf=null;l.renewedAt=now()}await DB.put('listings',l,true);toast('Post: '+status);render()}
+async function admPost(id,status){const l=byId('listings',id);if(!l)return;const prev=l.status;l.status=status;if(status==='live'){l.dupFlag=false;l.dupOf=null;l.renewedAt=now()}await DB.put('listings',l,true);toast('Post: '+status);if(prev!==status){try{if(status==='live')await notify(l.accountId,id,'adlive',L('Mubarak! Aap ka ishtehar live ho gaya hai: ','Congratulations! Your ad is now live: ','مبارک! آپ کا اشتہار لائیو ہو گیا ہے: ')+nTitle(l));else if(status==='rejected')await notify(l.accountId,id,'adrejected',L('Aap ka ishtehar manzoor nahi hua: ','Your ad was not approved: ','آپ کا اشتہار منظور نہیں ہوا: ')+nTitle(l))}catch(e){}}render()}
 async function admDeletePost(id){if(!confirm('Post delete kar dein?'))return;await DB.del('listings',id,true);render()}
-async function admFeature(id,on){const l=byId('listings',id);l.featured=on;l.featuredUntil=on?now()+86400000*7:null;await DB.put('listings',l,true);render()}
+async function admFeature(id,on){const l=byId('listings',id);if(!l)return;const was=!!l.featured;l.featured=on;l.featuredUntil=on?now()+86400000*7:null;await DB.put('listings',l,true);if(on&&!was){try{await notify(l.accountId,id,'numayan',L('Mubarak! Aap ka ishtehar Numayan ho gaya hai: ','Congratulations! Your ad is now featured: ','مبارک! آپ کا اشتہار نمایاں ہو گیا ہے: ')+nTitle(l))}catch(e){}}render()}
 async function admResolveFeature(id,ok){
   const r=byId('featureRequests',id);if(!r)return;
   if(ok){
@@ -2680,10 +2890,12 @@ async function admResolveFeature(id,ok){
     r.status='rejected';
     if(r.paidVia==='credit'){const a=byId('accounts',r.accountId);if(a){a.featuredCredits=(a.featuredCredits||0)+1;await DB.put('accounts',a,true)}}
   }
-  await DB.put('featureRequests',r,true);render();
+  await DB.put('featureRequests',r,true);
+  try{const l=byId('listings',r.listingId);if(ok)await notify(r.accountId,r.listingId,'numayan',L('Mubarak! Aap ka ishtehar Numayan ho gaya hai: ','Congratulations! Your ad is now featured: ','مبارک! آپ کا اشتہار نمایاں ہو گیا ہے: ')+nTitle(l));else await notify(r.accountId,r.listingId,'numayan',L('Numayan ki darkhwast manzoor nahi hui: ','Your featured request was not approved: ','نمایاں کی درخواست منظور نہیں ہوئی: ')+nTitle(l)+(r.paidVia==='credit'?L(' Aap ka credit wapas mil gaya hai.',' Your credit has been returned.',' آپ کا کریڈٹ واپس مل گیا ہے۔'):''))}catch(e){}
+  render();
 }
 async function admFeatureSettings(){S.settings.feeOn=$('#fs-on').checked;S.settings.fee3=Math.min(10000,Math.max(0,+$('#fs-3').value||100));S.settings.fee7=Math.min(10000,Math.max(0,+$('#fs-7').value||200));S.settings.maxFeatured=Math.min(20,Math.max(1,+$('#fs-max').value||5));await DB.putSettings(S.settings,true);toast('Settings save ho gayin');render()}
-async function admShop(id,status){const s=byId('shops',id);s.status=status;await DB.put('shops',s,true);render()}
+async function admShop(id,status){const s=byId('shops',id);if(!s)return;const prev=s.status;s.status=status;await DB.put('shops',s,true);if(prev!==status&&s.requestedBy){try{if(status==='approved')await notify(s.requestedBy,id,'shop',L('Mubarak! Aap ki dukaan manzoor ho gayi hai: ','Congratulations! Your shop has been approved: ','مبارک! آپ کی دکان منظور ہو گئی ہے: ')+String(s.name||'').slice(0,60));else if(status==='rejected')await notify(s.requestedBy,id,'shop',L('Aap ki dukaan ki darkhwast manzoor nahi hui: ','Your shop request was not approved: ','آپ کی دکان کی درخواست منظور نہیں ہوئی: ')+String(s.name||'').slice(0,60))}catch(e){}}render()}
 async function admDeleteShop(id){await DB.del('shops',id,true);render()}
 async function admAddShop(){const name=$('#as-name').value.trim();if(name.length<3)return toast('Naam likhein');await DB.put('shops',{id:uid(),name,category:$('#as-cat').value.trim(),area:'Chashma Colony',whatsapp:$('#as-wa').value.trim(),desc:'',photo:shopPhoto||'',requestedBy:meId||null,status:'approved',createdAt:now()},true);shopPhoto='';render()}
 async function admSaveTransport(){
@@ -2701,7 +2913,7 @@ async function admPostAnn(){const title=$('#aa-title').value.trim();if(title.len
 async function admAnn(id,status){const a=byId('announcements',id);a.status=status;await DB.put('announcements',a,true);render()}
 async function admPin(id){const a=byId('announcements',id);a.pinned=!a.pinned;await DB.put('announcements',a,true);render()}
 async function admDeleteAnn(id){await DB.del('announcements',id,true);render()}
-async function admKarigar(id,status){const k=byId('karigars',id);k.status=status;await DB.put('karigars',k,true);render()}
+async function admKarigar(id,status){const k=byId('karigars',id);if(!k)return;const prev=k.status;k.status=status;await DB.put('karigars',k,true);if(prev!==status&&k.accountId){try{if(status==='approved')await notify(k.accountId,'','karigar',L('Mubarak! Aap karigar ke tor par manzoor ho gaye hain — ab aap ka naam karigar list mein nazar ayega.','Congratulations! You have been approved as a tradesman — your name now appears in the tradesmen list.','مبارک! آپ کاریگر کے طور پر منظور ہو گئے ہیں — اب آپ کا نام کاریگر فہرست میں نظر آئے گا۔'));else if(status==='rejected')await notify(k.accountId,'','karigar',L('Aap ki karigar darkhwast manzoor nahi hui.','Your tradesman request was not approved.','آپ کی کاریگر درخواست منظور نہیں ہوئی۔'))}catch(e){}}render()}
 async function admDeleteKarigar(id){await DB.del('karigars',id,true);render()}
 async function admDeleteRating(coll,id){await DB.del(coll,id,true);render()}
 async function admDismissReport(id){await DB.del('reports',id,true);render()}
@@ -2991,7 +3203,7 @@ async function sendMsg(){
 }
 async function blockThread(){const t=byId('threads',openThreadId);if(!t)return;const b=[...(t.blockedBy||[])];const i=b.indexOf(meId);if(i>=0)b.splice(i,1);else b.push(meId);try{await DB.put('threads',{...t,blockedBy:b})}catch(e){return toast(saveFailedMsg(e))}renderChatSheet()}
 async function closeThread(){const t=byId('threads',openThreadId);if(!t)return;try{await DB.put('threads',{...t,closed:!t.closed})}catch(e){return toast(saveFailedMsg(e))}renderChatSheet()}
-async function reportThread(){const t=byId('threads',openThreadId);if(!t)return;try{await DB.put('reports',{id:uid(),listingId:t.listingId||'',threadId:t.id,reporterAccountId:meId,reason:'Chat report: '+threadTitle(t),createdAt:now()})}catch(e){return toast(saveFailedMsg(e))}toast(L('Report admin ko bhej di gayi. Shukriya.','Report sent to admin. Thank you.','رپورٹ ایڈمن کو بھیج دی گئی۔ شکریہ۔'))}
+async function reportThread(){const t=byId('threads',openThreadId);if(!t)return;try{await DB.put('reports',{id:uid(),listingId:t.listingId||'',threadId:t.id,reporterAccountId:meId,reason:'Chat report: '+threadTitle(t),createdAt:now()})}catch(e){return toast(saveFailedMsg(e))}try{await notify('admin',t.listingId||'','admin_report',L('Ek chat par report ayi hai: ','A report was filed on a chat: ','ایک چیٹ پر رپورٹ آئی ہے: ')+String(threadTitle(t)).slice(0,60))}catch(e){}toast(L('Report admin ko bhej di gayi. Shukriya.','Report sent to admin. Thank you.','رپورٹ ایڈمن کو بھیج دی گئی۔ شکریہ۔'))}
 async function adminOpenChat(tid){openChat(tid,true)}
 
 /* ================= RATING REPLIES ================= */
@@ -3048,7 +3260,10 @@ async function noticeClick(nid){
   const n=byId('notices',nid);if(!n)return;
   if(!n.seen){try{await DB.put('notices',{...n,seen:true})}catch(e){}}
   if(n.threadId)openChat(n.threadId);
+  else if(n.kind==='shop'&&n.listingId)openShop(n.listingId);
+  else if(n.kind==='karigar'||(n.kind==='rating'&&!n.listingId))openKarigar();
   else if(n.listingId)openListing(n.listingId);
+  else go('profile');
 }
 
 
@@ -3065,63 +3280,7 @@ async function noticeClick(nid){
   const _m=me();
   if(DB.mode==='firebase'&&_m&&!_m.authUid&&!authUser)setTimeout(async()=>{const mm=me();if(!mm||mm.authUid||authUser)return;const pr=await getPinReset(mm.id);if(pr&&!pr.used&&pr.exp>now()){toast(L('Aap ke liye aarzi PIN laga hua hai — Logout kar ke Login par apna number aur aarzi PIN likhein, phir naya PIN rakhein.','A temporary PIN is set for you — log out, then on Login enter your number and the temporary PIN to set a new PIN.','آپ کے لیے عارضی PIN لگا ہوا ہے — لاگ آؤٹ کر کے لاگ ان پر اپنا نمبر اور عارضی PIN لکھیں، پھر نیا PIN رکھیں۔'));return}openMigrationSheet(mm,true)},800);
   // Test hooks (used for automated screenshots; no privileged shortcuts)
-window.CB={go,openListing,openRules,openKarigar,openAelaanat,openDonors,openShop,openChat,startChat,unreadTotal,adminLogin,render,state:()=>S,setView:v=>{view=v;render()},revealAdmin:()=>{adminRevealed=true;go('profile')},fromCache:()=>DB.fromCache,mode:()=>DB.mode,view:()=>view,closeLightbox,openLightbox,setGal,authUser:()=>authUser?{email:authUser.email,uid:authUser.uid}:null,adminOn:()=>adminOn,meId:()=>meId,renewListing,shareListing,isExpiredAd,adDaysLeft,featDaysTxt,daysLeftTxt,myExpiredAds,renewBannerHtml,dismissRenewBanner,openMyExpired,bumpListing,doBump,myBumps,earnedBumps,spentBumps,effTs,toggleDots,dotsMenuHtml,doDeleteListing,deleteListing,dotsId:()=>openDotsId,sellerSoldCount,popSearch,dismissHint,visibleCats,requestFeature,featureSheet,visibleListing,cardHtml,parseOfferMsg,offerState,openOfferSheet,sendOffer,respondOffer,mySellerOffers,myBuyerOffers,offerable,sendThreadText,offerBadgeCount,pendingSellerOffers,quickAsk,prevPriceFor,hasPriceDrop,similarAds,makeShareCard,shareCardNow,downloadShareCard,homePrioArea,shareCardData:()=>shareCardCache,tickerText,renderTicker,tickerNote,admSaveTicker,admTickerDefault,defaultTicker:()=>DEFAULT_TICKER,triText,homeBannerHtml,maintNoteHtml,taglineText,openBannerLink,admSaveBanner,admSaveMaint,admSaveTagline,admSaveCatNames,catName,enhanceDataUrl,setEnhDefault,openPhotoPreview,setPhotoChoice,setDpChoice,setShopChoice,formPhotos:()=>formPhotos,enhDefault:()=>enhDefault,compressPhoto,isVerified,sellerRatingStats,sellerRatingsDedup,admVerified,vBadge,idVerOf,myIdVer,idVerifyHtml,openIdVerifySheet,onIdPhotoPick,compressIdPhoto,submitIdVerify,openIdPhotoView,openIdReject,admIdApprove,admIdReject,stripIdImages,idImgs:()=>({front:idFrontImg,back:idBackImg}),toggleDark,applyDark,isDark:()=>darkMode,maskNum,revealNum,openDawatForm,dawatCardHtml,numRowHtml,revealedNums:()=>[...revealedNums],rateSeller,pickStars,checkUpdate,applyUpdateInfo,updateInfo:()=>updateInfo,updateCardHtml,profileUpdateHtml,dismissUpdateCard,updateDismissedToday,versionCode:()=>CURRENT_VERSION_CODE,versionName:()=>CURRENT_VERSION_NAME};
-})();
-</script>
-<script>
-/* WEB version: service worker — "Add to Home screen / Install app" ke liye */
-if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.scope.endsWith('/hamza-apps/'))r.unregister()})}).catch(function(){});window.addEventListener('load',function(){navigator.serviceWorker.register('chashma-bazaar-sw.js',{scope:'chashma-bazaar-app.html'}).catch(function(){})})}
-</script>
-
-<!-- Install prompt: web app khulte hi "App Install Karein" button -->
-<script>
-(function(){
-  if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) return;
-  var deferred = null;
-  var btn = document.createElement('button');
-  btn.textContent = '📲 App Install Karein — Home Screen par lagayein';
-  btn.style.cssText = 'position:fixed;left:12px;right:12px;bottom:96px;z-index:99999;padding:14px 16px;border:none;border-radius:14px;background:#C9A227;color:#1a1200;font-size:16px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer;display:none;font-family:inherit';
-  document.body.appendChild(btn);
-  window.addEventListener('beforeinstallprompt', function(e){
-    e.preventDefault(); deferred = e; window.__deferredInstall=e; btn.style.display = 'block';
-  });
-  btn.addEventListener('click', function(){
-    if (deferred) { deferred.prompt(); deferred.userChoice.then(function(){ btn.style.display='none'; deferred=null; }); }
-  });
-  window.addEventListener('appinstalled', function(){ btn.style.display='none'; });
-  // iPhone (Safari) ke liye hidayat
-  var ua = navigator.userAgent;
-  if (/iPhone|iPad|iPod/.test(ua) && !window.navigator.standalone) {
-    btn.textContent = '📲 Home Screen par lagayein: neeche Share (⬆) dabayein → "Add to Home Screen"';
-    btn.style.display = 'block';
-    btn.addEventListener('click', function(){ btn.style.display='none'; });
-  }
-})();
-</script>
-<script>
-/* Web update banner: nayi version aane par "Update karein" option dikhayein */
-(function(){
-  if(!('serviceWorker' in navigator))return;
-  function banner(){
-    if(document.getElementById('webupd'))return;
-    var d=document.createElement('div');d.id='webupd';
-    d.style.cssText='position:fixed;left:12px;right:12px;bottom:76px;z-index:99999;background:#0a2547;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.35);font-family:inherit';
-    d.innerHTML='<div style="flex:1;font-size:14px">⬆ Nayi update aa gayi hai</div><button id="webupd-go" style="background:#f5b921;color:#0a2547;border:0;border-radius:10px;padding:9px 14px;font-weight:700">Update karein</button><button id="webupd-x" style="background:transparent;color:#fff;border:0;font-size:18px">✕</button>';
-    document.body.appendChild(d);
-    document.getElementById('webupd-go').onclick=function(){location.reload()};
-    document.getElementById('webupd-x').onclick=function(){d.remove()};
-  }
-  navigator.serviceWorker.getRegistration().then(function(reg){
-    if(!reg)return;
-    reg.update().catch(function(){});
-    setInterval(function(){reg.update().catch(function(){})},1800000);
-    reg.addEventListener('updatefound',function(){
-      var nw=reg.installing;if(!nw)return;
-      nw.addEventListener('statechange',function(){
-        if(nw.state==='installed'&&navigator.serviceWorker.controller)banner();
-      });
-    });
-  }).catch(function(){});
+window.CB={go,openListing,openRules,openKarigar,openAelaanat,openDonors,openShop,openChat,startChat,unreadTotal,adminLogin,render,state:()=>S,setView:v=>{view=v;render()},revealAdmin:()=>{adminRevealed=true;go('profile')},fromCache:()=>DB.fromCache,mode:()=>DB.mode,view:()=>view,closeLightbox,openLightbox,setGal,authUser:()=>authUser?{email:authUser.email,uid:authUser.uid}:null,adminOn:()=>adminOn,meId:()=>meId,renewListing,shareListing,isExpiredAd,adDaysLeft,featDaysTxt,daysLeftTxt,myExpiredAds,renewBannerHtml,dismissRenewBanner,openMyExpired,bumpListing,doBump,myBumps,earnedBumps,spentBumps,effTs,toggleDots,dotsMenuHtml,doDeleteListing,deleteListing,dotsId:()=>openDotsId,sellerSoldCount,popSearch,dismissHint,visibleCats,requestFeature,featureSheet,visibleListing,cardHtml,parseOfferMsg,offerState,openOfferSheet,sendOffer,respondOffer,mySellerOffers,myBuyerOffers,offerable,sendThreadText,offerBadgeCount,pendingSellerOffers,quickAsk,prevPriceFor,hasPriceDrop,similarAds,makeShareCard,shareCardNow,downloadShareCard,homePrioArea,shareCardData:()=>shareCardCache,tickerText,renderTicker,tickerNote,admSaveTicker,admTickerDefault,defaultTicker:()=>DEFAULT_TICKER,triText,homeBannerHtml,maintNoteHtml,taglineText,openBannerLink,admSaveBanner,admSaveMaint,admSaveTagline,admSaveCatNames,catName,enhanceDataUrl,setEnhDefault,openPhotoPreview,setPhotoChoice,setDpChoice,setShopChoice,formPhotos:()=>formPhotos,enhDefault:()=>enhDefault,compressPhoto,isVerified,sellerRatingStats,sellerRatingsDedup,admVerified,vBadge,idVerOf,myIdVer,idVerifyHtml,openIdVerifySheet,onIdPhotoPick,compressIdPhoto,submitIdVerify,openIdPhotoView,openIdReject,admIdApprove,admIdReject,stripIdImages,idImgs:()=>({front:idFrontImg,back:idBackImg}),toggleDark,applyDark,isDark:()=>darkMode,maskNum,revealNum,openDawatForm,dawatCardHtml,numRowHtml,revealedNums:()=>[...revealedNums],rateSeller,pickStars,checkUpdate,applyUpdateInfo,updateInfo:()=>updateInfo,updateCardHtml,profileUpdateHtml,dismissUpdateCard,updateDismissedToday,versionCode:()=>CURRENT_VERSION_CODE,versionName:()=>CURRENT_VERSION_NAME,alertsHtml,myNotices,unseenNotices,noticeIcon,checkNewNotices,noticeClick,markSeen,adminNotices,unseenAdminNotices,totalUnseen,adminNoticeClick,markAdminSeen,notify,doSignup,submitListing,regKarigar,submitShop,reportListing,admAccount,admPost,admShop,admKarigar,admResolveFeature,admFeature,rateKarigar,__ntReset:function(back){__ntStart=Date.now()-(back||0);__ntShown.clear();__ntAdmStart=Date.now()-(back||0);__ntShownAdm.clear()},__setAdmin:function(on){adminOn=!!on;if(adminOn)attachAdminNoticeListener();render()},__setIdImgs:function(f,b){idFrontImg=f;idBackImg=b},setMe,setLang:function(l){lang=l;localStorage.setItem('cb-lang',l);applyLangDir();render()},lang:()=>lang,adminTab:()=>adminTab,noticeBgCardHtml,noticeBgToggle,noticeBgAsk,pushNoticeAuth,closeSheet};
 })();
 
 /* Back par exit card — 20 Dec 2026 */
