@@ -146,6 +146,24 @@ label.fl .req{color:var(--red)}
 .toast{position:fixed;bottom:calc(var(--tabbar-h) + 18px);left:50%;transform:translateX(-50%) translateY(20px);background:var(--g1);color:#fff;padding:12px 18px;border-radius:14px;font-size:13.5px;z-index:120;opacity:0;pointer-events:none;transition:.25s;max-width:88%;text-align:center;line-height:1.5}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 .namoona-tag{display:inline-block;background:#eef3f0;color:var(--mut);border:1px dashed #bcd8cb;font-size:10px;font-weight:700;padding:2px 8px;border-radius:12px}
+
+/* Premium + asal (real) look — 20 Dec 2026 */
+header{background:linear-gradient(165deg,#0a5c40,#043d2c 72%)!important;border-bottom:3px solid var(--gold)}
+.big-card{box-shadow:0 8px 20px rgba(4,61,44,.25);border:1px solid rgba(243,217,164,.35)}
+.big-card .icon{display:inline-flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#c9a227);border:2px solid #f3d9a4;font-size:27px;box-shadow:0 3px 9px rgba(0,0,0,.28)}
+.big-card .t{color:#ffe9a8}
+.job-card,.profile-card{box-shadow:0 5px 16px rgba(90,70,10,.11);border:1px solid #e6dcc0;border-inline-start:4px solid var(--gold)}
+.usool-card{background:linear-gradient(160deg,#fdf6e0,#f7ecd2)!important;border:1.5px solid var(--gold)!important}
+.tab.active .pill{background:#05402c!important;color:#f3d9a4!important;border:1px solid var(--gold)}
+.truststrip{margin:12px 16px 0;background:#fff;border:1px solid #e6dcc0;border-radius:14px;padding:12px 14px;display:flex;gap:11px;align-items:center;box-shadow:0 4px 14px rgba(90,70,10,.08);text-align:start}
+.truststrip .av{flex:none;width:44px;height:44px;border-radius:50%;background:linear-gradient(160deg,#0a5c40,#043d2c);color:#f3d9a4;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;border:2px solid var(--gold)}
+.truststrip .nm{font-weight:800;font-size:14.5px;color:#05402c}
+.truststrip .sm{font-size:12px;color:#6b5a40;line-height:1.55;margin-top:1px}
+.truststrip a.wa{flex:none;background:#22a35a;color:#fff;font-weight:800;font-size:12.5px;padding:9px 13px;border-radius:9px;text-decoration:none}
+.steps3{display:flex;gap:9px;padding:4px 16px 0}
+.step3{flex:1;background:#fff;border:1px solid #e6dcc0;border-radius:12px;padding:11px 8px;text-align:center}
+.step3 b{display:block;width:25px;height:25px;margin:0 auto 6px;border-radius:50%;background:#05402c;color:#f3d9a4;font-size:12.5px;line-height:25px}
+.step3 span{font-size:11px;color:#5b4a33;line-height:1.5;display:block}
 </style></head>
 <body>
 <div class="header">
@@ -373,10 +391,12 @@ function profileCard(p){return '<button class="profile-card" onclick="openProfil
 function homeHTML(){
   const jobs=allJobs();const pros=allProfiles();
   let h='<div class="big-cards"><button class="big-card jobs" onclick="go(\'jobs\')"><div class="icon">🕌</div><div class="t ur-t">نوکریاں</div><div class="d">'+L('Imam, Qari, Muazzin, Mudarris','Imam, Qari, Muazzin, Mudarris','امام، قاری، مؤذن، مدرس')+'</div><span class="count">'+jobs.length+' '+L('jobs','jobs','نوکریاں')+'</span></button><button class="big-card rishte" onclick="go(\'rishte\')"><div class="icon">💍</div><div class="t ur-t">رشتے</div><div class="d">'+L('Ulama o Huffaz ke ba-pardah rishte','Modest matches for Ulama & Huffaz','علماء و حفاظ کے باپردہ رشتے')+'</div><span class="count">'+pros.length+' '+L('profiles','profiles','پروفائل')+'</span></button></div>';
-  h+='<div class="sec"><h2>🕌 '+L('Taaza Jobs','Latest Jobs','تازہ نوکریاں')+'</h2><button onclick="go(\'jobs\')">'+L('Sab dekhein','See all','سب دیکھیں')+(lang==='ur'?' ‹':' ›')+'</button></div><div class="cards">'+(jobs.length?jobs.slice(0,3).map(jobCard).join(''):emptyBox('🕌',L('Abhi koi job nahi hai. Masjid/madrasa nokri shaya karein to yahan nazar aaye gi.','No jobs yet. When a masjid/madrasa posts a job it will appear here.','ابھی کوئی نوکری نہیں ہے۔ مسجد/مدرسہ نوکری شائع کرے تو یہاں نظر آئے گی۔')))+'</div>';
+  h+='<div class="truststrip"><div class="av">H</div><div style="flex:1;min-width:0"><div class="nm">'+L('Admin: Hamza Habib Shah','Admin: Hamza Habib Shah','منتظم: محمد حمزہ حبیب شاہ')+'</div><div class="sm">'+L('Chashma, Mianwali — har job aur profile tasdeeq ke baad shaya hoti hai.','Chashma, Mianwali — every job and profile is published after verification.','چشمہ، میانوالی — ہر نوکری اور پروفائل تصدیق کے بعد شائع ہوتی ہے۔')+'</div></div><a class="wa" href="https://wa.me/'+ADMIN_WHATSAPP+'">WhatsApp</a></div>';
+h+='<div class="sec"><h2>🕌 '+L('Taaza Jobs','Latest Jobs','تازہ نوکریاں')+'</h2><button onclick="go(\'jobs\')">'+L('Sab dekhein','See all','سب دیکھیں')+(lang==='ur'?' ‹':' ›')+'</button></div><div class="cards">'+(jobs.length?jobs.slice(0,3).map(jobCard).join(''):emptyBox('🕌',L('Abhi koi job nahi hai. Masjid/madrasa nokri shaya karein to yahan nazar aaye gi.','No jobs yet. When a masjid/madrasa posts a job it will appear here.','ابھی کوئی نوکری نہیں ہے۔ مسجد/مدرسہ نوکری شائع کرے تو یہاں نظر آئے گی۔')))+'</div>';
   const numPros=pros.filter(p=>p.numayan).slice(0,3);
   h+='<div class="sec"><h2>💍 '+L('Numayan Rishte','Featured Matches','نمایاں رشتے')+'</h2><button onclick="go(\'rishte\')">'+L('Sab dekhein','See all','سب دیکھیں')+(lang==='ur'?' ‹':' ›')+'</button></div><div class="cards">'+(numPros.length?numPros.map(profileCard).join(''):(pros.length?pros.slice(0,3).map(profileCard).join(''):emptyBox('💍',L('Abhi koi profile nahi hai.','No profiles yet.','ابھی کوئی پروفائل نہیں ہے۔'))))+'</div>';
-  h+='<div class="usool-card"><div class="t">ہمارا اصول</div><p>'+L('Har job aur profile pehle admin ki tasdeeq ke baad zahir hoti hai. Kisi ka number kabhi zahir nahi hota — rabta sirf admin aur wali ke zariye. Larkiyon ki photo bilkul nahi.','Every job and profile appears only after admin verification. Phone numbers are never shown — contact is only through admin and wali. No photos of girls, ever.','ہر نوکری اور پروفائل پہلے منتظم کی تصدیق کے بعد شائع ہوتی ہے۔ کسی کا نمبر کبھی ظاہر نہیں ہوتا — رابطہ صرف منتظم اور ولی کے ذریعے۔ لڑکیوں کی تصویر بالکل نہیں۔')+'</p></div>';
+  h+='<div class="sec"><h2>🛡 '+L('Tasdeeq ka tareeqa','How verification works','تصدیق کا طریقہ')+'</h2></div><div class="steps3"><div class="step3"><b>1</b><span>'+L('Account banayein — bilkul muft','Create an account — completely free','اکاؤنٹ بنائیں — بالکل مفت')+'</span></div><div class="step3"><b>2</b><span>'+L('Admin phone par tasdeeq karta hai','Admin verifies by phone','منتظم فون پر تصدیق کرتا ہے')+'</span></div><div class="step3"><b>3</b><span>'+L('Rabta admin aur wali ke zariye','Contact via admin and wali','رابطہ منتظم اور ولی کے ذریعے')+'</span></div></div>';
+h+='<div class="usool-card"><div class="t">ہمارا اصول</div><p>'+L('Har job aur profile pehle admin ki tasdeeq ke baad zahir hoti hai. Kisi ka number kabhi zahir nahi hota — rabta sirf admin aur wali ke zariye. Larkiyon ki photo bilkul nahi.','Every job and profile appears only after admin verification. Phone numbers are never shown — contact is only through admin and wali. No photos of girls, ever.','ہر نوکری اور پروفائل پہلے منتظم کی تصدیق کے بعد شائع ہوتی ہے۔ کسی کا نمبر کبھی ظاہر نہیں ہوتا — رابطہ صرف منتظم اور ولی کے ذریعے۔ لڑکیوں کی تصویر بالکل نہیں۔')+'</p></div>';
   const m=me();
   if(!m)h+='<button class="cta" onclick="openSignup()"><div class="t">'+L('Account banayein','Create account','اکاؤنٹ بنائیں')+'</div><p>'+L('Job dhoondhne, nokri shaya karne ya rishta profile ke liye','For finding a job, posting a job, or a match profile','نوکری ڈھونڈنے، نوکری لگانے یا رشتہ پروفائل کے لیے')+'</p></button>';
   else if(m.type==='committee')h+='<button class="cta cta-green" onclick="openJobForm()"><div class="t">'+L('Nokri shaya karein','Post a job','نوکری شائع کریں')+'</div><p>'+L('Masjid/madrasa ke liye muft','Free for masajid/madaris','مسجد/مدرسے کے لیے مفت')+'</p></button>';
