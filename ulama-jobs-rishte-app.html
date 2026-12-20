@@ -1101,5 +1101,32 @@ if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then
     });
   }).catch(function(){});
 })();
+
+/* Back par exit card — 20 Dec 2026 */
+let __allowExit=false;
+function showExitCard(){
+ openSheet('<div class="sheet-title">🚪 '+L('App band karni hai?','Close the app?','ایپ بند کرنی ہے؟')+'</div>'
+ +'<p class="hint" style="text-align:center">'+L('Aap app se bahir jane wale hain.','You are about to leave the app.','آپ ایپ سے باہر جانے والے ہیں۔')+'</p>'
+ +'<button style="display:block;width:100%;background:#c0392b;color:#fff;border:none;border-radius:11px;padding:13px;font-size:15px;font-weight:800;margin-top:12px" onclick="exitApp()">'+L('Band karein','Close app','بند کریں')+'</button>'
+ +'<button style="display:block;width:100%;background:#eef3f0;color:#05402c;border:1px solid #cfdccf;border-radius:11px;padding:13px;font-size:15px;font-weight:800;margin-top:9px" onclick="closeSheet()">'+L('Rehne dein','Stay','رہنے دیں')+'</button>',true);
+}
+function exitApp(){
+ if(window.AndroidBridge&&AndroidBridge.exitApp){AndroidBridge.exitApp();return}
+ __allowExit=true;history.go(-2);
+}
+function __handleBack(){
+ const m=document.getElementById('modal');
+ if(m&&m.classList.contains('on')){closeSheet();return}
+ if(typeof view!=='undefined'&&view!=='home'){go('home');return}
+ showExitCard();
+}
+try{
+ history.pushState({guard:1},'');
+ window.addEventListener('popstate',function(){
+  if(__allowExit)return;
+  history.pushState({guard:1},'');
+  __handleBack();
+ });
+}catch(e){}
 </script>
 </body></html>
