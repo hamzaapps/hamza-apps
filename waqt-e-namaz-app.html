@@ -2418,7 +2418,7 @@ showLoading('splash');
 setTimeout(function(){hideLoading('splash')},1300);
 detectLocation();
 </script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('waqt-e-namaz-sw.js').catch(function(){})})}</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('waqt-e-namaz-sw.js',{scope:'waqt-e-namaz-app.html'}).catch(function(){})})}</script>
 
 <!-- Install prompt: web app khulte hi "App Install Karein" button -->
 <script>

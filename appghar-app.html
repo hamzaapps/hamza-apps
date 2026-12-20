@@ -1676,7 +1676,7 @@
       showLoader(1300);
       setTimeout(function () { checkForUpdates(false); }, 1800); /* silent check on open */
     </script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('appghar-sw.js').catch(function(){})})}</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('appghar-sw.js',{scope:'appghar-app.html'}).catch(function(){})})}</script>
   
 <!-- Install prompt: web app khulte hi "App Install Karein" button -->
 <script>

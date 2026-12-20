@@ -3058,7 +3058,7 @@ window.CB={go,openListing,openRules,openKarigar,openAelaanat,openDonors,openShop
 </script>
 <script>
 /* WEB version: service worker — "Add to Home screen / Install app" ke liye */
-if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('chashma-bazaar-sw.js').catch(function(){})})}
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('chashma-bazaar-sw.js',{scope:'chashma-bazaar-app.html'}).catch(function(){})})}
 </script>
 
 <!-- Install prompt: web app khulte hi "App Install Karein" button -->

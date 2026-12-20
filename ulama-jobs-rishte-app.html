@@ -1015,7 +1015,7 @@ async function checkUpdate(){
 
 /* ===== Init ===== */
 load();applyLang();render();initFirebase();setTimeout(checkUpdate,2500);
-if('serviceWorker' in navigator){navigator.serviceWorker.register('ulama-jobs-rishte-sw.js').catch(()=>{})}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('ulama-jobs-rishte-sw.js',{scope:'ulama-jobs-rishte-app.html'}).catch(()=>{})}
 </script>
 
 <!-- Install prompt: web app khulte hi "App Install Karein" button -->
