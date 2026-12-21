@@ -407,8 +407,6 @@ body.dark .dotsitem .dnote{color:#A8B8D4}
 .galstage .wm{bottom:8px;font-size:11px;padding:3px 10px}
 #lb-wm{position:absolute;bottom:14px;right:14px;background:rgba(30,58,138,.5);color:rgba(255,255,255,.94);font-size:12px;font-weight:700;letter-spacing:.3px;padding:4px 11px;border-radius:99px;pointer-events:none;z-index:5}
 .sharecardimg{width:100%;border-radius:14px;border:1px solid var(--line);display:block;box-shadow:0 4px 16px rgba(23,35,59,.12)}
-.poplabel{font-size:12px;font-weight:800;color:var(--mut);padding:6px 12px 0}
-.chip.pop{background:#fdf3d0;border-color:#e8cf7a;color:#5c4700}
 /* v1.6: rang-birange category dairay + Naya badge */
 .catcircles{display:flex;gap:2px;overflow-x:auto;padding:8px 8px 6px;scrollbar-width:none}
 .catcircles::-webkit-scrollbar{display:none}
@@ -450,6 +448,10 @@ body.dark .dotsitem .dnote{color:#A8B8D4}
 .warnline{font-size:12.5px;color:#8a6d1a;margin-top:3px;font-weight:700}
 .expline{font-size:12.5px;color:var(--red);margin-top:3px;font-weight:800}
 .soldcount{font-size:12.5px;color:var(--green);font-weight:700;margin-top:3px}
+/* v1.8.17: admin-only presence (online dot + last seen) */
+.presline{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--mut);margin-top:2px;line-height:1.9}
+.presdot{width:9px;height:9px;border-radius:50%;background:#b6bec9;flex:none}
+.presdot.on{background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.18)}
 /* v1.8: news ticker — header ke neeche chalti hui line (note admin panel se badalta hai) */
 .tickerbar{position:sticky;z-index:29;display:flex;align-items:stretch;margin:8px 10px 2px;border-radius:12px;overflow:hidden;background:linear-gradient(90deg,#1E3A8A,#2563EB 55%,#1E3A8A);color:#fff;box-shadow:0 3px 10px rgba(30,58,138,.28)}
 .tickerlabel{flex:0 0 auto;background:linear-gradient(180deg,#eec25e,#d9a521);color:#3a2a00;font-weight:800;font-size:12.5px;display:flex;align-items:center;gap:4px;padding:0 11px;z-index:2;white-space:nowrap}
@@ -545,6 +547,313 @@ body.dark .sellbar{background:linear-gradient(180deg,rgba(11,18,32,0),var(--bg) 
 body.dark .hsearch input{background:var(--card);color:var(--ink)}
 #darkbtn{min-width:42px;width:auto;height:34px;border-radius:999px;padding:0 9px;font-size:15px}
 @media (max-width:420px){#darkbtn{min-width:38px;height:32px;padding:0 8px;font-size:14px}}
+
+/* v1.8.17 animations (Shah g approved 21 Dec 2026 preview):
+   1) ad tap — photo smoothly grows into detail sheet
+   2) active tab — colour + soft glow
+   3) buttons — ripple + press feel
+   4) new screens slide in smoothly
+   5) ads appear one by one (staggered)
+   Light CSS only; disabled under prefers-reduced-motion. */
+@media (prefers-reduced-motion: no-preference){
+  /* 4) screen slide-in (added by go() as .anim-in on #main) */
+  #main.anim-in{animation:cbScr .3s ease both}
+  @keyframes cbScr{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+  body.ur #main.anim-in{animation-name:cbScrR}
+  @keyframes cbScrR{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+  /* 5) staggered ads (only during screen entrance) */
+  #main.anim-in .grid .card,#main.anim-in .featrow .card{animation:cbCard .42s ease both}
+  @keyframes cbCard{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+  #main.anim-in .grid .card:nth-child(2),#main.anim-in .featrow .card:nth-child(2){animation-delay:.04s}
+  #main.anim-in .grid .card:nth-child(3),#main.anim-in .featrow .card:nth-child(3){animation-delay:.08s}
+  #main.anim-in .grid .card:nth-child(4),#main.anim-in .featrow .card:nth-child(4){animation-delay:.12s}
+  #main.anim-in .grid .card:nth-child(5),#main.anim-in .featrow .card:nth-child(5){animation-delay:.16s}
+  #main.anim-in .grid .card:nth-child(6),#main.anim-in .featrow .card:nth-child(6){animation-delay:.2s}
+  #main.anim-in .grid .card:nth-child(7),#main.anim-in .featrow .card:nth-child(7){animation-delay:.24s}
+  #main.anim-in .grid .card:nth-child(8),#main.anim-in .featrow .card:nth-child(8){animation-delay:.28s}
+  #main.anim-in .grid .card:nth-child(n+9),#main.anim-in .featrow .card:nth-child(n+9){animation-delay:.32s}
+  /* 1) ad detail sheet slides up, photo grows in */
+  .modal.on .sheet{animation:cbSheet .32s cubic-bezier(.2,.9,.25,1) both}
+  @keyframes cbSheet{from{opacity:.4;transform:translateY(56px)}to{opacity:1;transform:none}}
+  .modal.on .galstage img.main{animation:cbGrow .5s ease both}
+  .modal.on .galstage .bgblur{animation:cbFade .5s ease both}
+  @keyframes cbGrow{from{opacity:.25;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
+  @keyframes cbFade{from{opacity:0}to{opacity:1}}
+  #lightbox.on{animation:cbFade .25s ease both}
+  /* 2) active tab glow */
+  .tab .ic{transition:transform .2s ease,text-shadow .2s ease}
+  .tab.on .ic{transform:scale(1.16);text-shadow:0 0 9px rgba(201,162,39,.95),0 0 16px rgba(37,99,235,.5)}
+  .tab.sell.on .ic{transform:translateX(-50%) scale(1.07);box-shadow:0 5px 12px rgba(30,58,138,.35),0 0 0 3px rgba(201,162,39,.45),0 0 18px rgba(201,162,39,.55)}
+  .tab{transition:color .2s ease}
+  /* 3) press feel + ripple */
+  .btn,.chip,.hbtn,.card,.pickbtn,.pickopt,.ilaqachip{transition:transform .12s ease}
+  .btn:active,.chip:active,.hbtn:active,.pickbtn:active,.pickopt:active,.ilaqachip:active{transform:scale(.96)}
+  .card:active{transform:scale(.975)}
+  .card .ph img{transition:transform .35s ease}
+  .card:active .ph img{transform:scale(1.06)}
+  .btn{position:relative;overflow:hidden}
+  .cb-ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:cbRip .5s ease-out forwards;pointer-events:none}
+  @keyframes cbRip{to{transform:scale(2.6);opacity:0}}
+}
+@media (prefers-reduced-motion: reduce){
+  .tickertrack{animation:none}
+}
+
+/* v1.8.17 Seller Follow + buyer-facing sold state */
+.folrow{display:flex;align-items:center;gap:8px;margin-top:9px;flex-wrap:wrap}
+.folcount{font-size:12px;color:var(--mut);font-weight:700;line-height:1.6}
+.btn.folbtn{width:auto;margin-top:0;padding:8px 16px;font-size:13.5px}
+.btn.folbtn.on{background:#EFF6FF;color:var(--green);border:1.5px solid var(--green)}
+.folitem{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px;cursor:pointer}
+body.dark .folitem{background:var(--card)}
+.folitem .folmain{flex:1;min-width:0}
+.folitem .folname{font-weight:800;font-size:14.5px;overflow-wrap:break-word}
+.card.soldcard .ph img{filter:grayscale(.55) brightness(.82)}
+.card.soldcard .cb{opacity:.75}
+.modal.on .galstage.soldgal img.main{filter:grayscale(.4) brightness(.85)}
+.soldnote{text-align:center;font-weight:800}
+html{overflow-x:clip} /* screen slide-in se page chaura na ho (sticky mehfooz) */
+
+/* ===== CB_CPLUS Concept C+ Fresh Gradient (Shah g pick 21 Dec 2026) ===== */
+:root{--cp-blue:#1550c8;--cp-sky:#0ea5e9;--cp-green:#16a34a;--cp-navy:#141d38;--cp-gold:#ffd84d;--cp-orange:#ff7a00;--cp-bg:#eef2fb;--cp-mut:#7c8db5;--cp-grad:linear-gradient(128deg,#0b2a6b 0%,#1550c8 34%,#0ea5e9 66%,#16a34a 118%);--cp-grad2:linear-gradient(145deg,#1550c8,#0ea5e9 60%,#16a34a);--cp-sh1:0 8px 20px rgba(20,29,56,.10);--cp-sh2:0 16px 34px rgba(20,29,56,.20)}
+body{background:var(--cp-bg)}
+#app{background:var(--cp-bg)}
+/* ---------- Header: blue→green gradient, glows + dot pattern, curved ---------- */
+header{position:sticky;overflow:hidden;background:var(--cp-grad);border-radius:0 0 34px 34px;padding:16px 16px 20px;box-shadow:0 14px 30px rgba(11,42,107,.28)}
+header::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 88% -10%,rgba(255,255,255,.28),transparent 46%),radial-gradient(circle at -6% 108%,rgba(22,163,74,.5),transparent 44%);pointer-events:none}
+header::after{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.14) 1.1px,transparent 1.2px);background-size:15px 15px;opacity:.5;pointer-events:none}
+.hrow,.t2row,.hsearch{position:relative;z-index:2}
+.logo{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.45);backdrop-filter:blur(6px);box-shadow:0 8px 18px rgba(4,20,60,.35)}
+.htitle .t1{color:#fff;border-bottom:none;text-shadow:none;font-size:23px;font-weight:900;letter-spacing:.2px;padding:0}
+.htitle .t1::before,.htitle .t1::after{content:""}
+.htitle .t1 .goldpart{color:var(--cp-gold)}
+body.ur .htitle .t1{font-size:22px}
+.t2row{padding-inline-start:57px}
+.t2row .t2{color:rgba(255,255,255,.92);font-size:11px;letter-spacing:.6px;text-transform:uppercase;font-weight:700}
+.t2row .t2::before,.t2row .t2::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.55))}
+.t2row .t2::after{background:linear-gradient(90deg,rgba(255,255,255,.55),transparent)}
+body.ur .t2row .t2{text-transform:none;letter-spacing:0;font-size:12px}
+.hbtn{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.45);backdrop-filter:blur(6px);box-shadow:0 4px 12px rgba(4,20,60,.25);border-radius:999px}
+.bellbtn{border-radius:50%}
+.hsearch{margin-top:14px}
+.hsearch input{padding:13px 18px;border-radius:999px;box-shadow:0 14px 30px rgba(11,42,107,.22);font-size:14.5px}
+.hsearch input:focus{outline:2px solid var(--cp-sky);outline-offset:1px}
+.ilaqachip{background:var(--cp-grad2);border:1px solid rgba(255,255,255,.55);color:#fff;box-shadow:0 10px 22px rgba(11,42,107,.35);border-radius:999px}
+.tickerbar{border-radius:16px;background:linear-gradient(90deg,#0b2a6b,#1550c8 55%,#0b2a6b);box-shadow:0 8px 20px rgba(11,42,107,.25)}
+.tickerlabel{background:linear-gradient(135deg,#ffb300,#ff7a00);color:#fff}
+/* ---------- Chips & category icon chips ---------- */
+.chips{gap:8px;padding:10px 2px 6px}
+.chip{padding:9px 14px;background:#fff;border:none;color:#3d4c7c;font-weight:700;font-size:13px;box-shadow:0 3px 10px rgba(20,29,56,.08)}
+.chip.on{background:var(--cp-navy);color:#fff;border:none;box-shadow:0 8px 18px rgba(20,29,56,.28)}
+/* ---------- Category tile grid (OLX-style, C+ palette; Shah g 21 Dec) ---------- */
+/* Compact 5-column tiles (Shah g 21 Dec 18:11: tiles too big) */
+.catgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px 7px;padding:0}
+.cattile{cursor:pointer;text-align:center;-webkit-tap-highlight-color:transparent;min-width:0}
+.cattile .tile{height:54px;border-radius:15px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.75);box-shadow:0 5px 12px rgba(20,29,56,.10),inset 0 1px 0 rgba(255,255,255,.65);position:relative;overflow:hidden;transition:transform .15s}
+.cattile .tile::after{content:"";position:absolute;inset:auto 14% 5px 14%;height:5px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(10,18,40,.18),transparent 70%)}
+.cattile .tile svg{width:33px;height:33px;display:block;filter:drop-shadow(0 3px 4px rgba(10,18,40,.20));position:relative;z-index:1}
+.cattile:active .tile{transform:scale(.94)}
+.cattile .tlab{font-size:10px;font-weight:700;color:var(--cp-navy);margin-top:4px;line-height:1.3;min-height:26px;overflow-wrap:break-word}
+body.ur .cattile .tlab{font-size:11px;line-height:1.7;min-height:28px}
+body.dark .cattile .tlab{color:var(--ink)}
+.catcircles{display:none}
+/* ---------- Sections ---------- */
+main{padding:8px 16px 130px}
+.sec{margin-top:18px}
+.sech{margin-bottom:10px}
+.sech h2{font-size:17.5px;font-weight:900;color:var(--cp-navy)}
+.sech .more{font-size:12.5px;color:var(--cp-blue);font-weight:800}
+/* ---------- Premium featured hero ---------- */
+.cplus-hero{border-radius:26px;overflow:hidden;box-shadow:var(--cp-sh2);background:#fff;position:relative;cursor:pointer}
+.cplus-hero .photo{position:relative;height:176px;background:linear-gradient(135deg,#26355c,#5f759f);display:flex;align-items:center;justify-content:center;font-size:64px;overflow:hidden}
+.cplus-hero .photo img{width:100%;height:100%;object-fit:cover;display:block}
+.cplus-hero .ribbon{position:absolute;top:12px;inset-inline-start:12px;background:linear-gradient(135deg,#ffb300,#ff7a00);color:#fff;font-size:10.5px;font-weight:900;letter-spacing:.8px;padding:5px 11px;border-radius:999px;box-shadow:0 6px 14px rgba(255,122,0,.4);z-index:2}
+.cplus-hero .hheart{position:absolute;top:10px;inset-inline-end:10px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.94);color:#e0245e;display:flex;align-items:center;justify-content:center;font-size:15px;box-shadow:0 3px 8px rgba(0,0,0,.22);z-index:2}
+.cplus-hero .pricebadge{position:absolute;bottom:12px;inset-inline-start:12px;background:rgba(10,18,40,.82);backdrop-filter:blur(4px);color:#fff;font-size:17px;font-weight:900;padding:6px 13px;border-radius:999px;z-index:2}
+.cplus-hero .cb{padding:11px 15px 13px}
+.cplus-hero .title{font-size:15.5px;font-weight:800;color:var(--cp-navy);line-height:1.45}
+.cplus-hero .seller{display:flex;align-items:center;gap:8px;margin-top:8px}
+.cplus-hero .seller .sav{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#1550c8,#16a34a);color:#fff;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;object-fit:cover}
+.cplus-hero .seller .nm{font-size:12.5px;font-weight:800;color:var(--cp-navy)}
+.cplus-hero .seller .st{font-size:11.5px;color:#f59e0b;font-weight:800}
+.cplus-hero .seller .loc{margin-inline-start:auto;font-size:11.5px;color:var(--cp-mut)}
+.featrow{gap:12px;padding:4px 2px 8px}
+/* ---------- Ad cards: photo-first, 2-column ---------- */
+.grid{gap:12px}
+.card{background:#fff;border:none;border-radius:20px;box-shadow:var(--cp-sh1)}
+.card.feat{border:none;width:172px;box-shadow:0 10px 24px rgba(20,29,56,.14)}
+.ph{height:124px;background:radial-gradient(circle at 80% 15%,#dbeafe,transparent 55%),linear-gradient(135deg,#26355c,#7d8fb3)}
+.card.feat .ph{height:118px}
+.ph::after{content:"";position:absolute;inset:auto 0 0 0;height:36px;background:linear-gradient(180deg,transparent,rgba(10,18,40,.20));pointer-events:none}
+.badge{background:linear-gradient(135deg,#ffb300,#ff7a00);color:#fff;top:10px;inset-inline-start:10px;left:auto;padding:5px 10px;font-size:10px;letter-spacing:.5px;box-shadow:0 6px 14px rgba(255,122,0,.35);z-index:2}
+.badge.featdays{top:38px;background:rgba(10,18,40,.82);color:#fff}
+.badge.expired{top:10px;background:#5B6B82;color:#fff}
+.badge.daysleft{top:10px;background:#e08a00;color:#fff}
+.badge.daysleft.below{top:38px}
+.badge.type{top:auto;bottom:8px;inset-inline-start:8px;left:auto;right:auto;background:rgba(10,18,40,.78);backdrop-filter:blur(4px);color:#fff;box-shadow:none}
+.badge.type.want{background:rgba(122,79,181,.9)}.badge.type.free{background:rgba(14,116,144,.9)}.badge.type.rent{background:rgba(179,92,30,.9)}
+.heart{top:8px;bottom:auto;inset-inline-end:8px;right:auto;width:27px;height:27px;background:rgba(255,255,255,.95);border:none;color:#94a3c4;box-shadow:0 3px 8px rgba(0,0,0,.22);z-index:2}
+.heart.on{color:#e0245e}
+.shareic{bottom:8px;inset-inline-end:8px;left:auto;width:27px;height:27px;background:rgba(255,255,255,.95);border:none;color:var(--cp-blue);box-shadow:0 3px 8px rgba(0,0,0,.22);z-index:2}
+.wm{bottom:8px;background:rgba(10,18,40,.45)}
+.card .cb{padding:9px 11px 11px}
+.price{font-size:15.5px;font-weight:900;color:var(--cp-blue)}
+.ct{font-size:13px;font-weight:700;color:var(--cp-navy);line-height:1.35;margin:2px 0 3px}
+body.ur .ct{font-size:14px;line-height:1.9}
+.meta{font-size:11px;color:var(--cp-mut)}
+.sellerline .sname{font-weight:800;color:var(--cp-navy);font-size:12px}
+.nayapill{background:var(--cp-green)}
+.droppill{background:#fef3c7;color:#92400e}
+/* ---------- Glassy floating nav ---------- */
+.tabbar{bottom:calc(14px + env(safe-area-inset-bottom));width:calc(100% - 32px);max-width:448px;background:rgba(255,255,255,.90);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.9);border-radius:999px;box-shadow:0 18px 38px rgba(20,29,56,.22);padding:6px 8px}
+.tab{border-radius:999px;padding:6px 4px 7px;color:var(--cp-mut);font-size:10.5px}
+.tab.on{color:var(--cp-blue);font-weight:900;background:rgba(21,80,200,.12)}
+.tab.on .ic{text-shadow:none;transform:scale(1.08)}
+.tab.sell{color:var(--cp-blue)}
+.tab.sell .ic{top:-27px;width:54px;height:54px;font-size:27px;background:var(--cp-grad2);border:4px solid var(--cp-bg);box-shadow:0 12px 24px rgba(21,80,200,.45)}
+.tab.sell.on .ic{transform:translateX(-50%) scale(1.05);box-shadow:0 12px 24px rgba(21,80,200,.5),0 0 0 3px rgba(14,165,233,.35)}
+footer{padding-bottom:calc(132px + env(safe-area-inset-bottom))}
+footer .appver .vnum{color:var(--cp-blue)}
+/* ---------- Buttons ---------- */
+.btn{border-radius:16px;padding:14px;background:linear-gradient(145deg,#1550c8,#0ea5e9);box-shadow:0 10px 22px rgba(21,80,200,.35);font-size:15px}
+.btn.gold{background:linear-gradient(135deg,#ffb300,#ff7a00);color:#fff;box-shadow:0 10px 22px rgba(255,122,0,.38)}
+.btn.ghost{background:#fff;color:var(--cp-blue);border:1.5px solid #bcd3f7;box-shadow:0 3px 10px rgba(20,29,56,.08)}
+.btn.red{background:linear-gradient(145deg,#dc2626,#b3261e);box-shadow:0 10px 22px rgba(179,38,30,.32)}
+.btn.sm{border-radius:12px;padding:9px 14px;box-shadow:0 5px 14px rgba(21,80,200,.28)}
+.btn.offerbtn{background:#fff;border:2px solid var(--cp-sky);color:var(--cp-blue)}
+.btn.folbtn.on{background:rgba(21,80,200,.10);color:var(--cp-blue);border:1.5px solid var(--cp-blue)}
+/* ---------- Forms ---------- */
+label.fl{color:var(--cp-navy);font-size:13px;margin:14px 0 5px}
+input[type=text],input[type=tel],input[type=number],input[type=password],input[type=email],select,textarea,.pickbtn{border-radius:16px;padding:12px 14px;border:1.5px solid #dbe4f7;background:#fff;box-shadow:0 2px 8px rgba(20,29,56,.05)}
+input:focus,select:focus,textarea:focus,.pickbtn:focus{outline:none;border-color:var(--cp-sky);box-shadow:0 0 0 3px rgba(14,165,233,.18)}
+.pickopt{border-radius:16px;border:1.5px solid #dbe4f7;box-shadow:0 3px 10px rgba(20,29,56,.06)}
+.pickopt.on{border-color:var(--cp-blue);background:rgba(21,80,200,.07);box-shadow:0 0 0 2px rgba(21,80,200,.18)}
+.pickopt b{color:var(--cp-blue)}
+.sellform label.fl{color:var(--cp-blue)}
+.photocard{border:2px dashed var(--cp-sky);background:linear-gradient(150deg,#eff6ff,#ecfdf5);border-radius:20px;padding:24px 14px}
+.photocard .pt{color:var(--cp-blue)}
+.rschip{background:var(--cp-grad2);border-start-start-radius:16px;border-end-start-radius:16px}
+.sellbar{bottom:calc(102px + env(safe-area-inset-bottom));padding:12px 16px 8px;background:linear-gradient(180deg,rgba(238,242,251,0),var(--cp-bg) 32%)}
+.sellbar .btn{border-radius:16px;padding:15px;font-size:16px}
+/* ---------- Panels, rows, notes, pills ---------- */
+.panel{background:#fff;border:1px solid #e7eef8;border-radius:20px;box-shadow:var(--cp-sh1);padding:15px}
+.listrow,.folitem{background:#fff;border:1px solid #e7eef8;border-radius:18px;box-shadow:var(--cp-sh1);padding:11px}
+.note{background:#eff6ff;border:1px solid #bfdbfe;border-radius:16px;color:var(--cp-navy)}
+.note.err{background:#fdecea;border-color:#f3b8b3;color:#7c1d18}
+.note.ok{background:#ecfdf5;border-color:#a7f3d0;color:#065f46}
+.pill{background:rgba(21,80,200,.10);color:var(--cp-blue);padding:3px 10px}
+.pill.gold{background:linear-gradient(135deg,#ffb300,#ff7a00);color:#fff;border:none}
+.pill.pend{background:#fef3c7;color:#92400e}
+.avatar{background:linear-gradient(135deg,#1550c8,#16a34a);color:#fff;border:2px solid #fff;box-shadow:0 4px 12px rgba(20,29,56,.18)}
+.miniav-init{background:linear-gradient(135deg,#1550c8,#16a34a);color:#fff}
+.kv{padding:7px 0}
+.atab{background:#fff;border:none;box-shadow:0 3px 10px rgba(20,29,56,.08);padding:8px 14px;color:#3d4c7c}
+.atab.on{background:var(--cp-navy);color:#fff;box-shadow:0 8px 18px rgba(20,29,56,.28)}
+.hintcard{background:linear-gradient(150deg,#eff6ff,#ecfdf5);border:1.5px solid #bfdbfe;border-radius:20px}
+.hintcard h3{color:var(--cp-blue)}
+.hintstep .hnum{background:var(--cp-grad2)}
+.homebanner{background:linear-gradient(150deg,#eff6ff,#ecfdf5);border:1.5px solid #bfdbfe}
+.homebanner .hb-txt{color:var(--cp-navy)}
+.quickq{background:#fff;border:1.5px solid #bcd3f7;color:var(--cp-blue)}
+.offercard{background:#fff;border:2px solid var(--cp-sky)}
+.offercard .oamt{color:var(--cp-blue)}
+.offerstatus.pend{background:#fef3c7;color:#92400e}
+.offerstatus.ok{background:var(--cp-green)}
+/* ---------- Detail sheet ---------- */
+.sheet{border-radius:28px 28px 0 0;padding:20px 16px 28px;box-shadow:0 -16px 44px rgba(10,18,40,.35)}
+.sheet::before{content:"";display:block;width:46px;height:5px;border-radius:99px;background:#d7e1f0;margin:-6px auto 12px}
+.galstage{height:340px;border-radius:22px;box-shadow:var(--cp-sh2)}
+.galthumbs img{width:64px;height:64px;border-radius:12px}
+.galthumbs img.on{border-color:var(--cp-sky);box-shadow:0 0 0 2px rgba(14,165,233,.35)}
+.sheet .price{font-size:25px!important;color:var(--cp-blue)}
+.sheet .dtitle{font-size:19px!important;font-weight:800;color:var(--cp-navy);line-height:1.5;margin-top:3px}
+body.ur .sheet .dtitle{line-height:1.9}
+.sheet .ddesc{font-size:14.5px;line-height:1.8;color:#26355c;margin-top:9px;white-space:pre-wrap}
+.sellercard{border:1px solid #e7eef8;border-radius:20px;box-shadow:var(--cp-sh1);background:linear-gradient(180deg,#fff,#f7faff);padding:13px}
+.savatar{background:linear-gradient(135deg,#1550c8,#16a34a);border:2.5px solid #fff;color:#fff;box-shadow:0 6px 16px rgba(20,29,56,.22)}
+.actionbar{background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-top:1px solid #e7eef8;border-radius:20px 20px 0 0;box-shadow:0 -10px 28px rgba(20,29,56,.14);padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
+.actionbar .btn{border-radius:16px;padding:15px;font-size:15.5px}
+.numrow{background:#eff6ff;border:1px solid #dbeafe;border-radius:16px}
+.soldnote{border-radius:16px}
+.dotsbtn{box-shadow:0 3px 10px rgba(20,29,56,.10);border:1px solid #e7eef8}
+.dotsmenu{border-radius:18px;border:1px solid #e7eef8;box-shadow:var(--cp-sh2)}
+/* ---------- Profile / shops / admin ---------- */
+.idstrip{position:relative;overflow:hidden;background:var(--cp-grad);border-radius:24px;padding:18px;box-shadow:0 16px 34px rgba(11,42,107,.30)}
+.idstrip::after{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.14) 1.1px,transparent 1.2px);background-size:15px 15px;opacity:.45;pointer-events:none}
+.idstrip>*{position:relative;z-index:1}
+.idavatar{background:rgba(255,255,255,.18);border:2.5px solid rgba(255,255,255,.6);color:#fff;backdrop-filter:blur(4px)}
+.idbadge{border-color:rgba(255,255,255,.65);color:#fff;background:rgba(255,255,255,.14)}
+.creditcard{background:var(--cp-grad2);border:none;color:#fff;border-radius:20px;box-shadow:0 14px 30px rgba(11,42,107,.28)}
+.creditcard .cnum{color:#fff}
+.menurow{background:#fff;border:1px solid #e7eef8;border-radius:18px;box-shadow:var(--cp-sh1);padding:13px}
+.mricon{background:rgba(21,80,200,.10);color:var(--cp-blue)}
+.mrcount{background:rgba(21,80,200,.10);color:var(--cp-blue)}
+.dawatcard{background:var(--cp-grad);border:1px solid rgba(255,255,255,.35);border-radius:22px;box-shadow:0 16px 34px rgba(11,42,107,.30)}
+.dawatcard .btn{box-shadow:0 8px 20px rgba(4,20,60,.30)}
+.updcard{background:var(--cp-grad);border:1px solid rgba(255,255,255,.4);border-radius:22px;box-shadow:0 16px 34px rgba(11,42,107,.32)}
+.upd-ver{background:rgba(10,18,40,.82);color:#fff}
+.upd-btn{background:linear-gradient(135deg,#ffb300,#ff7a00);color:#fff;border-radius:16px}
+.updprofile{border-radius:20px;border:1.5px solid #bfdbfe;background:linear-gradient(160deg,#eff6ff,#fff)}
+.updp-ic{background:var(--cp-grad2)}
+.updprofile.hasupd .updp-ic{background:linear-gradient(135deg,#ffb300,#ff7a00);color:#fff}
+.updp-btn{background:linear-gradient(145deg,#1550c8,#0ea5e9);border-radius:16px}
+.updprofile.hasupd .updp-btn{background:linear-gradient(135deg,#ffb300,#ff7a00);color:#fff}
+.emptycirc{background:linear-gradient(150deg,#eff6ff,#ecfdf5);border:2px solid #bfdbfe}
+.emptybox .btn{border-radius:999px}
+.msg{box-shadow:0 3px 10px rgba(20,29,56,.07)}
+.msg.mine{background:linear-gradient(145deg,#1550c8,#0ea5e9)}
+.threadrow{border-radius:16px;padding:10px 8px}
+.noticerow{border-radius:18px;border:1px solid #e7eef8;box-shadow:var(--cp-sh1)}
+.noticerow.new{background:#eff6ff;border-color:#bfdbfe}
+#toast{bottom:calc(112px + env(safe-area-inset-bottom));background:var(--cp-navy);border-radius:14px;box-shadow:0 12px 30px rgba(10,18,40,.4)}
+#noticetoast{bottom:calc(176px + env(safe-area-inset-bottom));border-radius:18px}
+.searchrow input{border-radius:999px;border:1.5px solid #dbe4f7;box-shadow:0 3px 10px rgba(20,29,56,.06);padding:11px 16px}
+/* ---------- Loading skeleton matches C+ ---------- */
+#loadcard .sk-header{background:var(--cp-grad);border-radius:0 0 34px 34px}
+#loadcard .sk-t1{color:#fff;border-bottom:none;text-shadow:none}
+#loadcard .sk-t1::before,#loadcard .sk-t1::after{content:""}
+#loadcard .sk-t2{color:rgba(255,255,255,.92)}
+#loadcard .sk-t2::before,#loadcard .sk-t2::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.55))}
+#loadcard .sk-t2::after{background:linear-gradient(90deg,rgba(255,255,255,.55),transparent)}
+#loadcard .sk-ilaqa{background:var(--cp-grad2);border:1px solid rgba(255,255,255,.55);color:#fff}
+#loadcard .sk-tabbar{bottom:14px;width:calc(100% - 32px);max-width:448px;border-radius:999px;border:1px solid rgba(255,255,255,.85);box-shadow:0 18px 38px rgba(20,29,56,.22)}
+#loadcard .sk-sell{background:var(--cp-grad2);border:4px solid var(--cp-bg)}
+#loadcard .sk-card{border-radius:20px;border:none;box-shadow:var(--cp-sh1)}
+/* ---------- Dark companions ---------- */
+body.dark{background:var(--bg)}
+body.dark #app{background:var(--bg)}
+body.dark .card,body.dark .cplus-hero,body.dark .panel,body.dark .listrow,body.dark .folitem,body.dark .menurow{background:var(--card)}
+body.dark .card{box-shadow:0 8px 20px rgba(0,0,0,.4)}
+body.dark .sech h2,body.dark .ct,body.dark .sellerline .sname,body.dark .sheet .dtitle,body.dark .cplus-hero .title,body.dark .cplus-hero .seller .nm{color:var(--ink)}
+body.dark .sheet .ddesc{color:var(--ink)}
+body.dark .chip,body.dark .catchip,body.dark .atab{background:var(--card);color:var(--ink)}
+body.dark .chip.on,body.dark .catchip.all,body.dark .atab.on{background:#2563EB;color:#fff}
+body.dark .tabbar{background:rgba(11,18,32,.85);border-color:rgba(255,255,255,.14)}
+body.dark .tab.on{background:rgba(37,99,235,.25);color:#93C5FD}
+body.dark .tab.sell .ic{border-color:#0B1220}
+body.dark .note{background:#172554;border-color:#1E40AF;color:#BFDBFE}
+body.dark .sellercard{background:var(--card)}
+body.dark .actionbar{background:rgba(11,18,32,.92)}
+body.dark .sheet::before{background:#33477A}
+body.dark input[type=text],body.dark input[type=tel],body.dark input[type=number],body.dark input[type=password],body.dark input[type=email],body.dark select,body.dark textarea,body.dark .pickbtn{border-color:var(--line)}
+body.dark .photocard{background:#141E33}
+body.dark .numrow{background:#0B1220}
+body.dark .price,body.dark .sheet .price{color:#93C5FD}
+body.dark .sellbar{background:linear-gradient(180deg,rgba(11,18,32,0),var(--bg) 32%)}
+@media (max-width:380px){.ph{height:112px}.cplus-hero .photo{height:158px}.htitle .t1{font-size:20px}}
+/* C+ fix round: tagline fit, hero seller row, watermark, shop avatar contrast */
+.t2row .t2{font-size:10px;letter-spacing:.3px}
+.t2row .t2::before,.t2row .t2::after{display:none}
+.t2row .t2 .t2txt{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.55}
+.cplus-hero .seller{gap:6px}
+.cplus-hero .seller .st{white-space:nowrap}
+.cplus-hero .seller .loc{font-size:10.5px}
+.cplus-hero .seller .nm{white-space:nowrap}
+.cplus-hero .seller .loc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.cplus-hero .wm{left:auto;inset-inline-end:12px;transform:none;bottom:12px}
+.listrow .avatar{color:#fff!important}
+.idavatar .dpedit{background:linear-gradient(135deg,#ffb300,#ff7a00);color:#fff;border:2px solid #fff}
+
 </style>
 </head>
 <body>
@@ -598,8 +907,8 @@ body.dark .hsearch input{background:var(--card);color:var(--ink)}
 const FIREBASE_CONFIG = {apiKey:"AIzaSyD9Q5Z5dK7zZy1CJKPKLHzP0sqRuTMA0ac",authDomain:"chashma-bazaar.firebaseapp.com",projectId:"chashma-bazaar",storageBucket:"chashma-bazaar.firebasestorage.app",messagingSenderId:"658558218497",appId:"1:658558218497:web:3061ed26bb77976db06b00"}; // Firebase project chashma-bazaar (Spark free, Firestore asia-south1)
 const ADMIN_WHATSAPP = '923442805977';
 const ADMIN_EMAIL = 'hhamzaa644@gmail.com'; // Firebase Auth admin user (password set by owner in Console)
-const CURRENT_VERSION_CODE = 25;
-const CURRENT_VERSION_NAME = '1.8.16'; // v1.8.12 — Har tab ke neeche footer mein app version line "Chashma Bazaar v1.8.12 · Made by Hamza Habib Shah" (version hamesha isi constant se; Shah g, 20 Dec 2026 19:51 PKT) + v1.8.11 — Ad share behtar: image card par seller ka naam + "Web par dekhein · App download karein" patti, caption mein web ad deep-link (#ad=) aur download link dono, deep link se ad seedha khulta hai, APK native image share (Shah g, 20 Dec 2026 19:25 PKT) + v1.8.10
+const CURRENT_VERSION_CODE = 26;
+const CURRENT_VERSION_NAME = '1.8.17'; // v1.8.12 — Har tab ke neeche footer mein app version line "Chashma Bazaar v1.8.12 · Made by Hamza Habib Shah" (version hamesha isi constant se; Shah g, 20 Dec 2026 19:51 PKT) + v1.8.11 — Ad share behtar: image card par seller ka naam + "Web par dekhein · App download karein" patti, caption mein web ad deep-link (#ad=) aur download link dono, deep link se ad seedha khulta hai, APK native image share (Shah g, 20 Dec 2026 19:25 PKT) + v1.8.10
 const _VN189='1.8.9'; // v1.8.5 — Naya neela rang (Royal Blue) poori app mein + neela dukaan icon (Shah g faisla 19 Dec 2026 15:01 PKT) + v1.8.4 — Renew par ad Taza Posts mein sab se oopar bhi aata hai (renewedAt sorting mein shamil; Shah g 19 Dec 2026 14:43 PKT) + v1.8.3 — Apni ad par ⋮ menu (har member: Edit/Bump/Renew/Bik gayi/Delete tasdeeq ke sath; Shah g 19 Dec 2026 14:29 PKT) + Referral Numayan faida 1 din (pehle 3 din; Shah g 19 Dec 2026 14:28 PKT; paid 3/7 din qeematain barqarar) + Bump referral se (referral account manzoor ho to referrer ko 1 Bump; balance earned-spent se ginna jata hai; Shah g faisla 19 Dec 2026 14:27 PKT) + Renew yaad-dihani: 3 din pehle 'X din baqi hain' nishan (sirf malik ko), khatam ad par home banner + Renew button, Meri Posts mein expired ad numayan (Shah g manzoor 19 Dec 2026 14:26 PKT) + v1.8.2 — Verified badge Namoona 1 (classic scalloped neela tick, Meta tarz; Shah g 19 Dec 2026 14:11 PKT) + "Approved member" aur "Founding member" labels aam user se hataye, status sirf admin panel mein (Shah g 19 Dec 2026 14:13 PKT) + v1.8.1 — footer "Made by Hamza Habib Shah" naam gol "+" button ke peeche chhup jata tha; footer ke neeche tabbar jitni jagah de kar theek kiya (Shah g phone screenshot 19 Dec 2026) + v1.8 — WhatsApp share card, milti julti ads, apne ilaqe ke ads pehle, tasveer watermark + news ticker (chalti hui line; Shah g note 5 manzoor 19 Dec 2026 11:11 PKT) + mazboot settings system (home banner, maintenance note, tagline, category names, Numayan rates — baghair update ke tabdeeli; Shah g 19 Dec 2026 11:15 PKT) + tasveer auto-behtari (pehle/baad chunav ke sath; Shah g 19 Dec 2026 11:18 PKT) + Verified badge ID card (CNIC) tasdeeq se — ratings-auto aur report-hold khatm (Shah g 19 Dec 2026 11:47 PKT) + dawat cards (khali karigar/dukaan) + number ek tap ke peeche + raat ka mode dark (Shah g 19 Dec 2026 12:09 PKT) + v1.7 — loading screen par home page ka skeleton (Shah g 19 Dec 2026) + v1.6 — naya design (sabz gol Bech dein button sunehri kinari ke sath, rang-birange category dairay, numayan qeemat, Naya badge, naram card) + Offer (mol tol) feature (Shah g approved 19 Dec 2026) + header Sample 4 khush-khat design — sunehra naam dohri lakeer aur sitaron ke sath, tagline do sunehri lines ke darmiyan (Shah g 19 Dec 2026 12:43 PKT)
 const VERSION_JSON_URL = 'https://drive.google.com/uc?export=download&id=1seWSucC44SOa7gZSMni9SY7yoEQCDwJq'; // Drive version JSON (Hamza Apps Updates folder)
 const APK_FILE_ID = '1WnbizWMi0V7xIM6ktXPW8aBWG0qzkFzY';
@@ -825,7 +1134,18 @@ const CATCOL={
  services:{bg:'#fde0ee',fg:'#db2777',svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 4.2a5 5 0 0 0-4.7 6.9L4 17.5a2.05 2.05 0 1 0 2.9 2.9l6.4-6.4a5 5 0 0 0 6.9-4.7l-3 3-2.4-.6-.6-2.4z"/></svg>'},
  electronics:{bg:'#e2e4fd',fg:'#4f46e5',svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M9 21h6"/></svg>'},
  others:{bg:'#e8edf2',fg:'#64748b',svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4"/><path d="M12 12v8"/></svg>'}};
-function catCircHtml(c){const cc=CATCOL[c.id]||CATCOL.others;return '<div class="catcirc" onclick="goSearch(\''+c.id+'\')"><span class="ccirc" style="background:'+cc.bg+';color:'+cc.fg+'">'+cc.svg+'</span><span class="clab">'+catName(c.id)+'</span></div>'}
+const CATTILE={
+ mobile:{bg:'linear-gradient(150deg,#dbeafe,#eff6ff)',svg:'<svg viewBox="0 0 48 48"><defs><linearGradient id="ctM1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#1550c8"/></linearGradient><linearGradient id="ctM2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b4a6b"/><stop offset="1" stop-color="#141d38"/></linearGradient></defs><rect x="14" y="4" width="20" height="40" rx="5" fill="url(#ctM2)"/><rect x="17" y="8" width="14" height="30" rx="2.5" fill="url(#ctM1)"/><path d="M17 30c5-7 9-9 14-10v18H17z" fill="#ffffff" opacity=".22"/><circle cx="20.5" cy="12" r="1.6" fill="#0b1220"/><rect x="22.5" y="40.4" width="3" height="1.6" rx=".8" fill="#8fa3c8"/></svg>'},
+ vehicle:{bg:'linear-gradient(150deg,#fee2e2,#fff1f2)',svg:'<svg viewBox="0 0 48 48"><defs><linearGradient id="ctV1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8fafc"/><stop offset="1" stop-color="#c3cede"/></linearGradient><linearGradient id="ctV2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#1550c8"/></linearGradient></defs><path d="M11 27l3.4-8.2A3.5 3.5 0 0 1 17.6 16h12.8a3.5 3.5 0 0 1 3.2 2.8L37 27" fill="url(#ctV1)"/><path d="M15.5 24.5l2.2-5.6h12.6l2.2 5.6z" fill="url(#ctV2)"/><rect x="7" y="26" width="34" height="9" rx="3" fill="url(#ctV1)"/><rect x="7" y="30.5" width="34" height="2.2" fill="#94a7c4"/><circle cx="12.5" cy="29.8" r="1.9" fill="#ffd84d"/><circle cx="35.5" cy="29.8" r="1.9" fill="#ffd84d"/><rect x="20" y="29" width="8" height="2.6" rx="1.3" fill="#64748b"/><circle cx="13" cy="37" r="3.6" fill="#1f2937"/><circle cx="35" cy="37" r="3.6" fill="#1f2937"/><circle cx="13" cy="37" r="1.6" fill="#9fb2cc"/><circle cx="35" cy="37" r="1.6" fill="#9fb2cc"/></svg>'},
+ janwar:{bg:'linear-gradient(150deg,#fef3c7,#fffbeb)',svg:'<svg viewBox="0 0 48 48"><defs><linearGradient id="ctJ1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbbf24"/><stop offset="1" stop-color="#d97706"/></linearGradient></defs><path d="M35 14c3-2 6-1.6 7 .6-1.8.3-2.8 1.2-3.6 2.6.9.3 1.7 1 2.1 2.1-1.9-.4-3.4-.2-4.8.7z" fill="#b45309"/><ellipse cx="22" cy="28" rx="12.5" ry="9.5" fill="url(#ctJ1)"/><path d="M15 24c3.5 1 6.5 3.4 8 6.6-3.4.6-7-.6-9.4-3z" fill="#92400e" opacity=".55"/><circle cx="33.5" cy="16.5" r="6" fill="url(#ctJ1)"/><path d="M31 11.2c-.4-2.4 1-4 2.6-4.2.3 1.3 1.2 2.2 2.4 2.6 1.6-.9 3.2-.3 3.9 1.2-1.5.5-2.3 1.4-2.7 2.7z" fill="#dc2626"/><path d="M39.2 16.4l4.6 1.7-4.4 2z" fill="#f59e0b"/><circle cx="35" cy="15.6" r="1.3" fill="#141d38"/><path d="M20 37.5v3.4M27 37.5v3.4" stroke="#b45309" stroke-width="2.2" stroke-linecap="round"/></svg>'},
+ ghar:{bg:'linear-gradient(150deg,#ede9fe,#f5f3ff)',svg:'<svg viewBox="0 0 48 48"><defs><linearGradient id="ctG1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs><path d="M13 26V15a5 5 0 0 1 5-5h12a5 5 0 0 1 5 5v11" fill="url(#ctG1)"/><path d="M8 28.5A3.5 3.5 0 0 1 15 28v2h18v-2a3.5 3.5 0 0 1 7 0V34a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3z" fill="url(#ctG1)"/><rect x="15" y="26.5" width="18" height="5" rx="2.4" fill="#1d4ed8" opacity=".45"/><path d="M13 40l1.6-3h2L18 40M35 40l-1.6-3h-2L30 40" stroke="#b45309" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>'},
+ property:{bg:'linear-gradient(150deg,#dbeafe,#e0f2fe)',svg:'<svg viewBox="0 0 48 48"><defs><linearGradient id="ctP1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fb923c"/><stop offset="1" stop-color="#ea580c"/></linearGradient><linearGradient id="ctP2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff7ed"/><stop offset="1" stop-color="#fed7aa"/></linearGradient></defs><rect x="33" y="12" width="4.6" height="8" fill="#9a3412"/><path d="M24 6L43 21H5z" fill="url(#ctP1)"/><rect x="11" y="20" width="26" height="20" fill="url(#ctP2)"/><rect x="20.5" y="28" width="7" height="12" rx="1" fill="#9a3412"/><rect x="14" y="25" width="4.6" height="4.6" rx="1" fill="#38bdf8"/><rect x="29.4" y="25" width="4.6" height="4.6" rx="1" fill="#38bdf8"/><rect x="9" y="40" width="30" height="2.4" rx="1.2" fill="#cbd5e1"/></svg>'},
+ jobs:{bg:'linear-gradient(150deg,#ccfbf1,#f0fdfa)',svg:'<svg viewBox="0 0 48 48"><defs><linearGradient id="ctB1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b45309"/><stop offset="1" stop-color="#78350f"/></linearGradient></defs><path d="M17 15v-2.4A3.6 3.6 0 0 1 20.6 9h6.8A3.6 3.6 0 0 1 31 12.6V15" fill="none" stroke="#92400e" stroke-width="3"/><rect x="6" y="15" width="36" height="24" rx="4" fill="url(#ctB1)"/><rect x="6" y="24" width="36" height="3" fill="#451a03" opacity=".45"/><rect x="20.5" y="22.4" width="7" height="5.6" rx="1.6" fill="#ffd84d"/><rect x="6" y="15" width="36" height="6" rx="3" fill="#ffffff" opacity=".14"/></svg>'},
+ services:{bg:'linear-gradient(150deg,#fce7f3,#fdf2f8)',svg:'<svg viewBox="0 0 48 48"><defs><linearGradient id="ctS1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbbf24"/><stop offset="1" stop-color="#f97316"/></linearGradient></defs><rect x="6" y="8" width="26" height="11" rx="3" fill="url(#ctS1)"/><path d="M10 19c1.5 2.4 3 2.4 4.4 0 1.4 2.4 2.9 2.4 4.3 0 1.4 2.4 2.9 2.4 4.3 0 1.4 2.4 2.9 2.4 4.3 0" fill="none" stroke="#f97316" stroke-width="2.4" stroke-linecap="round"/><path d="M32 13.5h5a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-9" fill="none" stroke="#64748b" stroke-width="3"/><rect x="24.6" y="25" width="6.8" height="15" rx="3" fill="#334155"/></svg>'},
+ electronics:{bg:'linear-gradient(150deg,#e0e7ff,#eef2ff)',svg:'<svg viewBox="0 0 48 48"><defs><linearGradient id="ctE1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#4f46e5"/></linearGradient></defs><rect x="5" y="10" width="38" height="25" rx="3.5" fill="#141d38"/><rect x="8" y="13" width="32" height="19" rx="2" fill="url(#ctE1)"/><path d="M8 27l9-8 6 5 7-7 10 9v6H8z" fill="#ffffff" opacity=".28"/><circle cx="33" cy="18.5" r="2.4" fill="#ffd84d"/><path d="M24 35v4M16 41h16" stroke="#334155" stroke-width="3" stroke-linecap="round"/></svg>'},
+ others:{bg:'linear-gradient(150deg,#e2e8f0,#f8fafc)',svg:'<svg viewBox="0 0 48 48"><defs><linearGradient id="ctO1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbbf24"/><stop offset="1" stop-color="#d97706"/></linearGradient></defs><path d="M24 6l16 7.5L24 21 8 13.5z" fill="#f59e0b"/><path d="M8 13.5L24 21v20L8 33.5z" fill="url(#ctO1)"/><path d="M40 13.5L24 21v20l16-7.5z" fill="#b45309"/><path d="M24 6l4.5 2.1L24 21l-4.5-12.9z" fill="#92400e" opacity=".5"/></svg>'}
+};
+function catCircHtml(c){const t=CATTILE[c.id]||CATTILE.others;return '<div class="cattile" onclick="goSearch(\''+c.id+'\')"><div class="tile" style="background:'+t.bg+'">'+t.svg+'</div><div class="tlab">'+catName(c.id)+'</div></div>'}
 /* v1.8 settings helpers — yahan is liye ke paintSkeleton/applyLangDir inhein
    script ke shuru mein istemal karte hain. Khaali/off = default text. */
 function triText(o){if(!o||typeof o!=='object')return '';const c=[o[lang],o.ru,o.ur,o.en];for(const x of c){if(typeof x==='string'&&x.trim())return x.trim()}return ''}
@@ -845,11 +1165,11 @@ applyLangDir();
    - LOCAL mode: whole state in localStorage (cb-db-v1).
    - FIREBASE mode: Firestore collections mirror the same collections;
      writes go to Firestore, onSnapshot keeps S in sync. */
-const COLLS=['accounts','listings','shops','karigars','karigarRatings','sellerRatings','announcements','donors','donorContacts','reports','featureRequests','notices','favorites','photoHashes','threads','messages','pinResets','idVerifications'];
+const COLLS=['accounts','listings','shops','karigars','karigarRatings','sellerRatings','announcements','donors','donorContacts','reports','featureRequests','notices','favorites','follows','photoHashes','threads','messages','pinResets','idVerifications'];
 /* Public collections are listened for everyone. Private ones (own
    favorites/notices/requests, admin reports, approved-only donor numbers)
    are queried per signed-in user — Phase 2 rules enforce the same split. */
-const PUB_COLLS=['accounts','listings','shops','karigars','karigarRatings','sellerRatings','announcements','donors'];
+const PUB_COLLS=['accounts','listings','shops','karigars','karigarRatings','sellerRatings','announcements','donors','follows'];
 const PRIV_COLLS=['donorContacts','reports','featureRequests','notices','favorites','photoHashes','threads','messages','idVerifications'];
 let S=null;           // in-memory state {collName:{id:doc}, settings:{}}
 let fb=null;          // firebase handles when active {db, auth}
@@ -993,7 +1313,7 @@ let migAccount=null;    // legacy account in the migration sheet
 let authFlowInFlight=false; // migration/PIN-reset/signup chal raha hai: onAuthChanged darmiyan mein dakhal na de
 const me=()=>meId?byId('accounts',meId):null;
 const isApproved=()=>{const m=me();return m&&m.status==='approved'};
-function setMe(id){meId=id;if(id)localStorage.setItem('cb-me',id);else localStorage.removeItem('cb-me');DB.syncPrivate()}
+function setMe(id){meId=id;if(id)localStorage.setItem('cb-me',id);else localStorage.removeItem('cb-me');DB.syncPrivate();if(id)heartbeat(true)}
 function authEmail(mobile){return mobile+'@chashmabazaar.app'}
 function authEmailFor(acc){return (acc&&acc.authEmail)||authEmail(acc.mobile)}
 function mobileFromAuthEmail(email){const m=/^(03\d{9})(\.r[a-z0-9]+)?@chashmabazaar\.app$/.exec(email||'');return m?m[1]:null}
@@ -1193,6 +1513,18 @@ function renewBannerHtml(){
 function featDaysLeft(l){if(!isFeatured(l))return 0;return Math.max(1,Math.ceil((l.featuredUntil-now())/86400000))}
 function featDaysTxt(l){const d=featDaysLeft(l);if(!d)return '';return d<=1?L('Aakhri din','Last day','آخری دن'):d+' '+L('din baqi','days left','دن باقی')}
 function sellerSoldCount(id){return all('listings').filter(l=>l.accountId===id&&l.status==='sold').length}
+/* v1.8.17 — online presence: logged-in member ka lastSeen heartbeat
+   (har ~60s + app dobara khulne par). Online = lastSeen 2 minute ke
+   andar. Ye sirf admin panel mein nazar aata hai — aam members ko
+   kahin nahi dikhta (Shah g 21 Dec 2026). */
+const ONLINE_MS=120000;
+function isOnline(a){return !!(a&&a.lastSeen&&(now()-a.lastSeen)<ONLINE_MS)}
+function agoTxt(ts){const s=Math.max(0,Math.floor((now()-ts)/1000));if(s<60)return L('abhi','just now','ابھی');const m=Math.floor(s/60);if(m<60)return m+' '+L('minute pehle','min ago','منٹ پہلے');const hh=Math.floor(m/60);if(hh<24)return hh+' '+L('ghante pehle','hrs ago','گھنٹے پہلے');const d=Math.floor(hh/24);if(d<30)return d+' '+L('din pehle','days ago','دن پہلے');return new Date(ts).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}
+function presenceTxt(a){if(isOnline(a))return L('Abhi online hai','Online now','ابھی آن لائن ہے');if(!a||!a.lastSeen)return L('Abhi tak online nahi aaya','Not seen yet','ابھی تک آن لائن نہیں آیا');return L('Aakhri dafa ','Last seen ','آخری دفعہ ')+agoTxt(a.lastSeen)}
+function memberAdsCount(id){return all('listings').filter(l=>l.accountId===id&&l.status!=='rejected').length}
+function totalSoldCount(){return all('listings').filter(l=>l.status==='sold').length}
+let __hbLast=0;
+async function heartbeat(force){if(!meId)return;const t=now();if(!force&&t-__hbLast<55000)return;__hbLast=t;const a=S.accounts[meId];if(a)a.lastSeen=t;try{if(DB.mode==='firebase'){if(!navigator.onLine||!fb||!fb.db||!authUser)return;await fb.db.collection('accounts').doc(meId).update({lastSeen:t})}else DB.saveLocal()}catch(e){/* heartbeat khamoshi se — member ko kabhi tang nahi karna */}}
 function soldCountTxt(n){return n+' '+L(n===1?'ad bik gayi':'ads bik gayein',n===1?'ad sold':'ads sold',n===1?'اشتہار بک گیا':'اشتہارات بک گئے')}
 function visibleCats(){const hj=all('listings').some(l=>l.category==='jobs'&&visibleListing(l));return CATS.filter(c=>c.id!=='jobs'||hj)}
 function visibleListing(l){const s=sellerOf(l);return l.status==='live'&&s&&s.status!=='suspended'&&!isExpiredAd(l)}
@@ -1408,6 +1740,8 @@ async function deleteMyAccountData(btn){
       await fsDelQuery(C('donorContacts').where('accountId','==',myId));
       await fsDelQuery(C('donors').where('accountId','==',myId));
       await fsDelQuery(C('favorites').where('accountId','==',myId));
+      await fsDelQuery(C('follows').where('accountId','==',myId));
+      await fsDelQuery(C('follows').where('sellerId','==',myId));
       await fsDelQuery(C('notices').where('accountId','==',myId));
       await fsDelQuery(C('featureRequests').where('accountId','==',myId));
       await fsDelQuery(C('reports').where('reporterAccountId','==',myId));
@@ -1436,6 +1770,7 @@ async function deleteMyAccountData(btn){
     delWhere('donorContacts',d=>d.accountId===myId);
     delWhere('donors',d=>d.accountId===myId);
     delWhere('favorites',f=>f.accountId===myId);
+    delWhere('follows',f=>f.accountId===myId||f.sellerId===myId);
     delWhere('notices',n=>n.accountId===myId);
     delWhere('featureRequests',f=>f.accountId===myId);
     delWhere('reports',r=>r.reporterAccountId===myId);
@@ -1471,6 +1806,83 @@ function myFavs(){if(!meId)return[];return all('favorites').filter(f=>f.accountI
 function isFav(lid){return myFavs().some(f=>f.listingId===lid)}
 async function notify(accountId,listingId,kind,text,threadId){if(accountId===meId)return;const n={id:uid(),accountId,listingId,kind,text,threadId:threadId||'',seen:false,createdAt:now()};await DB.put('notices',n,adminOn&&!meId)}
 async function notifyFavoriters(listing,kind,text){for(const f of all('favorites').filter(f=>f.listingId===listing.id)){if(f.accountId!==listing.accountId)await notify(f.accountId,listing.id,kind,text)}}
+/* v1.8.17 Seller Follow (Shah g approved 21 Dec 2026):
+   follows collection {id:'f_<follower>_<seller>', accountId, sellerId,
+   createdAt, lastAdTs}. Public read (counts), own-write only (rules).
+   New-ad alert: follower-side detection on render — followed sellers'
+   live ads newer than the follow watermark create ONE notice each
+   (dedupe by listingId), capped per check so it can never spam. */
+function followIdOf(follower,seller){return 'f_'+follower+'_'+seller}
+function myFollows(){if(!meId)return[];return all('follows').filter(f=>f.accountId===meId)}
+function isFollowing(sellerId){return !!meId&&myFollows().some(f=>f.sellerId===sellerId)}
+function followerCount(sellerId){return all('follows').filter(f=>f.sellerId===sellerId).length}
+function followCountTxt(sellerId){const n=followerCount(sellerId);if(!n)return L('Abhi koi follower nahi','No followers yet','ابھی کوئی فالوور نہیں');return '👥 '+n+' '+L('log follow karte hain','people follow','لوگ فالو کرتے ہیں')}
+function followBtnHtml(sellerId){
+  if(!sellerId||sellerId===meId)return '';
+  const on=isFollowing(sellerId);
+  return '<button class="btn folbtn'+(on?' on':'')+'" onclick="runBtn(this,()=>toggleFollow(\''+sellerId+'\'))">'+(on?'✓ '+L('Following','Following','فالو کر رہے ہیں'):'＋ '+L('Follow karein','Follow','فالو کریں'))+'</button>';
+}
+function followRowHtml(sellerId){
+  if(!sellerId)return '';
+  return '<div class="folrow"><span class="folcount">'+followCountTxt(sellerId)+'</span>'+followBtnHtml(sellerId)+'</div>';
+}
+async function toggleFollow(sellerId){
+  if(toggleFollow.busy)return;toggleFollow.busy=true;
+  try{await toggleFollowInner(sellerId)}finally{toggleFollow.busy=false}
+}
+async function toggleFollowInner(sellerId){
+  if(!meId)return toast(T('loginFirst'));
+  if(sellerId===meId)return;
+  try{
+    const ex=myFollows().find(f=>f.sellerId===sellerId);
+    if(ex){await DB.del('follows',ex.id);toast(L('Follow khatam kar diya.','Unfollowed.','فالو ختم کر دیا۔'))}
+    else{await DB.put('follows',{id:followIdOf(meId,sellerId),accountId:meId,sellerId:sellerId,createdAt:now(),lastAdTs:now()});toast(L('Ab aap in ke naye ishtehar ki khabar payenge.','You will now get alerts for their new ads.','اب آپ کو ان کے نئے اشتہارات کی خبر ملے گی۔'))}
+  }catch(e){return toast(saveFailedMsg(e))}
+  render();
+  const fc=window.__folSheet;
+  if(fc&&$('#modal').classList.contains('on')){if(fc.t==='ad')openListing(fc.id);else if(fc.t==='shop')openShop(fc.id);else if(fc.t==='seller')openSellerAds(fc.id)}
+}
+function openSellerAds(sellerId){
+  const s=byId('accounts',sellerId);if(!s)return;
+  window.__folSheet={t:'seller',id:sellerId};
+  const ads=all('listings').filter(l=>l.accountId===sellerId&&visibleListing(l)).sort((a,b)=>b.createdAt-a.createdAt);
+  const shop=shopOfSeller(sellerId);
+  let h='<span class="x" onclick="closeSheet()">×</span><div class="panel" style="text-align:center">'+avHtml(s,'avatar')+'<h3 style="margin-top:6px">'+esc(s.name)+vBadge(s.id,22)+'</h3><div class="meta"><bdi>'+esc(s.area)+'</bdi></div>'+(sellerSoldCount(sellerId)?'<div class="soldcount">✅ '+soldCountTxt(sellerSoldCount(sellerId))+'</div>':'')+followRowHtml(sellerId)+(shop?'<div style="margin-top:8px"><button class="btn sm ghost" onclick="openShop(\''+shop.id+'\')">🏪 '+T('dukaan')+': '+esc(shop.name)+'</button></div>':'')+'</div>';
+  h+='<div class="sec"><div class="sech"><h2>'+esc(s.name)+L(' ke ishtehar',' — ads',' کے اشتہارات')+' ('+ads.length+')</h2></div>'+(ads.length?'<div class="grid">'+ads.map(l=>cardHtml(l)).join('')+'</div>':'<div class="empty">'+T('noPosts')+'</div>')+'</div>';
+  openSheet(h);
+}
+function followedSellersHtml(){
+  const list=myFollows().map(f=>({f:f,s:byId('accounts',f.sellerId)})).filter(x=>x.s).sort((a,b)=>String(a.s.name).localeCompare(String(b.s.name)));
+  if(!list.length)return emptyHtml('👥',L('Abhi kisi bechne wale ko follow nahi kiya','You are not following any seller yet','ابھی کسی بیچنے والے کو فالو نہیں کیا'),L('Kisi ad par bechne wale ke card mein "Follow karein" dabayein — un ke naye ishtehar ki khabar yahan milegi.','Tap "Follow" on a seller card in any ad — you will get alerts for their new ads.','کسی اشتہار پر بیچنے والے کے کارڈ میں "فالو کریں" دبائیں — ان کے نئے اشتہارات کی خبر ملے گی۔'),L('Ads dekhein','Browse ads','اشتہارات دیکھیں'),"go('home')");
+  return list.map(x=>'<div class="folitem" onclick="openSellerAds(\''+x.s.id+'\')">'+avHtml(x.s,'avatar')+'<div class="folmain"><div class="folname">'+esc(x.s.name)+vBadge(x.s.id,16)+'</div><div class="meta"><bdi>'+esc(x.s.area)+'</bdi> · '+followCountTxt(x.s.id)+'</div></div><button class="btn sm ghost" onclick="event.stopPropagation();runBtn(this,()=>toggleFollow(\''+x.s.id+'\'))">'+L('Unfollow','Unfollow','ان فالو')+'</button></div>').join('');
+}
+let __folBusy=false,__folLast=0;
+async function checkFollowAds(){
+  if(__folBusy||!meId)return;
+  const t=now();if(t-__folLast<15000)return;__folLast=t;
+  const follows=myFollows();if(!follows.length)return;
+  __folBusy=true;
+  try{
+    const seen=new Set(myNotices().filter(n=>n.kind==='followad').map(n=>n.listingId));
+    let made=0;
+    for(const f of follows){
+      const wm=Math.max(f.lastAdTs||0,f.createdAt||0);
+      const fresh=all('listings').filter(l=>l.accountId===f.sellerId&&l.status==='live'&&visibleListing(l)&&Math.max(l.createdAt||0,l.renewedAt||0)>wm&&!seen.has(l.id)).sort((a,b)=>Math.max(b.createdAt||0,b.renewedAt||0)-Math.max(a.createdAt||0,a.renewedAt||0));
+      if(!fresh.length)continue;
+      const seller=byId('accounts',f.sellerId);
+      let okAll=true;
+      for(const l of fresh.slice(0,5)){
+        const txt=L('Aap ke pasandeeda bechne wale ','Your followed seller ','آپ کے پسندیدہ بیچنے والے ')+(seller?seller.name:'')+L(' ne naya ishtehar lagaya: ',' posted a new ad: ',' نے نیا اشتہار لگایا: ')+l.title;
+        try{await DB.put('notices',{id:uid(),accountId:meId,listingId:l.id,kind:'followad',text:txt,threadId:'',seen:false,createdAt:now()});made++}catch(e){okAll=false}
+      }
+      /* watermark sirf tab aage barhe jab notices save ho gaye hon —
+         warna agli jaanch par dobara koshish hogi (dedupe duplicate rokta hai) */
+      if(okAll){const newWm=Math.max(...fresh.map(l=>Math.max(l.createdAt||0,l.renewedAt||0)));try{await DB.put('follows',{...f,lastAdTs:newWm})}catch(e){}}
+    }
+    if(made)render();
+  }catch(e){}finally{__folBusy=false}
+}
+
 function nTitle(l){return (l&&l.title?String(l.title):'').slice(0,80)}
 function starsTxt(n){n=Math.max(1,Math.min(5,n||0));return '★'.repeat(n)+' ('+n+'/5)'}
 
@@ -1931,7 +2343,8 @@ function dotsMenuHtml(l,ctx){
     const canRenew=expd||dl<=3;
     h+=it('🔄',L('Renew karein','Renew','Renew کریں')+'<span class="dnote">'+(canRenew?L('30 din aur chalega, ad oopar aayega','Runs 30 more days, moves to top','30 دن اور چلے گا، اشتہار اوپر آئے گا'):daysLeftTxt(dl))+'</span>',canRenew?close+"runBtn(this,()=>renewListing('"+l.id+"'))":"toast(L('Renew ad khatam honay par hoga — abhi "+dl+" din baqi hain.','Renewal happens when the ad expires — "+dl+" days still left.','Renew اشتہار ختم ہونے پر ہوگا — ابھی "+dl+" دن باقی ہیں۔'))",canRenew?'':'off');
   }
-  if(l.status==='live'&&!expd)h+=it('✅',L('Bik gayi mark karein','Mark as sold','بک گئی نشان لگائیں'),close+"runBtn(this,()=>markSold('"+l.id+"'))");
+  if(l.status==='live'&&!expd)h+=it('✅',L('Soda ho gaya','Mark as sold','سودا ہو گیا'),close+"runBtn(this,()=>markSold('"+l.id+"'))");
+  if(l.status==='sold')h+=it('↩',L('Dobara dastiyab karein','Mark available again','دوبارہ دستیاب کریں')+'<span class="dnote">'+L('Ad dobara live ho jayega, 30 din ki nayi miyad ke sath','Your ad goes live again with a fresh 30 days','اشتہار دوبارہ لائیو ہو جائے گا، 30 دن کی نئی مدت کے ساتھ')+'</span>',close+"runBtn(this,()=>markAvailable('"+l.id+"'))");
   h+=it('🗑️',L('Delete Ad','Delete Ad','اشتہار حذف کریں'),close+"deleteListing('"+l.id+"')",'danger');
   return h+'</div>';
 }
@@ -1940,7 +2353,12 @@ function deleteListing(id){
   openSheet('<span class="x" onclick="closeSheet()">×</span><h3>🗑️ '+L('Ad delete karein?','Delete this ad?','اشتہار حذف کریں؟')+'</h3><div class="note err">'+L('Kya aap waqai ye ad delete karna chahte hain? Ye wapas nahi aayega.','Are you sure you want to delete this ad? This cannot be undone.','کیا آپ واقعی یہ اشتہار حذف کرنا چاہتے ہیں؟ یہ واپس نہیں آئے گا۔')+'<br><b>'+esc(l.title)+'</b></div><div class="rowbtns"><button class="btn red" onclick="runBtn(this,()=>doDeleteListing(\''+id+'\'))">'+L('Haan, delete karein','Yes, delete','ہاں، حذف کریں')+'</button><button class="btn ghost" onclick="closeSheet()">'+L('Nahi','No','نہیں')+'</button></div>');
 }
 async function doDeleteListing(id){try{await DB.del('listings',id)}catch(e){return toast(saveFailedMsg(e))}openDotsId=null;closeSheet();toast(L('Post delete ho gayi.','Post deleted.','پوسٹ حذف ہو گئی۔'));render()}
-async function markSold(id){const l=byId('listings',id);if(!l)return;const pendT=all('threads').filter(t=>t.listingId===id&&offerState(t)&&offerState(t).status==='pending');l.status='sold';/* featured ko haath nahi lagana — Phase 2 rules mein featured sirf admin ka hai; sold ad waisay hi nazar nahi aata */try{await DB.put('listings',l)}catch(e){return toast(saveFailedMsg(e))}try{await notifyFavoriters(l,'sold',L('Ye post bik gayi: ','This item is sold: ')+l.title)}catch(e){}try{for(const t of pendT)await notify(t.buyerId,id,'offer',L('Ad bik gaya: ','Ad sold: ','اشتہار بک گیا: ')+l.title,t.id)}catch(e){}toast(T('sold'));render()}
+async function markSold(id){const l=byId('listings',id);if(!l)return;const pendT=all('threads').filter(t=>t.listingId===id&&offerState(t)&&offerState(t).status==='pending');l.status='sold';l.soldAt=now();/* featured ko haath nahi lagana — Phase 2 rules mein featured sirf admin ka hai; sold ad waisay hi nazar nahi aata */try{await DB.put('listings',l)}catch(e){return toast(saveFailedMsg(e))}try{await notifyFavoriters(l,'sold',L('Ye post bik gayi: ','This item is sold: ')+l.title)}catch(e){}try{for(const t of pendT)await notify(t.buyerId,id,'offer',L('Ad bik gaya: ','Ad sold: ','اشتہار بک گیا: ')+l.title,t.id)}catch(e){}toast(T('sold'));render()}
+/* v1.8.17 — soda wapas: ad dobara live, soldAt saaf, 30 din ki nayi
+   miyad (renewedAt=now). Phase-5 rules owner ko sold->live ki ijazat
+   dete hain; rules publish se pehle non-trusted member ko save
+   fail ka saaf message milega, ad sold hi rahega. */
+async function markAvailable(id){const l=byId('listings',id);if(!l)return;l.status='live';delete l.soldAt;l.renewedAt=now();try{await DB.put('listings',l)}catch(e){return toast(saveFailedMsg(e))}toast(L('Ad dobara dastiyab ho gaya — 30 din ki nayi miyad mil gayi.','Your ad is available again — fresh 30 days.','اشتہار دوبارہ دستیاب ہو گیا — 30 دن کی نئی مدت مل گئی۔'));render()}
 async function toggleFav(id){
   if(toggleFav.busy)return;toggleFav.busy=true;
   try{await toggleFavInner(id)}finally{toggleFav.busy=false}
@@ -2193,8 +2611,8 @@ async function requestFeature(listingId,days){
 </script>
 <script>
 /* ================= UI / ROUTING ================= */
-let view='home';let selType='sell';let homeArea=localStorage.getItem('cb-area')||'all';let searchState={q:'',cat:'all',area:'all',type:'all',sort:'new',min:'',max:''};let karigarFilter={trade:'all',area:'all'};let adminTab='accounts';let authMode='login';
-function go(v){view=v;if(v==='sell'&&!editId){formPhotos=[];selType='sell'}if(v==='search')searchState.area=homeArea;window.scrollTo(0,0);render()}
+let view='home';let selType='sell';let homeArea=localStorage.getItem('cb-area')||'all';let searchState={q:'',cat:'all',area:'all',type:'all',sort:'new',min:'',max:''};let karigarFilter={trade:'all',area:'all'};let adminTab='accounts';let adminMemberQ='';let authMode='login';
+function go(v){view=v;if(v==='sell'&&!editId){formPhotos=[];selType='sell'}if(v==='search')searchState.area=homeArea;window.scrollTo(0,0);render();if(window.cbAnimIn)cbAnimIn()}
 function goSearch(cat){searchState.cat=cat||'all';go('search')}
 /* v1.8 news ticker: settings.tickerNote {ru,ur,en} admin-editable;
    field na ho to DEFAULT_TICKER (Shah g manzoor note 5); teenon khaali = ticker band. */
@@ -2210,7 +2628,7 @@ function openBannerLink(){const b=S&&S.settings?S.settings.homeBanner:null;const
 function maintNoteHtml(){const m=S&&S.settings?S.settings.maintNote:null;if(!m||!m.on)return '';const txt=triText(m);if(!txt)return '';return '<div class="maintnote"><div class="mn-ic">⚠️</div><div class="mn-txt">'+esc(txt)+'</div></div>'}
 function render(){
   $('#langbtn').textContent=lang==='ru'?'اردو':(lang==='ur'?'EN':'Roman');
-  $('#appt1').textContent=lang==='ur'?'چشمہ بازار':'Chashma Bazaar';
+  $('#appt1').innerHTML=lang==='ur'?'چشمہ <span class="goldpart">بازار</span>':'Chashma <span class="goldpart">Bazaar</span>';
   $('#appt2').textContent=taglineText();
   const hs=$('#hsearch');hs.style.display=view==='home'?'flex':'none';
   if(view==='home'){const hq=$('#hq');hq.placeholder=T('searchPh');$('#ilaqachip').textContent='📍 '+(homeArea==='all'?T('allAreas'):homeArea)+' ▾'}
@@ -2228,7 +2646,7 @@ function render(){
   $('#backendnote').textContent=DB.mode==='firebase'?L('Shared mode: sab phones par wohi data.','Shared mode: same data on all phones.'):L('Test mode: data abhi sirf is phone par hai.','Test mode: data is only on this phone for now.');
   /* v1.8.12: footer version line — version hamesha CURRENT_VERSION_NAME se (Shah g, 20 Dec 2026) */
   const avl=$('#appverline');if(avl)avl.innerHTML=(lang==='ur'?'چشمہ بازار':'Chashma Bazaar')+' <span class="vnum" dir="ltr">v'+CURRENT_VERSION_NAME+'</span> · Made by Hamza Habib Shah';
-  checkNewNotices();
+  checkNewNotices();checkFollowAds();
   if(!window.__ntBootChecked){window.__ntBootChecked=true;try{if(window.AndroidBridge&&AndroidBridge.pendingOpenAlerts&&AndroidBridge.pendingOpenAlerts())setTimeout(()=>go('alerts'),350)}catch(e){}}
 }
 function myThreads(){if(!meId)return[];return all('threads').filter(t=>t.buyerId===meId||t.sellerId===meId).sort((a,b)=>(b.lastAt||0)-(a.lastAt||0))}
@@ -2236,7 +2654,7 @@ function unreadTotal(){return myThreads().reduce((n,t)=>n+(t.buyerId===meId?(t.u
 /* v1.8.9 — mukammal notification system (Shah g, 20 Dec 2026) */
 function myNotices(){if(!meId)return[];return all('notices').filter(n=>n.accountId===meId).sort((a,b)=>b.createdAt-a.createdAt)}
 function unseenNotices(){return myNotices().filter(n=>!n.seen).length}
-function noticeIcon(k){return k==='price_drop'?'🏷':k==='message'?'💬':k==='offer'?'💰':k==='rating_reply'?'↩':k==='idver'||k==='admin_idver'?'🪪':k==='account'?'✅':k==='adlive'?'📢':k==='adrejected'?'❌':k==='rating'?'⭐':k==='shop'||k==='admin_shop'?'🏪':k==='karigar'||k==='admin_karigar'?'🛠️':k==='numayan'||k==='admin_numayan'?'★':k==='referral'?'🎁':k==='admin_account'?'👤':k==='admin_ad'?'📝':k==='admin_report'?'⚠️':'🔔'}
+function noticeIcon(k){return k==='followad'?'👥':k==='price_drop'?'🏷':k==='message'?'💬':k==='offer'?'💰':k==='rating_reply'?'↩':k==='idver'||k==='admin_idver'?'🪪':k==='account'?'✅':k==='adlive'?'📢':k==='adrejected'?'❌':k==='rating'?'⭐':k==='shop'||k==='admin_shop'?'🏪':k==='karigar'||k==='admin_karigar'?'🛠️':k==='numayan'||k==='admin_numayan'?'★':k==='referral'?'🎁':k==='admin_account'?'👤':k==='admin_ad'?'📝':k==='admin_report'?'⚠️':'🔔'}
 /* Admin notices (Shah g, 20 Dec 2026): naya account/ad/shop/karigar/ID/Numayan/report
    par admin ko bhi khabar mile — notices accountId='admin' par likhe jate hain. */
 function adminNotices(){const src=DB.mode==='firebase'?(S.adminNotices||[]):all('notices').filter(n=>n.accountId==='admin');return [...src].sort((a,b)=>b.createdAt-a.createdAt)}
@@ -2348,7 +2766,7 @@ function cardHtml(l,feat){
   const dropped=favRec&&favRec.priceAtFav!=null&&l.price!=null&&l.price<favRec.priceAtFav;
   const sold=l.status==='sold';const expd=!sold&&isExpiredAd(l);const naya=!sold&&!expd&&(now()-adBaseTs(l)<86400000);
   const ownDl=(meId&&l.accountId===meId&&!sold&&!expd&&(l.status==='live'||l.status==='pending'))?adDaysLeft(l):99;
-  return '<div class="card'+(feat?' feat':'')+'" onclick="openListing(\''+l.id+'\')"><div class="ph">'+photo+
+  return '<div class="card'+(feat?' feat':'')+(sold?' soldcard':'')+'" onclick="openListing(\''+l.id+'\')"><div class="ph">'+photo+
    (sold?'<span class="soldribbon">'+T('sold')+'</span>':'')+
    (!sold&&!expd&&isFeatured(l)?'<span class="badge">★ '+L('Numayan','Featured','نمایاں')+'</span><span class="badge featdays">⏳ '+featDaysTxt(l)+'</span>':'')+
    (expd?'<span class="badge expired">'+L('Miyad khatam','Expired','مدت ختم')+'</span>':'')+
@@ -2368,6 +2786,18 @@ function openAreaPicker(){
 }
 function setHomeArea(a){homeArea=a;localStorage.setItem('cb-area',a);closeSheet();render()}
 function homePrioArea(){return homeArea!=='all'?homeArea:((me()&&me().area)||null)}
+
+function heroCardHtml(l){
+  const fav=isFav(l.id);const _sl=byId('accounts',l.accountId);const sa=sellerAvg(l.accountId);
+  const photo=l.photos&&l.photos.length?'<img src="'+l.photos[0]+'" alt="" loading="lazy" decoding="async"><span class="wm">Chashma Bazaar</span>':catIcon(l.category);
+  return '<div class="cplus-hero" onclick="openListing(\''+l.id+'\')"><div class="photo">'+photo+
+   '<span class="ribbon">★ '+L('Numayan','Featured','نمایاں')+'</span>'+
+   '<span class="hheart" onclick="event.stopPropagation();toggleFav(\''+l.id+'\')">'+(fav?'♥':'♡')+'</span>'+
+   '<span class="pricebadge">'+priceLabel(l)+'</span></div>'+
+   '<div class="cb"><div class="title">'+esc(l.title)+'</div>'+
+   (_sl?'<div class="seller">'+avHtml(_sl,'sav')+'<span class="nm">'+esc(_sl.name)+'</span>'+vBadge(l.accountId)+(sa.count?'<span class="st">★ '+sa.avg.toFixed(1)+'</span>':'')+'<span class="loc">📍 '+esc(l.area)+' · '+timeAgo(adBaseTs(l)).replace(' hrs ago','h').replace(' hr ago','h').replace(' mins ago','m').replace(' min ago','m').replace(' days ago','d').replace(' day ago','d').replace(' ghante pehle','h').replace(' ghanta pehle','h')+'</span></div>':'<div class="meta" style="margin-top:6px">📍 '+esc(l.area)+' · '+timeAgo(adBaseTs(l))+'</div>')+
+   '</div></div>';
+}
 function homeHtml(){
   const inArea=x=>homeArea==='all'||x.area===homeArea;
   const prioArea=homePrioArea(); // v1.8: apne ilaqe ke ads pehle, phir baqi
@@ -2389,10 +2819,10 @@ function homeHtml(){
   const karigars=all('karigars').filter(k=>k.status==='approved').filter(inArea).slice(0,6);
   const anns=all('announcements').filter(a=>a.status==='approved'&&a.pinned).slice(0,3);
   const shops=all('shops').filter(s=>s.status==='approved').filter(inArea);
-  let h=updateCardHtml()+renewBannerHtml()+maintNoteHtml()+homeBannerHtml()+'<div class="poplabel">🔍 '+L('Mashhoor talash','Popular searches','مشہور تلاش')+'</div><div class="chips" style="padding-top:2px">'+POPCHIPS.map(p=>'<span class="chip pop" onclick="popSearch(\''+p.q+'\')">'+(p[lang]||p.ru)+'</span>').join('')+'</div>';
+  let h=updateCardHtml()+renewBannerHtml()+maintNoteHtml()+homeBannerHtml();
   h+=hintCardHtml();
-  h+='<div class="catcircles">'+visibleCats().map(catCircHtml).join('')+'</div>';
-  if(rot.length)h+='<div class="sec"><div class="sech"><h2>'+T('featured')+'</h2></div><div class="featrow">'+rot.map(l=>cardHtml(l,true)).join('')+'</div></div>';
+  h+='<div class="sec" style="margin-top:10px"><div class="sech"><h2>'+L('Categories','Categories','زمرے')+'</h2><span class="more" onclick="go(\'search\')">'+T('seeAll')+'</span></div><div class="catgrid">'+visibleCats().map(catCircHtml).join('')+'</div></div>';
+  if(rot.length)h+='<div class="sec"><div class="sech"><h2>'+T('featured')+'</h2><span class="more" onclick="go(\'search\')">'+T('seeAll')+'</span></div>'+heroCardHtml(rot[0])+(rot.length>1?'<div class="featrow" style="margin-top:12px">'+rot.slice(1).map(l=>cardHtml(l,true)).join('')+'</div>':'')+'</div>';
   if(anns.length)h+='<div class="sec"><div class="sech"><h2>📌 '+T('announcements')+'</h2><span class="more" onclick="openAelaanat()">'+T('seeAll')+'</span></div>'+anns.map(a=>annHtml(a)).join('')+'</div>';
   h+='<div class="sec"><div class="sech"><h2>'+T('latest')+'</h2><span class="more" onclick="go(\'search\')">'+T('seeAll')+'</span></div>'+(prioArea&&homeArea==='all'&&me()?'<div class="meta" style="margin:-2px 2px 8px">📍 '+esc(prioArea)+' '+L('ke ads pehle dikhaye ja rahe hain','ads are shown first','کے اشتہارات پہلے دکھائے جا رہے ہیں')+'</div>':'')+(live.length?'<div class="grid">'+live.slice(0,20).map(l=>cardHtml(l)).join('')+'</div>':emptyHtml('🏪',L('Abhi koi ad nahi','No ads yet','ابھی کوئی اشتہار نہیں'),L('Pehla ad aap lagayein — cheez bechna bilkul muft hai.','Post the first ad — selling is completely free.','پہلا اشتہار آپ لگائیں — چیز بیچنا بالکل مفت ہے۔'),L('Ad lagayein','Post an ad','اشتہار لگائیں'),"go('sell')"))+'</div>';
   if(jobs.length)h+='<div class="sec"><div class="sech"><h2>💼 '+T('jobs')+'</h2></div><div class="grid">'+jobs.map(l=>cardHtml(l)).join('')+'</div></div>';
@@ -2534,7 +2964,7 @@ async function submitShop(){
 }
 </script>
 <script>
-let profOpen={posts:false,alerts:false,favs:false};
+let profOpen={posts:false,alerts:false,favs:false,follows:false};
 function toggleProf(k){profOpen[k]=!profOpen[k];render()}
 function myPostsGrouped(posts){
   if(!posts.length)return emptyHtml('📣',L('Abhi koi post nahi','No posts yet','ابھی کوئی پوسٹ نہیں'),L('Apni pehli cheez bechne ke liye ad lagayein — bilkul muft hai.','Post your first ad to sell something — it is completely free.','اپنی پہلی چیز بیچنے کے لیے اشتہار لگائیں — بالکل مفت ہے۔'),L('Ad lagayein','Post an ad','اشتہار لگائیں'),"go('sell')");
@@ -2613,6 +3043,7 @@ function profileHtml(){
   h+=mr('♥',T('favs'),favList.length,false,profOpen.favs,
     favList.length?'<div class="grid">'+favList.map(l=>cardHtml(l)).join('')+'</div>':emptyHtml('♥',L('Abhi koi pasandeeda ad nahi','No favourite ads yet','ابھی کوئی پسندیدہ اشتہار نہیں'),L('Ad par dil wala nishan dabayein — wo yahan mehfooz ho jayega.','Tap the heart on an ad — it will be saved here.','اشتہار پر دل والا نشان دبائیں — وہ یہاں محفوظ ہو جائے گا۔'),L('Ads dekhein','Browse ads','اشتہارات دیکھیں'),"go('home')"),
     "toggleProf('favs')");
+  h+=mr('👥',L('Follow kiye hue bechne wale','Sellers you follow','فالو کیے ہوئے بیچنے والے'),myFollows().length,false,profOpen.follows,followedSellersHtml(),"toggleProf('follows')");
   const bo=myBuyerOffers();
   h+=mr('💰',T('meriOffers'),bo.length,bo.some(x=>x.o.status==='qabool'),profOpen.offers,
     bo.length?bo.map(x=>offerRowHtml(x,true)).join(''):emptyHtml('💰',L('Abhi koi offer nahi','No offers yet','ابھی کوئی آفر نہیں'),L('Kisi ad par "Offer karein" dabayein — aap ki offers yahan nazar aayengi.','Tap "Make an offer" on any ad — your offers will appear here.','کسی اشتہار پر "آفر کریں" دبائیں — آپ کی آفرز یہاں نظر آئیں گی۔'),L('Ads dekhein','Browse ads','اشتہارات دیکھیں'),"go('home')"),
@@ -2648,10 +3079,12 @@ function myPostRow(l){
   ((l.bumpCount||0)>0?'<div style="font-size:12.5px;color:#1D4ED8;margin-top:3px;font-weight:700">⬆ '+L(l.bumpCount+' martaba bump hua','Bumped '+l.bumpCount+' time(s)',''+l.bumpCount+' مرتبہ bump ہوا')+'</div>':'')+
   (l.status==='pending'&&!expd?'<div style="font-size:12.5px;color:#8a6d1a;margin-top:3px">'+(l.dupFlag?L('🔎 Jaanch mein hai — admin faisla karega.','🔎 Under review — the admin will decide.','🔎 جانچ میں ہے — ایڈمن فیصلہ کرے گا۔'):L('⏳ Admin ki manzoori ke baad sab ko nazar aayegi.','⏳ Visible to everyone after admin approval.','⏳ ایڈمن کی منظوری کے بعد سب کو نظر آئے گی۔'))+'</div>':'')+
   (expd?'<button class="btn gold renewbig" onclick="runBtn(this,()=>renewListing(\''+l.id+'\'))">🔄 '+L('Renew karein — 30 din ki nayi miyad','Renew — fresh 30 days','Renew کریں — 30 دن کی نئی مدت')+'</button>':'')+
+  (l.status==='sold'?'<div style="font-size:12.5px;color:#15803d;margin-top:3px;font-weight:700">✅ '+L('Soda ho gaya','Sold','سودا ہو گیا')+(l.soldAt?' · '+new Date(l.soldAt).toLocaleDateString('en-GB'):'')+'</div>':'')+
   '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">'+
   ((!expd&&dl<=3)&&(l.status==='live'||l.status==='pending')?'<button class="btn sm gold" onclick="runBtn(this,()=>renewListing(\''+l.id+'\'))">🔄 '+L('Dobara lagayein','Renew','دوبارہ لگائیں')+'</button>':'')+
   (l.status==='live'&&!expd?(myBumps()>0?'<button class="btn sm gold" onclick="runBtn(this,()=>bumpListing(\''+l.id+'\'))">⬆ '+L('Bump karein','Bump','Bump کریں')+' ('+myBumps()+')</button>':'<button class="btn sm ghost" style="opacity:.55" onclick="bumpListing(\''+l.id+'\')">⬆ '+L('Bump karein','Bump','Bump کریں')+'</button>'):'')+
-  (l.status==='live'&&!expd?'<button class="btn sm ghost" onclick="runBtn(this,()=>markSold(\''+l.id+'\'))">'+T('markSold')+'</button>':'')+
+  (l.status==='live'&&!expd?'<button class="btn sm" style="background:#15803d" onclick="runBtn(this,()=>markSold(\''+l.id+'\'))">✅ '+L('Soda ho gaya','Mark as sold','سودا ہو گیا')+'</button>':'')+
+  (l.status==='sold'?'<button class="btn sm gold" onclick="runBtn(this,()=>markAvailable(\''+l.id+'\'))">↩ '+L('Dobara dastiyab karein','Mark available again','دوبارہ دستیاب کریں')+'</button>':'')+
   '<button class="btn sm ghost" onclick="startEdit(\''+l.id+'\')">'+T('edit')+'</button>'+
   (l.status==='live'&&!expd&&!isFeatured(l)?'<button class="btn sm gold" onclick="featureSheet(\''+l.id+'\')">'+T('feature')+'</button>':'')+
   '<button class="btn sm red" onclick="runBtn(this,()=>deleteListing(\''+l.id+'\'))">'+T('del')+'</button></div></div></div>';
@@ -2669,7 +3102,7 @@ async function markSeen(){for(const n of all('notices').filter(n=>n.accountId===
 
 /* ================= DETAIL + SHEETS ================= */
 function openSheet(html){$('#sheet').innerHTML=html;$('#modal').classList.add('on')}
-function closeSheet(){$('#modal').classList.remove('on');closeLightbox();openThreadId=null;chatAdminView=false;DB.listenMessages(null)}
+function closeSheet(){$('#modal').classList.remove('on');closeLightbox();openThreadId=null;chatAdminView=false;window.__folSheet=null;DB.listenMessages(null)}
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeSheet()});
 /* ================= PHOTO GALLERY + LIGHTBOX (v1.4) =================
    Detail view shows the WHOLE photo (contain over a blurred backdrop);
@@ -2678,7 +3111,7 @@ let galListing=null,galIdx=0;
 function galHtml(l){
   if(!l.photos||!l.photos.length)return '<div class="ph" style="height:200px;border-radius:12px;font-size:64px">'+catIcon(l.category)+(l.status==='sold'?'<span class="soldribbon big">'+T('sold')+'</span>':'')+'</div>';
   galListing=l;galIdx=0;
-  return '<div class="galstage" onclick="openLightbox(galIdx)"><img class="bgblur" id="gal-bg" src="'+l.photos[0]+'" alt=""><img class="main" id="gal-main" src="'+l.photos[0]+'" alt="">'+
+  return '<div class="galstage'+(l.status==='sold'?' soldgal':'')+'" onclick="openLightbox(galIdx)"><img class="bgblur" id="gal-bg" src="'+l.photos[0]+'" alt=""><img class="main" id="gal-main" src="'+l.photos[0]+'" alt="">'+
   '<span class="wm">Chashma Bazaar</span><span class="galcount" id="gal-count">1 / '+l.photos.length+'</span><span class="zoomhint">🔍 '+L('Bari tasveer','View full','بڑی تصویر')+'</span>'+(l.status==='sold'?'<span class="soldribbon big">'+T('sold')+'</span>':'')+'</div>'+
   (l.photos.length>1?'<div class="galthumbs">'+l.photos.map((p,i)=>'<img src="'+p+'" class="'+(i===0?'on':'')+'" loading="lazy" onclick="setGal('+i+')" alt="">').join('')+'</div>':'');
 }
@@ -2757,20 +3190,21 @@ function similarAds(l){ // v1.8: usi category ki live ads, qeemat ke qareeb wali
 }
 function openListing(id){
   const l=byId('listings',id);if(!l)return;
+  window.__folSheet={t:'ad',id:id};
   const s=sellerOf(l);const sa=sellerAvg(l.accountId);ratePick=0;
   const own=l.accountId===meId;
   const gal=galHtml(l);
   let h='<span class="x" onclick="closeSheet()">×</span>'+gal+
   '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;align-items:center"><span class="pill">'+((TYPES[l.type][lang]||TYPES[l.type].ru))+'</span><span class="pill">'+catName(l.category)+'</span>'+(isFeatured(l)?'<span class="pill gold">★ '+L('Numayan','Featured','نمایاں')+' · '+featDaysTxt(l)+'</span>':'')+(l.isDemo?'<span class="pill rej">DEMO</span>':'')+(l.status==='sold'?'<span class="pill rej">'+T('sold')+'</span>':'')+(own?'<button class="dotsbtn" style="margin-inline-start:auto" onclick="toggleDots(\''+id+'\',\'detail\')" aria-label="Menu">⋮</button>':'')+'</div>'+(own?dotsMenuHtml(l,'detail'):'')+
-  '<div class="price" style="font-size:21px">'+priceLabel(l)+(hasPriceDrop(l)?' <span class="old" style="font-size:14px">'+fmtRs(l.prevPrice)+'</span> <span class="droppill">▼ '+T('priceDropped')+'</span>':'')+'</div><h3 style="font-size:17px;margin-top:3px">'+esc(l.title)+'</h3>'+
+  '<div class="price">'+priceLabel(l)+(hasPriceDrop(l)?' <span class="old" style="font-size:14px">'+fmtRs(l.prevPrice)+'</span> <span class="droppill">▼ '+T('priceDropped')+'</span>':'')+'</div><h3 class="dtitle">'+esc(l.title)+'</h3>'+
   '<div class="meta">'+esc(l.area)+' · '+timeAgo(adBaseTs(l))+'</div>'+
   '<button class="btn gold" style="margin-top:10px" onclick="shareListing(\''+id+'\')">📤 '+L('Share karein','Share','شیئر کریں')+'</button>'+
-  (l.status==='sold'?'<div class="note ok">✅ '+L('Ye cheez bik gayi hai.','This item has been sold.','یہ چیز بک گئی ہے۔')+'</div>':'')+
+  (l.status==='sold'?'<div class="note ok">✅ '+L('Ye cheez bik chuki hai.','This item has been sold.','یہ چیز بک چکی ہے۔')+(l.soldAt?' · '+new Date(l.soldAt).toLocaleDateString('en-GB'):'')+'</div>'+(own?'<button class="btn gold" onclick="runBtn(this,()=>markAvailable(\''+id+'\'))">↩ '+L('Dobara dastiyab karein','Mark available again','دوبارہ دستیاب کریں')+'</button>':''):'')+
   (isExpiredAd(l)?'<div class="note err">⏰ '+L('Is ad ki 30 din ki miyad khatam ho gayi hai.','This ad\'s 30-day period has ended.','اس اشتہار کی 30 دن کی مدت ختم ہو گئی ہے۔')+(own?'<br><button class="btn gold sm" style="margin-top:8px" onclick="runBtn(this,()=>renewListing(\''+id+'\'))">🔄 '+L('Dobara lagayein','Renew','دوبارہ لگائیں')+'</button>':'')+'</div>':'')+
-  '<div style="font-size:14px;line-height:1.65;margin-top:9px;white-space:pre-wrap">'+esc(l.desc||'')+'</div>';
+  '<div class="ddesc">'+esc(l.desc||'')+'</div>';
   if(s)h+='<div class="sellercard"><div class="sellerhead">'+avHtml(s,'savatar')+'<div style="flex:1;min-width:0"><b style="font-size:16px">'+esc(s.name)+'</b>'+vBadge(s.id,22)+(s.trusted?' <span class="pill gold">'+T('trusted')+'</span>':'')+(isVerified(s.id)?' '+vPill(s.id):'')+'<div class="meta"><bdi>'+esc(s.area)+'</bdi> · '+T('memberSince')+' <span dir="ltr" style="white-space:nowrap;unicode-bidi:isolate">'+new Date(s.createdAt).toLocaleDateString('en-GB',{month:'short',year:'numeric'})+'</span></div><div style="margin-top:2px">'+starsHtml(sa.avg,sa.count)+'</div>'+(sellerSoldCount(l.accountId)?'<div class="soldcount">✅ '+soldCountTxt(sellerSoldCount(l.accountId))+'</div>':'')+'</div></div>'+
-  sa.recent.map(r=>ratingRowHtml(r,l.accountId,s.name,'sellerBadge','sellerRatings',id)).join('')+
-  (shopOfSeller(l.accountId)?'<div style="margin-top:7px"><span class="chip" onclick="openShop(\''+shopOfSeller(l.accountId).id+'\')">🏪 '+T('dukaan')+': '+esc(shopOfSeller(l.accountId).name)+' ›</span></div>':'')+(!own?numRowHtml('l:'+id,s.mobile,T('sellerNumber'),false):'')+'</div>';
+  followRowHtml(s.id)+sa.recent.map(r=>ratingRowHtml(r,l.accountId,s.name,'sellerBadge','sellerRatings',id)).join('')+
+  (shopOfSeller(l.accountId)?'<div style="margin-top:7px"><span class="chip" onclick="openShop(\''+shopOfSeller(l.accountId).id+'\')">🏪 '+T('dukaan')+': '+esc(shopOfSeller(l.accountId).name)+' ›</span></div>':'')+(!own&&l.status!=='sold'?numRowHtml('l:'+id,s.mobile,T('sellerNumber'),false):'')+'</div>';
   if(!own&&offerable(l)){
     const ot=byId('threads','th_'+id+'_'+meId);const oo=ot?offerState(ot):null;
     if(oo&&oo.status==='qabool')h+='<div class="note ok">✅ '+T('offerAcceptedTxt')+'<div class="offeramtbig" style="margin-top:4px">'+fmtRs(oo.amount)+'</div></div>';
@@ -2783,7 +3217,7 @@ function openListing(id){
     if(so.length)h+='<div class="panel"><h3>💰 '+T('sellerOffers')+' ('+so.length+')</h3>'+so.map(x=>offerRowHtml(x)).join('')+'</div>';
   }
   const numShown=revealedNums.has('l:'+id);
-  const actionBar=(!own&&s&&l.status!=='sold')?(numShown?'<div class="actionbar"><a class="btn" style="background:#1D4ED8" href="'+waLink(s.mobile,L('Assalamualaikum, Chashma Bazaar par aap ki post "'+l.title+'" dekhi. Kya ye abhi maujood hai?','Assalamualaikum, I saw your post "'+l.title+'" on Chashma Bazaar. Is it still available?'))+'">'+L('WhatsApp','WhatsApp','واٹس ایپ')+'</a><a class="btn ghost" href="tel:'+esc(s.mobile)+'">'+T('call')+'</a><button class="btn" onclick="runBtn(this,()=>startChat(\''+id+'\'))">💬 '+T('messageKarein')+'</button></div>':'<div class="actionbar"><button class="btn gold" onclick="revealNum(\'l:'+id+'\',\'l\',\''+id+'\')">👁 '+T('showNumber')+'</button><button class="btn" onclick="runBtn(this,()=>startChat(\''+id+'\'))">💬 '+T('messageKarein')+'</button></div>'):'';
+  const actionBar=(!own&&s&&l.status!=='sold')?(numShown?'<div class="actionbar"><a class="btn" style="background:#1D4ED8" href="'+waLink(s.mobile,L('Assalamualaikum, Chashma Bazaar par aap ki post "'+l.title+'" dekhi. Kya ye abhi maujood hai?','Assalamualaikum, I saw your post "'+l.title+'" on Chashma Bazaar. Is it still available?'))+'">'+L('WhatsApp','WhatsApp','واٹس ایپ')+'</a><a class="btn ghost" href="tel:'+esc(s.mobile)+'">'+T('call')+'</a><button class="btn" onclick="runBtn(this,()=>startChat(\''+id+'\'))">💬 '+T('messageKarein')+'</button></div>':'<div class="actionbar"><button class="btn gold" onclick="revealNum(\'l:'+id+'\',\'l\',\''+id+'\')">👁 '+T('showNumber')+'</button><button class="btn" onclick="runBtn(this,()=>startChat(\''+id+'\'))">💬 '+T('messageKarein')+'</button></div>'):(!own&&l.status==='sold'?'<div class="note ok soldnote">✅ '+L('Ye cheez bik chuki hai','This item has been sold','یہ چیز بک چکی ہے')+'</div>':'');
   const myRating=all('sellerRatings').find(r=>r.sellerId===l.accountId&&r.accountId===meId);
   if(!own&&isApproved()){ratePick=myRating?myRating.stars:0;
     h+='<div class="panel"><h3>'+(myRating?T('rateChange'):T('rateSeller'))+'</h3><div class="ratepick">'+[1,2,3,4,5].map(n=>'<span class="'+(myRating&&n<=myRating.stars?'on':'')+'" onclick="pickStars('+n+')">★</span>').join('')+'</div><input type="text" id="rate-comment" maxlength="500" value="'+esc(myRating?myRating.comment||'':'')+'" placeholder="'+L('Tabsara (ikhtiyari)','Comment (optional)','تبصرہ (اختیاری)')+'" style="margin-top:8px"><div class="meta" style="margin-top:6px">'+T('rateOneNote')+'</div><button class="btn sm" style="margin-top:9px" onclick="runBtn(this,()=>rateSeller(\''+id+'\'),L(\'Rating save ho rahi hai…\',\'Saving rating…\',\'درجہ محفوظ ہو رہا ہے…\'))">'+T('save')+'</button></div>';}
@@ -2918,9 +3352,24 @@ function adminCounts(){
     idver:all('idVerifications').filter(x=>x.status==='pending').length
   };
 }
+/* v1.8.17 — Admin Members: online pehle, phir aakhri dafa ke hisaab se;
+   search naam/number/ilaqa; har member ke ads + soday ki tadaad. */
+function admMembersListHtml(){
+  const q=(adminMemberQ||'').trim().toLowerCase();
+  let ms=all('accounts').filter(a=>a.status==='approved'||a.status==='suspended');
+  if(q)ms=ms.filter(a=>(a.name||'').toLowerCase().includes(q)||(a.mobile||'').includes(q)||(a.area||'').toLowerCase().includes(q));
+  ms.sort((x,y)=>((isOnline(y)?1:0)-(isOnline(x)?1:0))||((y.lastSeen||0)-(x.lastSeen||0))||String(x.name).localeCompare(String(y.name)));
+  if(!ms.length)return '<div class="empty">'+L('Koi member nahi mila.','No member found.','کوئی ممبر نہیں ملا۔')+'</div>';
+  return ms.map(a=>{const on=isOnline(a);const soldN=sellerSoldCount(a.id);const adsN=memberAdsCount(a.id);return '<div class="listrow admrow"><div class="admtop">'+miniAv(a)+'<div style="flex:1;min-width:0"><b>'+esc(a.name)+'</b>'+(isVerified(a.id)?' <span class="pill vblue">'+vIco(13)+'Verified</span>':'')+(a.trusted?' <span class="pill gold">★ Trusted</span>':'')+(a.status==='suspended'?' <span class="pill rej">Suspended</span>':'')+'<div class="presline"><span class="presdot '+(on?'on':'off')+'"></span>'+presenceTxt(a)+'</div><div class="meta">'+esc(a.mobile)+' · '+esc(a.area)+' · Ads: '+adsN+' · Bik gayein: '+soldN+' · Credits: '+(a.featuredCredits||0)+' · Ratings: '+sellerRatingStats(a.id).count+' (ausat '+sellerRatingStats(a.id).avg.toFixed(1)+'★) · ID: '+(a.idVerified?'✓':'nahi')+(a.verifiedOverride?' · Override: '+a.verifiedOverride:'')+((a.dupAttempts||0)>0?' · ⚠ '+a.dupAttempts+' duplicate koshishein':'')+'</div></div></div><div class="admbtns"><button class="btn sm ghost" onclick="runBtn(this,()=>admTrusted(\''+a.id+'\'))">'+(a.trusted?'Trusted off':'Trusted on')+'</button>'+(isVerified(a.id)?'<button class="btn sm ghost" onclick="runBtn(this,()=>admVerified(\''+a.id+'\',\'off\'))">Verified hatayein</button>':'<button class="btn sm ghost" onclick="runBtn(this,()=>admVerified(\''+a.id+'\',\'on\'))">Verified dein</button>')+(a.verifiedOverride?'<button class="btn sm ghost" onclick="runBtn(this,()=>admVerified(\''+a.id+'\',null))">Auto (ID)</button>':'')+'<button class="btn sm gold" onclick="runBtn(this,()=>admCredit(\''+a.id+'\'))">+1 Credit</button><button class="btn sm ghost" onclick="openAdmPinReset(\''+a.id+'\')">PIN reset</button>'+(a.photo?'<button class="btn sm ghost" onclick="runBtn(this,()=>admClearPhoto(\'accounts\',\''+a.id+'\'))">DP hatayein</button>':'')+(a.status==='suspended'?'<button class="btn sm" onclick="runBtn(this,()=>admAccount(\''+a.id+'\',\'approved\'))">Restore</button>':'<button class="btn sm red" onclick="runBtn(this,()=>admAccount(\''+a.id+'\',\'suspended\'))">Suspend</button>')+'</div></div>'}).join('');
+}
+function admMembersHtml(){
+  const ms=all('accounts').filter(a=>a.status==='approved'||a.status==='suspended');
+  const onN=ms.filter(a=>isOnline(a)).length;
+  return '<h3 style="margin-top:10px">Members ('+ms.length+')</h3><div class="note">🟢 Abhi online: <b>'+onN+'</b> · Kul members: <b>'+ms.length+'</b> · Kul ads: <b>'+all('listings').filter(l=>l.status!=='rejected').length+'</b> · Kul soday (bik gayein): <b>'+totalSoldCount()+'</b></div><label class="fl">Member talash karein (naam / number / ilaqa)</label><input type="text" id="adm-mem-q" value="'+esc(adminMemberQ)+'" oninput="adminMemberQ=this.value;document.getElementById(\'adm-mem-list\').innerHTML=admMembersListHtml()" placeholder="Masalan: Ali, 0300, Kundian"><div id="adm-mem-list">'+admMembersListHtml()+'</div>';
+}
 function adminHtml(){
   const cnt=adminCounts();
-  const tabs=[['accounts','Accounts'],['idver','ID Tasdeeq'],['posts','Posts'],['sellers','Sellers'],['featured','Numayan'],['shops','Shops'],['ann','Aelaanat'],['karigar','Karigar'],['reports','Reports'],['settings','Settings']];
+  const tabs=[['accounts','Accounts'],['idver','ID Tasdeeq'],['posts','Posts'],['sellers','Members'],['featured','Numayan'],['shops','Shops'],['ann','Aelaanat'],['karigar','Karigar'],['reports','Reports'],['settings','Settings']];
   const summary=[['posts','📢 Posts',cnt.posts],['accounts','👤 Accounts',cnt.accounts],['idver','🪪 ID Tasdeeq',cnt.idver],['shops','🏪 Shops',cnt.shops],['karigar','🔧 Karigar',cnt.karigar],['featured','★ Numayan',cnt.featured],['ann','📣 Aelaanat',cnt.ann],['reports','🚩 Reports',cnt.reports]].filter(x=>x[2]>0);
   let h='<div class="panel"><h3>🔐 '+T('admin')+'</h3>'+
   (summary.length?'<div class="note" style="background:#fdf3d0;border:1px solid #e8cf7a"><b>Manzoori ke intezar mein:</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">'+summary.map(x=>'<button class="btn sm gold" onclick="adminTab=\''+x[0]+'\';render()">'+x[1]+' ('+x[2]+')</button>').join('')+'</div></div>':'<div class="note">Koi cheez manzoori ke intezar mein nahi hai.</div>')+
@@ -2947,8 +3396,7 @@ function adminHtml(){
     h+='<h3 style="margin-top:12px">Sab Posts ('+live.length+')</h3>'+live.map(l=>'<div class="listrow admrow"><div class="admtop"><div><b>'+esc(l.title)+'</b> <span class="pill">'+l.status+'</span>'+(isFeatured(l)?' <span class="pill gold">★</span>':'')+(l.isDemo?' <span class="pill rej">DEMO</span>':'')+'<div class="meta">'+priceLabel(l)+' · '+esc(l.area)+'</div></div></div><div class="admbtns">'+(isFeatured(l)?'<button class="btn sm ghost" onclick="runBtn(this,()=>admFeature(\''+l.id+'\',false))">Unfeature</button>':'<button class="btn sm gold" onclick="runBtn(this,()=>admFeature(\''+l.id+'\',true))">Feature</button>')+'<button class="btn sm red" onclick="runBtn(this,()=>admDeletePost(\''+l.id+'\'))">Delete</button></div></div>').join('');
   }
   if(adminTab==='sellers'){
-    const sellers=all('accounts').filter(a=>a.status==='approved'||a.status==='suspended');
-    h+='<h3 style="margin-top:10px">Sellers ('+sellers.length+')</h3>'+sellers.map(a=>'<div class="listrow admrow"><div class="admtop">'+miniAv(a)+'<div><b>'+esc(a.name)+'</b>'+(isVerified(a.id)?' <span class="pill vblue">'+vIco(13)+'Verified</span>':'')+(a.trusted?' <span class="pill gold">★ Trusted</span>':'')+(a.status==='suspended'?' <span class="pill rej">Suspended</span>':'')+'<div class="meta">'+esc(a.mobile)+' · Credits: '+(a.featuredCredits||0)+' · Ratings: '+sellerRatingStats(a.id).count+' (ausat '+sellerRatingStats(a.id).avg.toFixed(1)+'★) · ID: '+(a.idVerified?'✓':'nahi')+(a.verifiedOverride?' · Override: '+a.verifiedOverride:'')+((a.dupAttempts||0)>0?' · ⚠ '+a.dupAttempts+' duplicate koshishein':'')+'</div></div></div><div class="admbtns"><button class="btn sm ghost" onclick="runBtn(this,()=>admTrusted(\''+a.id+'\'))">'+(a.trusted?'Trusted off':'Trusted on')+'</button>'+(isVerified(a.id)?'<button class="btn sm ghost" onclick="runBtn(this,()=>admVerified(\''+a.id+'\',\'off\'))">Verified hatayein</button>':'<button class="btn sm ghost" onclick="runBtn(this,()=>admVerified(\''+a.id+'\',\'on\'))">Verified dein</button>')+(a.verifiedOverride?'<button class="btn sm ghost" onclick="runBtn(this,()=>admVerified(\''+a.id+'\',null))">Auto (ID)</button>':'')+'<button class="btn sm gold" onclick="runBtn(this,()=>admCredit(\''+a.id+'\'))">+1 Credit</button><button class="btn sm ghost" onclick="openAdmPinReset(\''+a.id+'\')">PIN reset</button>'+(a.photo?'<button class="btn sm ghost" onclick="runBtn(this,()=>admClearPhoto(\'accounts\',\''+a.id+'\'))">DP hatayein</button>':'')+(a.status==='suspended'?'<button class="btn sm" onclick="runBtn(this,()=>admAccount(\''+a.id+'\',\'approved\'))">Restore</button>':'<button class="btn sm red" onclick="runBtn(this,()=>admAccount(\''+a.id+'\',\'suspended\'))">Suspend</button>')+'</div></div>').join('');
+    h+=admMembersHtml();
   }
   if(adminTab==='featured'){
     const reqs=all('featureRequests').filter(r=>r.status==='pending');
@@ -3412,8 +3860,9 @@ function shopAds(s){const o=shopOwner(s);if(!o)return[];return all('listings').f
 function shopOfSeller(accId){return all('shops').find(s=>s.status==='approved'&&shopOwner(s)&&shopOwner(s).id===accId)}
 function openShop(id){
   const s=byId('shops',id);if(!s)return;
+  window.__folSheet={t:'shop',id:id};
   const ads=shopAds(s);const o=shopOwner(s);
-  let h='<span class="x" onclick="closeSheet()">×</span><div class="panel" style="text-align:center">'+shopAvHtml(s,'avatar','margin:0 auto;width:76px;height:76px;font-size:30px;font-weight:800;color:var(--green);border-radius:20px')+'<h3 style="margin-top:6px">'+esc(s.name)+(o?vBadge(o.id,22):'')+'</h3><div class="meta">'+esc(s.category)+' · '+esc(s.area)+'</div>'+(o&&isVerified(o.id)?'<div style="margin-top:4px">'+vPill(o.id)+'</div>':'')+(o&&sellerSoldCount(o.id)?'<div class="soldcount">✅ '+soldCountTxt(sellerSoldCount(o.id))+'</div>':'')+'<div style="font-size:13.5px;margin-top:6px;line-height:1.6">'+esc(s.desc||'')+'</div>'+((s.requestedBy&&s.requestedBy===meId)||adminOn?'<button class="btn sm ghost" style="margin-top:8px" onclick="openShopPhotoSheet(\''+s.id+'\')">🖼 '+L('Dukaan ki tasveer','Shop photo','دکان کی تصویر')+'</button>':'')+'</div>';
+  let h='<span class="x" onclick="closeSheet()">×</span><div class="panel" style="text-align:center">'+shopAvHtml(s,'avatar','margin:0 auto;width:76px;height:76px;font-size:30px;font-weight:800;color:var(--green);border-radius:20px')+'<h3 style="margin-top:6px">'+esc(s.name)+(o?vBadge(o.id,22):'')+'</h3><div class="meta">'+esc(s.category)+' · '+esc(s.area)+'</div>'+(o&&isVerified(o.id)?'<div style="margin-top:4px">'+vPill(o.id)+'</div>':'')+(o&&sellerSoldCount(o.id)?'<div class="soldcount">✅ '+soldCountTxt(sellerSoldCount(o.id))+'</div>':'')+(o?followRowHtml(o.id):'')+'<div style="font-size:13.5px;margin-top:6px;line-height:1.6">'+esc(s.desc||'')+'</div>'+((s.requestedBy&&s.requestedBy===meId)||adminOn?'<button class="btn sm ghost" style="margin-top:8px" onclick="openShopPhotoSheet(\''+s.id+'\')">🖼 '+L('Dukaan ki tasveer','Shop photo','دکان کی تصویر')+'</button>':'')+'</div>';
   const shopMine=(o&&o.id===meId)||adminOn;
   h+=numRowHtml('s:'+s.id,s.whatsapp,T('shopNumber'),shopMine);
   h+='<div class="rowbtns">'+((shopMine||revealedNums.has('s:'+s.id))?'<a class="btn" style="background:#1D4ED8;text-align:center;text-decoration:none" href="'+waLink(s.whatsapp,L('Assalamualaikum, Chashma Bazaar se aap ki dukaan dekhi.','Assalamualaikum, I saw your shop on Chashma Bazaar.'))+'">WhatsApp</a>':'<button class="btn gold" onclick="revealNum(\'s:'+s.id+'\',\'s\',\''+s.id+'\')">👁 '+T('showNumber')+'</button>')+(o&&o.id!==meId?'<button class="btn ghost" onclick="runBtn(this,()=>startShopChat(\''+s.id+'\'))">💬 '+T('messageKarein')+'</button>':'')+'</div>';
@@ -3440,7 +3889,7 @@ function openDeepLinkAd(){
     const id=decodeURIComponent(m[1]);if(!id||id===__deepAdDone)return;
     __deepAdDone=id;
     const l=byId('listings',id);
-    if(l&&visibleListing(l)){openListing(id)}
+    if(l&&(visibleListing(l)||(l.status==='sold'&&sellerOf(l)&&sellerOf(l).status!=='suspended'))){openListing(id)}
     else{go('home');toast(L('Ye ishtehar ab maujood nahi hai','This ad is no longer available','یہ اشتہار اب موجود نہیں ہے'))}
   }catch(e){}
 }
@@ -3451,6 +3900,7 @@ window.addEventListener('hashchange',()=>{__deepAdDone='';openDeepLinkAd()});
   checkUpdate();
   await DB.init();
   render();
+  heartbeat(true);setInterval(()=>{if(!document.hidden)heartbeat()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)heartbeat(true)});
   openDeepLinkAd();
   hideLoadcard(DB.fromCache?120:700);
   // Purana (v1.3) login session: naya 6-digit PIN rakhne ki sheet.
@@ -3460,7 +3910,11 @@ window.addEventListener('hashchange',()=>{__deepAdDone='';openDeepLinkAd()});
   const _m=me();
   if(DB.mode==='firebase'&&_m&&!_m.authUid&&!authUser)setTimeout(async()=>{const mm=me();if(!mm||mm.authUid||authUser)return;const pr=await getPinReset(mm.id);if(pr&&!pr.used&&pr.exp>now()){toast(L('Aap ke liye aarzi PIN laga hua hai — Logout kar ke Login par apna number aur aarzi PIN likhein, phir naya PIN rakhein.','A temporary PIN is set for you — log out, then on Login enter your number and the temporary PIN to set a new PIN.','آپ کے لیے عارضی PIN لگا ہوا ہے — لاگ آؤٹ کر کے لاگ ان پر اپنا نمبر اور عارضی PIN لکھیں، پھر نیا PIN رکھیں۔'));return}openMigrationSheet(mm,true)},800);
   // Test hooks (used for automated screenshots; no privileged shortcuts)
-window.CB={go,openListing,openRules,openKarigar,openAelaanat,openDonors,openShop,openChat,startChat,unreadTotal,adminLogin,render,state:()=>S,setView:v=>{view=v;render()},revealAdmin:()=>{adminRevealed=true;go('profile')},fromCache:()=>DB.fromCache,mode:()=>DB.mode,view:()=>view,closeLightbox,openLightbox,setGal,authUser:()=>authUser?{email:authUser.email,uid:authUser.uid}:null,adminOn:()=>adminOn,meId:()=>meId,renewListing,shareListing,isExpiredAd,adDaysLeft,featDaysTxt,daysLeftTxt,myExpiredAds,renewBannerHtml,dismissRenewBanner,openMyExpired,bumpListing,doBump,myBumps,earnedBumps,spentBumps,effTs,toggleDots,dotsMenuHtml,doDeleteListing,deleteListing,dotsId:()=>openDotsId,sellerSoldCount,popSearch,dismissHint,visibleCats,requestFeature,featureSheet,visibleListing,cardHtml,parseOfferMsg,offerState,openOfferSheet,sendOffer,respondOffer,mySellerOffers,myBuyerOffers,offerable,sendThreadText,offerBadgeCount,pendingSellerOffers,quickAsk,prevPriceFor,hasPriceDrop,similarAds,makeShareCard,shareCardNow,downloadShareCard,homePrioArea,shareCardData:()=>shareCardCache,tickerText,renderTicker,tickerNote,admSaveTicker,admTickerDefault,defaultTicker:()=>DEFAULT_TICKER,triText,homeBannerHtml,maintNoteHtml,taglineText,openBannerLink,admSaveBanner,admSaveMaint,admSaveTagline,admSaveCatNames,catName,enhanceDataUrl,setEnhDefault,openPhotoPreview,setPhotoChoice,setDpChoice,setShopChoice,formPhotos:()=>formPhotos,enhDefault:()=>enhDefault,compressPhoto,isVerified,sellerRatingStats,sellerRatingsDedup,admVerified,vBadge,idVerOf,myIdVer,idVerifyHtml,openIdVerifySheet,onIdPhotoPick,compressIdPhoto,submitIdVerify,openIdPhotoView,openIdReject,admIdApprove,admIdReject,admIdDeleteImages,openDeleteIdImagesSheet,submitDeleteIdImages,openDeleteAccountSheet,submitDeleteAccount,verifyMyPin,deleteMyAccountData,stripIdImages,idImgs:()=>({front:idFrontImg,back:idBackImg}),toggleDark,applyDark,isDark:()=>darkMode,maskNum,revealNum,openDawatForm,dawatCardHtml,numRowHtml,revealedNums:()=>[...revealedNums],rateSeller,pickStars,checkUpdate,applyUpdateInfo,updateInfo:()=>updateInfo,updateCardHtml,profileUpdateHtml,dismissUpdateCard,updateDismissedToday,versionCode:()=>CURRENT_VERSION_CODE,versionName:()=>CURRENT_VERSION_NAME,alertsHtml,myNotices,unseenNotices,noticeIcon,checkNewNotices,noticeClick,markSeen,adminNotices,unseenAdminNotices,totalUnseen,adminNoticeClick,markAdminSeen,notify,doSignup,submitListing,regKarigar,submitShop,reportListing,admAccount,admPost,admShop,admKarigar,admResolveFeature,admFeature,rateKarigar,__ntReset:function(back){__ntStart=Date.now()-(back||0);__ntShown.clear();__ntAdmStart=Date.now()-(back||0);__ntShownAdm.clear()},__setAdmin:function(on){adminOn=!!on;if(adminOn)attachAdminNoticeListener();render()},__setIdImgs:function(f,b){idFrontImg=f;idBackImg=b},setMe,setLang:function(l){lang=l;localStorage.setItem('cb-lang',l);applyLangDir();render()},lang:()=>lang,adminTab:()=>adminTab,noticeBgCardHtml,noticeBgToggle,noticeBgAsk,pushNoticeAuth,closeSheet,inviteFriends,inviteText,shareEverywhere,shareDawat,dawatShareText,shareTxt,openDeepLinkAd};
+
+/* v1.8.17 animations: screen entrance + button ripple (light JS) */
+window.cbAnimIn=function(){try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;const m=$('#main');if(!m)return;m.classList.remove('anim-in');void m.offsetWidth;m.classList.add('anim-in');setTimeout(()=>m.classList.remove('anim-in'),650)}catch(e){}};
+document.addEventListener('pointerdown',function(e){try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;const b=e.target&&e.target.closest?e.target.closest('.btn'):null;if(!b||b.disabled)return;const r=b.getBoundingClientRect();const d=Math.max(r.width,r.height);const sp=document.createElement('span');sp.className='cb-ripple';sp.style.width=sp.style.height=d+'px';sp.style.left=((e.clientX-r.left)-d/2)+'px';sp.style.top=((e.clientY-r.top)-d/2)+'px';b.appendChild(sp);setTimeout(()=>{if(sp.parentNode)sp.parentNode.removeChild(sp)},560)}catch(err){}},true);
+window.CB={go,openListing,openRules,openKarigar,openAelaanat,openDonors,openShop,openChat,startChat,unreadTotal,adminLogin,render,state:()=>S,setView:v=>{view=v;render()},revealAdmin:()=>{adminRevealed=true;go('profile')},fromCache:()=>DB.fromCache,mode:()=>DB.mode,view:()=>view,closeLightbox,openLightbox,setGal,authUser:()=>authUser?{email:authUser.email,uid:authUser.uid}:null,adminOn:()=>adminOn,meId:()=>meId,renewListing,shareListing,isExpiredAd,adDaysLeft,featDaysTxt,daysLeftTxt,myExpiredAds,renewBannerHtml,dismissRenewBanner,openMyExpired,bumpListing,doBump,myBumps,earnedBumps,spentBumps,effTs,toggleDots,dotsMenuHtml,doDeleteListing,deleteListing,dotsId:()=>openDotsId,sellerSoldCount,popSearch,dismissHint,visibleCats,requestFeature,featureSheet,visibleListing,cardHtml,parseOfferMsg,offerState,openOfferSheet,sendOffer,respondOffer,mySellerOffers,myBuyerOffers,offerable,sendThreadText,offerBadgeCount,pendingSellerOffers,quickAsk,prevPriceFor,hasPriceDrop,similarAds,makeShareCard,shareCardNow,downloadShareCard,homePrioArea,shareCardData:()=>shareCardCache,tickerText,renderTicker,tickerNote,admSaveTicker,admTickerDefault,defaultTicker:()=>DEFAULT_TICKER,triText,homeBannerHtml,maintNoteHtml,taglineText,openBannerLink,admSaveBanner,admSaveMaint,admSaveTagline,admSaveCatNames,catName,enhanceDataUrl,setEnhDefault,openPhotoPreview,setPhotoChoice,setDpChoice,setShopChoice,formPhotos:()=>formPhotos,enhDefault:()=>enhDefault,compressPhoto,isVerified,sellerRatingStats,sellerRatingsDedup,admVerified,vBadge,idVerOf,myIdVer,idVerifyHtml,openIdVerifySheet,onIdPhotoPick,compressIdPhoto,submitIdVerify,openIdPhotoView,openIdReject,admIdApprove,admIdReject,admIdDeleteImages,openDeleteIdImagesSheet,submitDeleteIdImages,openDeleteAccountSheet,submitDeleteAccount,verifyMyPin,deleteMyAccountData,stripIdImages,idImgs:()=>({front:idFrontImg,back:idBackImg}),toggleDark,applyDark,isDark:()=>darkMode,maskNum,revealNum,openDawatForm,dawatCardHtml,numRowHtml,revealedNums:()=>[...revealedNums],rateSeller,pickStars,checkUpdate,applyUpdateInfo,updateInfo:()=>updateInfo,updateCardHtml,profileUpdateHtml,dismissUpdateCard,updateDismissedToday,versionCode:()=>CURRENT_VERSION_CODE,versionName:()=>CURRENT_VERSION_NAME,alertsHtml,myNotices,unseenNotices,noticeIcon,checkNewNotices,noticeClick,markSeen,adminNotices,unseenAdminNotices,totalUnseen,adminNoticeClick,markAdminSeen,notify,doSignup,submitListing,regKarigar,submitShop,reportListing,admAccount,admPost,admShop,admKarigar,admResolveFeature,admFeature,rateKarigar,__ntReset:function(back){__ntStart=Date.now()-(back||0);__ntShown.clear();__ntAdmStart=Date.now()-(back||0);__ntShownAdm.clear()},__setAdmin:function(on){adminOn=!!on;if(adminOn)attachAdminNoticeListener();render()},__setIdImgs:function(f,b){idFrontImg=f;idBackImg=b},setMe,setLang:function(l){lang=l;localStorage.setItem('cb-lang',l);applyLangDir();render()},lang:()=>lang,adminTab:()=>adminTab,noticeBgCardHtml,noticeBgToggle,noticeBgAsk,pushNoticeAuth,closeSheet,inviteFriends,inviteText,shareEverywhere,shareDawat,dawatShareText,shareTxt,openDeepLinkAd,heartbeat,isOnline,presenceTxt,cbAnimIn:window.cbAnimIn,toggleFollow,isFollowing,followerCount,myFollows,openSellerAds,checkFollowAds,followRowHtml,markSold,markAvailable,admMembersListHtml,admMembersHtml,setAdminMemberQ:function(q){adminMemberQ=q},adminMemberQ:()=>adminMemberQ,memberAdsCount,totalSoldCount};
 })();
 
 /* Back par exit card — 20 Dec 2026 */
