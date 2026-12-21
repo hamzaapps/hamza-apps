@@ -617,7 +617,8 @@ html{overflow-x:clip} /* screen slide-in se page chaura na ho (sticky mehfooz) *
 /* ===== CB_CPLUS Concept C+ Fresh Gradient (Shah g pick 21 Dec 2026) ===== */
 :root{--cp-blue:#1550c8;--cp-sky:#0ea5e9;--cp-green:#16a34a;--cp-navy:#141d38;--cp-gold:#ffd84d;--cp-orange:#ff7a00;--cp-bg:#eef2fb;--cp-mut:#7c8db5;--cp-grad:linear-gradient(128deg,#0b2a6b 0%,#1550c8 34%,#0ea5e9 66%,#16a34a 118%);--cp-grad2:linear-gradient(145deg,#1550c8,#0ea5e9 60%,#16a34a);--cp-sh1:0 8px 20px rgba(20,29,56,.10);--cp-sh2:0 16px 34px rgba(20,29,56,.20)}
 body{background:var(--cp-bg)}
-#app{background:var(--cp-bg)}
+#app{background:var(--cp-bg);overflow-x:clip}
+main{overflow-x:clip}
 /* ---------- Header: blue→green gradient, glows + dot pattern, curved ---------- */
 header{position:sticky;overflow:hidden;background:var(--cp-grad);border-radius:0 0 34px 34px;padding:16px 16px 20px;box-shadow:0 14px 30px rgba(11,42,107,.28)}
 header::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 88% -10%,rgba(255,255,255,.28),transparent 46%),radial-gradient(circle at -6% 108%,rgba(22,163,74,.5),transparent 44%);pointer-events:none}
@@ -704,9 +705,16 @@ body.ur .ct{font-size:14px;line-height:1.9}
 .sellerline .sname{font-weight:800;color:var(--cp-navy);font-size:12px}
 .nayapill{background:var(--cp-green)}
 .droppill{background:#fef3c7;color:#92400e}
-/* ---------- Glassy floating nav ---------- */
-.tabbar{bottom:calc(14px + env(safe-area-inset-bottom));width:calc(100% - 32px);max-width:448px;background:rgba(255,255,255,.90);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.9);border-radius:999px;box-shadow:0 18px 38px rgba(20,29,56,.22);padding:6px 8px}
-.tab{border-radius:999px;padding:6px 4px 7px;color:var(--cp-mut);font-size:10.5px}
+/* ---------- Glassy floating nav ----------
+   Tab-bar stability fix (Shah g report 21 Dec 2026: tap par pura bar
+   neeche khisak kar wapas aata tha): bar apni compositor layer par hai
+   (translateZ(0)+will-change), centering transform ke baghair
+   (left/right+margin auto), height fix hai, aur mehnga backdrop blur
+   hata diya — WebView mein fixed bar ab scroll/animation ke sath
+   repaint-lag nahi karega. Glow sirf active tab ke icon par hai. */
+.tabbar{left:0;right:0;margin-inline:auto;transform:translateZ(0);will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden;bottom:calc(14px + env(safe-area-inset-bottom));width:calc(100% - 32px);max-width:448px;height:64px;box-sizing:border-box;background:rgba(255,255,255,.97);border:1px solid rgba(255,255,255,.9);border-radius:999px;box-shadow:0 18px 38px rgba(20,29,56,.22);padding:6px 8px}
+body.ur .tabbar{height:76px}
+.tab{border-radius:999px;padding:6px 4px 7px;color:var(--cp-mut);font-size:10.5px;white-space:nowrap;-webkit-tap-highlight-color:transparent}
 .tab.on{color:var(--cp-blue);font-weight:900;background:rgba(21,80,200,.12)}
 .tab.on .ic{text-shadow:none;transform:scale(1.08)}
 .tab.sell{color:var(--cp-blue)}
@@ -828,7 +836,7 @@ body.dark .sech h2,body.dark .ct,body.dark .sellerline .sname,body.dark .sheet .
 body.dark .sheet .ddesc{color:var(--ink)}
 body.dark .chip,body.dark .catchip,body.dark .atab{background:var(--card);color:var(--ink)}
 body.dark .chip.on,body.dark .catchip.all,body.dark .atab.on{background:#2563EB;color:#fff}
-body.dark .tabbar{background:rgba(11,18,32,.85);border-color:rgba(255,255,255,.14)}
+body.dark .tabbar{background:rgba(11,18,32,.97);border-color:rgba(255,255,255,.14)}
 body.dark .tab.on{background:rgba(37,99,235,.25);color:#93C5FD}
 body.dark .tab.sell .ic{border-color:#0B1220}
 body.dark .note{background:#172554;border-color:#1E40AF;color:#BFDBFE}
