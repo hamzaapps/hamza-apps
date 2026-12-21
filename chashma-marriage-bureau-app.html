@@ -174,7 +174,7 @@ label.fl{display:block;font-size:12.5px;font-weight:700;color:var(--maroon);marg
    Rules ka usool: profiles sirf approved+fees-verified members ko, contact
    info kabhi public nahi, fees status sirf admin badal sakta hai. */
 const FIREBASE_CONFIG={apiKey:"AIzaSyDXBh1HxpPyM91-0OL7-YZce2W8IAMHJyc",authDomain:"chashma-marriage-bureau.firebaseapp.com",projectId:"chashma-marriage-bureau",storageBucket:"chashma-marriage-bureau.firebasestorage.app",messagingSenderId:"380574385115",appId:"1:380574385115:web:aacbbdf793b293f9a25dfe"};
-const APP_VERSION='1.2.7'; /* v1.2.6 — har tab ke footer mein version line (Shah g ka faisla, 20 Dec 2026); v1.2.5 Invite Friends barqarar */
+const APP_VERSION='1.2.8'; /* v1.2.8 — profile form dropdown bug fix: option chunte hi form band ho jata tha, ab picker ke baad form bhare hue data ke sath wapas aata hai (21 Dec 2026) */
 const ADMIN_WHATSAPP='923442805977';
 const FEE_DEFAULT=1000;
 
@@ -290,11 +290,17 @@ let view='home';let logoTaps=0;let logoTimer=null;
 function logoTap(){logoTaps++;clearTimeout(logoTimer);logoTimer=setTimeout(()=>logoTaps=0,1600);if(logoTaps>=5){logoTaps=0;adminGate()}}
 function go(v){view=v;render();window.scrollTo(0,0)}
 function openSheet(html,noFooter){document.getElementById('sheetbody').innerHTML=html+(noFooter?'':footerHTML());document.getElementById('modal').classList.add('on')}
-function closeSheet(){document.getElementById('modal').classList.remove('on')}
+/* v1.2.8 bug fix — sheet ke upar sheet (picker / Usool) khulne par neeche wali sheet mehfooz rakho.
+   Pehle openSheet form ka HTML mita deta tha aur closeSheet poora modal band kar deta tha, is liye
+   profile form mein dropdown se option chunte hi poora form bhare hue data samait ghayab ho jata tha. */
+let pickCb=null;let sheetReturn=null;
+function snapshotSheet(){const b=document.getElementById('sheetbody');const vals={};b.querySelectorAll('input,textarea,select').forEach(el=>{if(el.id)vals[el.id]={v:el.value,c:el.checked}});const sh=b.closest('.sheet');return{html:b.innerHTML,vals:vals,scroll:sh?sh.scrollTop:0}}
+function restoreSheet(snap){const b=document.getElementById('sheetbody');b.innerHTML=snap.html;Object.keys(snap.vals).forEach(id=>{const el=document.getElementById(id);if(el){el.value=snap.vals[id].v;if(el.type==='checkbox')el.checked=!!snap.vals[id].c}});const sh=b.closest('.sheet');if(sh)sh.scrollTop=snap.scroll||0}
+function openChildSheet(html,noFooter){if(document.getElementById('modal').classList.contains('on'))sheetReturn=snapshotSheet();openSheet(html,noFooter)}
+function closeSheet(){if(sheetReturn){const s=sheetReturn;sheetReturn=null;pickCb=null;restoreSheet(s);return}document.getElementById('modal').classList.remove('on')}
 document.getElementById('modal').addEventListener('click',function(e){if(e.target===this)closeSheet()});
-let pickCb=null;
-function openPicker(title,opts,current,cb){pickCb=cb;let h='<h2>'+esc(title)+'</h2><div style="margin-top:8px">';opts.forEach(o=>{h+='<button class="pickopt'+(o===current?' on':'')+'" onclick="pickVal(this)" data-v="'+esc(o)+'">'+esc(o)+(o===current?' ✓':'')+'</button>'});h+='</div>';openSheet(h,true)}
-function pickVal(el){const v=el.getAttribute('data-v');closeSheet();if(pickCb)pickCb(v)}
+function openPicker(title,opts,current,cb){pickCb=cb;let h='<h2>'+esc(title)+'</h2><div style="margin-top:8px">';opts.forEach(o=>{h+='<button class="pickopt'+(o===current?' on':'')+'" onclick="pickVal(this)" data-v="'+esc(o)+'">'+esc(o)+(o===current?' ✓':'')+'</button>'});h+='</div>';openChildSheet(h,true)}
+function pickVal(el){const v=el.getAttribute('data-v');const cb=pickCb;pickCb=null;if(sheetReturn){const s=sheetReturn;sheetReturn=null;restoreSheet(s)}else closeSheet();if(cb)cb(v)}
 function pickBtn(id,val,placeholder){return '<button type="button" class="pickbtn" id="'+id+'" onclick="pickFor(\''+id+'\')"><span class="'+(val?'':'ph')+'">'+esc(val||placeholder)+'</span><span>▾</span></button>'}
 const pickers={};
 function pickFor(id){const p=pickers[id];if(!p)return;openPicker(p.title,p.opts(),p.get(),v=>{p.set(v);const el=document.getElementById(id);if(el)el.innerHTML='<span>'+esc(v)+'</span><span>▾</span>';if(p.after)p.after(v)})}
@@ -449,7 +455,7 @@ L('Har profile admin ki tasdeeq (CNIC/phone/wali) ke baad hi doosron ko nazar aa
 L('Shadi ka faisla dono khandanon ka apna hota hai. Bureau sirf taaruf ka zariya hai; kisi rishtay ki zamanat nahi di jati.','The marriage decision belongs to both families. The bureau only arranges introductions and gives no guarantee.','شادی کا فیصلہ دونوں خاندانوں کا اپنا ہوتا ہے۔ بیورو صرف تعارف کا ذریعہ ہے؛ کسی رشتے کی ضمانت نہیں دی جاتی۔'),
 L('Apni maloomat ki hifazat aap ki zimmedari bhi hai — PIN kisi ko na dein.','Protect your information — never share your PIN with anyone.','اپنی معلومات کی حفاظت آپ کی ذمہ داری بھی ہے — PIN کسی کو نہ دیں۔'),
 L('Admin ko haq hai ke usool ki khilaf-warzi par profile muattal ya band kar de.','The admin may suspend or remove any profile that breaks these rules.','منتظم کو حق ہے کہ اصول کی خلاف ورزی پر پروفائل معطل یا بند کر دے۔')]}
-function openUsool(){openSheet('<h2>'+L('Usool-o-Zawabit','Terms & Rules','اصول و ضوابط')+'</h2><ol class="usool-list">'+usoolList().map(u=>'<li>'+esc(u)+'</li>').join('')+'</ol>')}
+function openUsool(){openChildSheet('<h2>'+L('Usool-o-Zawabit','Terms & Rules','اصول و ضوابط')+'</h2><ol class="usool-list">'+usoolList().map(u=>'<li>'+esc(u)+'</li>').join('')+'</ol>')}
 function openFees(){const p=myProfile();let st='';if(p)st='<div class="locknote">'+statusText(p)+'</div>';
 let btn='';if(p&&p.status==='pending_fees')btn='<button class="btn green" onclick="feesSent()">✓ '+L('Fees bhej di hai','I have sent the fee','فیس بھیج دی ہے')+'</button>';
 else if(p&&p.status==='fees_sent')btn='<p class="hint" style="text-align:center;margin-top:10px">'+L('Admin ki tasdeeq ka intezar hai. Tasdeeq ke baad profile manzoori ke marhalay mein jayega.','Waiting for admin verification. After verification your profile goes to approval.','منتظم کی تصدیق کا انتظار ہے۔ تصدیق کے بعد پروفائل منظوری کے مرحلے میں جائے گا۔')+'</p>';
@@ -468,7 +474,9 @@ if(fbReady){
 const acc=Object.values(S.accounts).find(a=>a.mobile.replace(/[^0-9]/g,'')===mob);if(!acc||acc.pinHash!==hash(pin+acc.salt)){toast(L('Number ya PIN ghalat hai.','Wrong number or PIN.','نمبر یا PIN غلط ہے۔'));return}setMe(acc.id);closeSheet();go('profile');toast(L('Khush aamdeed, ','Welcome, ','خوش آمدید، ')+acc.firstName+'!')}
 
 function openSignup(){SU={gender:'m',area:'',education:'',maslak:'',marital:'',height:'',photo:''};signupHTML()}
-function signupHTML(){pickers['su-area']={title:L('Ilaqa chunein','Choose area','علاقہ منتخب کریں'),opts:()=>AREAS.map(areaLabel),get:()=>SU.area?areaLabel(SU.area):'',set:v=>SU.area=areaFromLabel(v)};
+function signupHTML(){/* v1.2.8: form dobara render ho (Larka/Larki tabdeeli ya tasveer lagana) to bhara hua data mehfooz rakho */
+const keep={};let keepUsool=false;if(document.getElementById('modal').classList.contains('on')){['su-fn','su-ln','su-mob','su-pin','su-age','su-prof','su-fp','su-bhai','su-behen','su-home','su-addr','su-about','su-req','su-wali','su-walimob'].forEach(id=>{const el=document.getElementById(id);if(el)keep[id]=el.value});const ue=document.getElementById('su-usool');if(ue)keepUsool=ue.checked}
+pickers['su-area']={title:L('Ilaqa chunein','Choose area','علاقہ منتخب کریں'),opts:()=>AREAS.map(areaLabel),get:()=>SU.area?areaLabel(SU.area):'',set:v=>SU.area=areaFromLabel(v)};
 pickers['su-edu']={title:L('Taleem chunein','Choose education','تعلیم منتخب کریں'),opts:()=>EDUCATION,get:()=>SU.education,set:v=>SU.education=v};
 pickers['su-mas']={title:L('Maslak chunein','Choose maslak','مسلک منتخب کریں'),opts:()=>MASLAK,get:()=>SU.maslak,set:v=>SU.maslak=v};
 pickers['su-mar']={title:L('Shadi ki halat','Marital status','شادی کی حالت'),opts:()=>SU.gender==='f'?MARITAL_F:MARITAL_M,get:()=>SU.marital,set:v=>SU.marital=v};
@@ -496,7 +504,7 @@ if(SU.gender==='f'){h+='<label class="fl">'+L('Wali ka naam (walid/bhai) — laz
 if(SU.gender==='m'){h+='<label class="fl">'+L('Tasveer (ikhtiyari — admin manzoori ke baad lagegi)','Photo (optional — shown after admin approval)','تصویر (اختیاری — منتظم منظوری کے بعد لگے گی)')+'</label><button type="button" class="pickbtn" onclick="choosePhoto()"><span>'+(SU.photo?'✓ '+L('Tasveer lag gayi','Photo added','تصویر لگ گئی'):L('Tasveer chunein','Choose photo','تصویر منتخب کریں'))+'</span><span>📷</span></button>'}
 h+='<label class="chk" style="border:none;margin-top:10px"><input type="checkbox" id="su-usool" style="width:auto"> <span>'+L('Mein ne','I accept the','میں نے')+' <a href="#" onclick="event.preventDefault();openUsool()" style="color:var(--maroon);font-weight:700">'+L('Usool-o-Zawabit','Terms & Rules','اصول و ضوابط')+'</a> '+L('parh liye hain aur qabool karta/karti hoon.','and agree.','پڑھ لیے ہیں اور قبول کرتا/کرتی ہوں۔')+'</span></label>';
 h+='<button class="btn" onclick="doSignup()">'+L('Profile jama karein','Submit profile','پروفائل جمع کریں')+'</button><p class="hint" style="text-align:center">'+L('Profile jama karne ke baad registration fees (Rs. ','After submitting, the registration fee (Rs. ','پروفائل جمع کرنے کے بعد رجسٹریشن فیس (روپے ')+S.settings.fee+L(') ki hidayat milegi.',' ) instructions will appear.',') کی ہدایت ملے گی۔')+'</p>';
-openSheet(h)}
+openSheet(h);Object.keys(keep).forEach(id=>{const el=document.getElementById(id);if(el)el.value=keep[id]});const u2=document.getElementById('su-usool');if(u2)u2.checked=keepUsool}
 function choosePhoto(){const f=document.getElementById('photofile');f.onchange=()=>{const file=f.files[0];if(!file)return;const img=new Image();const url=URL.createObjectURL(file);img.onload=()=>{const c=document.createElement('canvas');const s=Math.min(img.width,img.height);c.width=300;c.height=300;const x=c.getContext('2d');x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,300,300);SU.photo=c.toDataURL('image/jpeg',0.72);URL.revokeObjectURL(url);toast(L('Tasveer lag gayi hai.','Photo added.','تصویر لگ گئی ہے۔'));signupHTML()};img.src=url};f.click()}
 async function doSignup(){const g=id=>document.getElementById(id).value.trim();const fn=g('su-fn'),ln=g('su-ln'),mob=g('su-mob').replace(/[^0-9]/g,''),pin=g('su-pin'),age=+g('su-age');
 if(!fn||!ln)return toast(L('Naam mukammal likhein.','Please enter the full name.','نام مکمل لکھیں۔'));
