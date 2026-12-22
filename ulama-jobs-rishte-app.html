@@ -9,213 +9,289 @@
 <style>
 @font-face{font-family:'Jameel';src:url('Jameel-Noori-Nastaleeq-Regular.ttf'),url('https://cdn.jsdelivr.net/gh/nicehash/nicehash@master/Jameel-Noori-Nastaleeq-Regular.ttf');}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-:root{--g1:#053d2c;--g2:#065f46;--g3:#0a7a5c;--gold:#d4af37;--gold2:#f6dc7d;--gold3:#f3d97b;--cream:#f7faf8;--ink:#1c2b24;--mut:#5a6d63;--line:#d5e4db;--red:#B3261E;--tabbar-h:calc(88px + env(safe-area-inset-bottom,0px))}
-body{font-family:'Segoe UI',Arial,sans-serif;background:var(--cream);color:var(--ink);max-width:480px;margin:0 auto;min-height:100vh}
+:root{--bg:#F2F7F4;--paper:#fff;--ink:#0E2420;--ink2:#3E5A53;--mut:#7E948C;--line:#DCEAE2;--line2:#E8F2EC;--gold:#C9A227;--gold2:#F2CE6B;--goldsoft:#BFE0CF;--accent:#0B6B4F;--accent2:#12A37C;--deep:#073B2E;--red:#B3261E;--hdrgrad:linear-gradient(135deg,#073B2E 0%,#0B6B4F 55%,#12A37C 100%);--herograd:linear-gradient(140deg,#0B4D38,#0E7A5C 60%,#12A37C);--accentgrad:linear-gradient(135deg,#0B6B4F,#12A37C);--goldgrad:linear-gradient(135deg,#F2CE6B,#C9A227);--tabbar-h:calc(88px + env(safe-area-inset-bottom,0px));--shadow:0 8px 22px rgba(7,59,46,.07);--shadow2:0 16px 34px rgba(7,59,46,.14)}
+html,body{overflow-x:clip}
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);max-width:480px;margin:0 auto;min-height:100vh;-webkit-font-smoothing:antialiased}
 body.ur{font-family:'Jameel','Segoe UI',serif}
 .ur-t{font-family:'Jameel',serif}
-button{font-family:inherit;cursor:pointer}
-input,textarea{font-family:inherit;font-size:15px;width:100%;padding:12px;border:1.5px solid #bcd8cb;border-radius:12px;background:#fff;color:var(--ink)}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;transition:transform .12s ease}
+button:active{transform:scale(.98)}
+input,textarea,select{font-family:inherit;font-size:15px;width:100%;max-width:100%;min-width:0;padding:13px 14px;border:1.5px solid var(--line);border-radius:13px;background:#fdfcfa;color:var(--ink)}
+input:focus,textarea:focus,select:focus{outline:2px solid rgba(18,163,124,.35);outline-offset:1px;border-color:var(--accent)}
 textarea{min-height:76px;resize:vertical}
-label.fl{display:block;font-size:12.5px;font-weight:700;color:var(--g2);margin:12px 0 5px}
+label.fl{display:block;font-size:12.5px;font-weight:800;color:var(--accent);margin:13px 0 6px;letter-spacing:.2px}
+body.ur label.fl{font-size:15px;line-height:1.8}
 label.fl .req{color:var(--red)}
-.hint{font-size:11.5px;color:var(--mut);margin-top:3px;line-height:1.5}
-.header{background:linear-gradient(160deg,var(--g1) 0%,var(--g2) 55%,var(--g3) 100%);color:#fff;padding:18px 16px 20px;text-align:center;position:relative;overflow:hidden;border-bottom:3px solid var(--gold)}
-.header::after{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(212,175,55,.14) 1.5px,transparent 1.6px);background-size:22px 22px;pointer-events:none}
-.header .bismillah{font-family:'Jameel',serif;font-size:19px;color:var(--gold3);line-height:2;position:relative;z-index:1}
-.header h1{font-size:29px;line-height:1.5;color:var(--gold2);font-weight:800;position:relative;z-index:1;cursor:pointer;letter-spacing:.3px}
-.header .tag{font-family:'Jameel',serif;font-size:17px;color:var(--gold2);line-height:1.9;position:relative;z-index:1}
-.header .sub{font-size:12px;color:#d7efe4;position:relative;z-index:1}
-.header .divider{color:var(--gold);font-size:13px;margin-top:4px;position:relative;z-index:1}
-.langbtn{position:absolute;top:14px;inset-inline-end:14px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:20px;padding:7px 12px;font-size:12px;font-weight:700;line-height:1.2;font-family:'Segoe UI',sans-serif;z-index:2}
-.modepill{position:absolute;top:14px;inset-inline-start:14px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.35);color:#FFE9B0;border-radius:20px;padding:6px 10px;font-size:10.5px;z-index:2}
-#app{padding-bottom:calc(var(--tabbar-h) + 44px)}
-.view{display:none;padding-bottom:calc(var(--tabbar-h) + 44px)}
-.view.on{display:block}
+.hint{font-size:11.5px;color:var(--mut);margin-top:3px;line-height:1.55}
+.ic{display:inline-flex;flex:none;vertical-align:-3px}
+.ic svg{width:1em;height:1em}
+@keyframes vin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+#app{padding-bottom:calc(var(--tabbar-h) + 30px);animation:vin .45s cubic-bezier(.22,1,.36,1)}
+/* ===== Header (Emerald premium, Marriage Bureau v1.4 quality) ===== */
+.header{position:relative;color:#fff;padding:16px 16px 44px;overflow:hidden;border-radius:0 0 28px 28px}
+.header::before{content:'';position:absolute;inset:0;background:var(--hdrgrad)}
+.header::after{content:'';position:absolute;inset:0;background:radial-gradient(420px 200px at 85% -40px,rgba(255,255,255,.28),transparent 60%),radial-gradient(300px 180px at -40px 110%,rgba(0,0,0,.18),transparent 60%),radial-gradient(rgba(242,206,107,.13) 1.5px,transparent 1.6px);background-size:auto,auto,24px 24px;pointer-events:none}
+.hdr-in{position:relative;z-index:1}
+.hdr-top{display:flex;align-items:center;gap:12px}
+.logo{width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.16);border:1.5px solid rgba(242,206,107,.55);display:flex;align-items:center;justify-content:center;color:var(--gold2);animation:floaty 5s ease-in-out infinite;flex:none;cursor:pointer}
+.logo svg{width:31px;height:31px}
+.hdr-tt{flex:1;min-width:0}
+.header h1{font-size:20px;font-weight:900;letter-spacing:.2px;line-height:1.15;cursor:pointer;color:#fff}
+.header h1 b{color:var(--gold2)}
+body.ur .header h1{font-family:'Jameel',serif;font-weight:normal;font-size:24px;line-height:1.7}
+.header .tag{font-size:10px;letter-spacing:2.4px;text-transform:uppercase;opacity:.92;margin-top:3px;font-weight:700;color:#DFF7EA}
+body.ur .header .tag{font-family:'Jameel',serif;font-size:15px;letter-spacing:0;text-transform:none;line-height:1.9}
+.header .bismillah{font-family:'Jameel',serif;font-size:16px;color:var(--gold2);line-height:2;text-align:center;margin-top:26px;padding:0 4px}
+.header .hawala{font-family:'Jameel',serif;font-size:12.5px;color:#DFF7EA;opacity:.9;line-height:1.9;text-align:center;margin-top:1px}
+.header .sub{font-size:13px;line-height:1.55;font-weight:600;text-align:center;opacity:.95;margin-top:2px}
+body.ur .header .sub{font-size:16px;line-height:1.9;font-weight:normal}
+.header .divider{color:var(--gold2);font-size:12px;text-align:center;margin-top:6px;letter-spacing:6px}
+.langbtn{margin-inline-start:auto;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:20px;padding:7px 13px;font-size:12px;font-weight:800;flex:none;line-height:1.2}
+.modepill{position:absolute;top:76px;inset-inline-end:14px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);color:#DFF7EA;border-radius:20px;padding:5px 10px;font-size:10px;z-index:2}
+.stats{display:flex;gap:8px;margin-top:13px}
+.stat{flex:1;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:14px;padding:8px 4px;text-align:center}
+.stat .n{font-size:16px;font-weight:900;color:#fff}
+.stat .l{font-size:8.5px;letter-spacing:1px;text-transform:uppercase;opacity:.92;margin-top:2px;font-weight:700}
+body.ur .stat .l{font-size:12px;letter-spacing:0;text-transform:none;line-height:1.7}
+/* ===== Update banner (banner only) ===== */
+.updbar{display:none;margin:12px 16px 0;background:linear-gradient(180deg,#F4FBF7,#E4F3EA);border:1px solid var(--goldsoft);border-radius:14px;padding:11px 13px;align-items:center;gap:10px;box-shadow:var(--shadow)}
+.updbar.on{display:flex}
+.updbar .ut{flex:1;font-size:13px;color:var(--ink2);line-height:1.5}
+.updbar .ut b{color:var(--accent)}
+.updbar .ux{flex:none;color:var(--mut);font-size:16px;padding:4px}
+.updbar .ua{flex:none;color:var(--accent);font-weight:800;font-size:13px;text-decoration:none}
+/* ===== Search pill ===== */
+.searchbar{display:flex;align-items:center;gap:8px;margin:14px 16px 0;background:#fff;border:1.5px solid var(--line2);border-radius:999px;padding:6px 6px 6px 18px;box-shadow:0 12px 28px rgba(7,59,46,.13)}
+[dir=rtl] .searchbar{padding:6px 18px 6px 6px}
+.searchbar.hero-search{margin-top:-27px;position:relative;z-index:3}
+.searchbar input{flex:1;border:none;outline:none;font-size:14px;padding:9px 2px;background:transparent;color:var(--ink);min-width:0}
+.searchbar input:focus{outline:none;border:none}
+.searchbar button{background:var(--accentgrad);color:#fff;border-radius:999px;padding:10px 17px;font-weight:800;font-size:13.5px;flex:none;display:inline-flex;align-items:center;gap:6px}
+body.ur .searchbar button{font-size:15px;line-height:1.6;padding:6px 17px}
+/* ===== Welcome / hero ===== */
+.welcome{margin:16px 16px 0;background:linear-gradient(150deg,#fff,#fdf8e9);border:1px solid #eadfae;border-radius:20px;padding:16px;box-shadow:var(--shadow);animation:rise .5s both}
+.welcome .wt{font-size:17px;font-weight:900;color:var(--accent)}
+body.ur .welcome .wt{font-size:21px;line-height:1.8;font-weight:normal}
+.welcome .ws{font-size:12.5px;color:var(--mut);margin-top:3px;line-height:1.6}
+body.ur .welcome .ws{font-size:15px;line-height:1.9}
+/* ===== Big category cards ===== */
 .big-cards{display:flex;gap:12px;padding:16px 16px 4px}
-.big-card{flex:1;border-radius:18px;padding:20px 12px 16px;color:#fff;text-align:center;box-shadow:0 6px 16px rgba(6,78,59,.18);border:none}
-.big-card.jobs{background:linear-gradient(150deg,var(--g2),var(--g3))}
-.big-card.rishte{background:linear-gradient(150deg,#7c2d12,#9a3412)}
-.big-card .icon{font-size:34px}
-.big-card .t{font-family:'Jameel',serif;font-size:22px;line-height:1.9;margin-top:2px}
-.big-card .d{font-size:11.5px;opacity:.92;line-height:1.5}
-.big-card .count{display:inline-block;margin-top:8px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);padding:3px 10px;border-radius:20px;font-size:11px}
-.sec{padding:16px 16px 2px;display:flex;justify-content:space-between;align-items:center}
-.sec h2{font-size:16px;color:var(--g2);display:flex;align-items:center;gap:8px}
-.sec button{background:none;border:none;color:#b8860b;font-size:12.5px;font-weight:700}
+.big-card{flex:1;border-radius:22px;padding:20px 12px 16px;color:#fff;text-align:center;box-shadow:var(--shadow2);position:relative;overflow:hidden;animation:rise .5s both}
+.big-card::after{content:'';position:absolute;inset:0;background:radial-gradient(260px 130px at 90% -30px,rgba(255,255,255,.25),transparent 60%);pointer-events:none}
+.big-card.jobs{background:var(--herograd)}
+.big-card.rishte{background:linear-gradient(140deg,#8a5f14,#B8860B 55%,#D6B34A)}
+.big-card .icon{display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#c9a227);border:2px solid #f3d9a4;color:#5c4303;box-shadow:0 4px 10px rgba(0,0,0,.25);position:relative;z-index:1}
+.big-card .icon svg{width:29px;height:29px}
+.big-card .t{font-family:'Jameel',serif;font-size:23px;line-height:1.9;margin-top:2px;color:#ffe9a8;position:relative;z-index:1}
+.big-card .d{font-size:11.5px;opacity:.95;line-height:1.5;position:relative;z-index:1}
+body.ur .big-card .d{font-size:13.5px;line-height:1.8}
+.big-card .count{display:inline-block;margin-top:9px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);padding:3px 11px;border-radius:20px;font-size:11px;font-weight:700;position:relative;z-index:1}
+body.ur .big-card .count{font-size:13px;line-height:1.7}
+/* ===== Sections & cards ===== */
+.sec{padding:18px 16px 2px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sec h2{font-size:17px;font-weight:900;color:var(--accent);display:flex;align-items:center;gap:8px}
+.sec h2 .ic{color:var(--gold);font-size:19px}
+body.ur .sec h2{font-size:20px;line-height:1.8;font-weight:normal}
+.sec button{background:none;color:var(--gold);font-size:12.5px;font-weight:800;flex:none}
+body.ur .sec button{font-size:14.5px;line-height:1.7}
 .cards{padding:10px 16px;display:flex;flex-direction:column;gap:12px}
-.job-card{background:#fff;border-radius:16px;padding:14px 14px 12px;box-shadow:0 3px 10px rgba(20,60,45,.08);border-inline-start:4px solid var(--gold);text-align:start;width:100%;border-top:none;border-bottom:none;border-inline-end:none}
+.job-card,.profile-card{background:var(--paper);border-radius:20px;padding:15px;box-shadow:var(--shadow);border:1px solid var(--line2);border-inline-start:4px solid var(--gold);text-align:start;width:100%;animation:rise .5s both}
+.job-card:active,.profile-card:active{transform:scale(.985)}
 .job-card .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-.job-card .role{font-size:15.5px;font-weight:700;color:var(--g2)}
-.job-card .org{font-size:13px;color:#37473f;margin-top:1px}
-.badge{display:inline-block;font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:14px;white-space:nowrap}
-.badge.gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#4a3503}
-.badge.green{background:#d9f2e4;color:var(--g2);border:1px solid #8fd3ae}
+.job-card .role{font-size:16.5px;font-weight:900;color:var(--accent)}
+body.ur .job-card .role{font-size:19px;line-height:1.8;font-weight:normal}
+.job-card .org{font-size:13px;color:var(--ink2);margin-top:1px}
+body.ur .job-card .org{font-size:15px;line-height:1.8}
+.badge{display:inline-block;font-size:10.5px;font-weight:800;padding:4px 10px;border-radius:16px;white-space:nowrap}
+body.ur .badge{font-size:12.5px;line-height:1.7;padding:1px 10px}
+.badge.gold{background:var(--goldgrad);color:#4a3503}
+.badge.green{background:#e2f3ea;color:var(--accent);border:1px solid #9fd3b4}
 .badge.red{background:#fde4e4;color:#9b2226;border:1px solid #f3b3b3}
 .badge.grey{background:#eef3f0;color:var(--mut);border:1px solid var(--line)}
-.meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:9px;font-size:12.5px;color:#44564d}
-.meta b{color:var(--g2)}
-.salary{margin-top:9px;font-size:14px;font-weight:700;color:var(--g3)}
-.salary span{font-size:11.5px;color:#7a8a81;font-weight:400}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:9px;font-size:12.5px;color:var(--ink2)}
+.meta .ic{color:var(--accent2)}
+.meta b{color:var(--accent)}
+body.ur .meta{font-size:14.5px;line-height:1.85}
+.salary{margin-top:9px;font-size:15px;font-weight:900;color:var(--accent2)}
+.salary span{font-size:11.5px;color:var(--mut);font-weight:600}
+body.ur .salary span{font-size:13.5px}
 .filters{display:flex;gap:8px;padding:14px 16px 4px;flex-wrap:wrap}
-.chip{font-size:12.5px;padding:7px 14px;border-radius:20px;background:#fff;border:1.5px solid #bcd8cb;color:var(--g2);font-weight:600}
-.chip.active{background:linear-gradient(135deg,var(--gold2),var(--gold));border-color:#b8860b;color:#4a3503}
-.profile-card{background:#fff;border-radius:16px;padding:14px;box-shadow:0 3px 10px rgba(20,60,45,.08);display:flex;gap:13px;border-inline-start:4px solid var(--gold);text-align:start;width:100%}
-.avatar{width:64px;height:64px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:30px;border:2.5px solid var(--gold);overflow:hidden}
-.avatar.boy{background:linear-gradient(150deg,var(--g2),var(--g3));color:#fff}
-.avatar.girl{background:linear-gradient(150deg,#fdf3d8,var(--gold2))}
+.chip{font-size:12.5px;padding:8px 15px;border-radius:999px;background:#fff;border:1.5px solid var(--line);color:var(--accent);font-weight:700;box-shadow:0 3px 9px rgba(7,59,46,.05)}
+body.ur .chip{font-size:15px;line-height:1.7;padding:4px 15px}
+.chip.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.profile-card{display:flex;gap:13px}
+.avatar{width:66px;height:66px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:30px;border:2.5px solid var(--gold);box-shadow:0 0 0 4px rgba(242,206,107,.28);overflow:hidden}
+.avatar.boy{background:linear-gradient(150deg,#0E7A5C,#073B2E);color:#fff}
+.avatar.girl{background:linear-gradient(150deg,#DFF3E6,#BFE8D2);color:var(--accent)}
 .avatar img{width:100%;height:100%;object-fit:cover}
-.avatar svg{width:44px;height:44px}
+.avatar svg{width:46px;height:46px}
 .profile-card .info{flex:1;min-width:0}
-.profile-card .pid{font-size:11px;color:#8a9a91;font-weight:700;letter-spacing:.5px}
-.profile-card .name{font-size:15.5px;font-weight:700;color:var(--g2);margin:1px 0 4px}
-.profile-card .lines{font-size:12.5px;color:#44564d;line-height:1.65}
-.profile-card .lines b{color:var(--g2)}
+.profile-card .pid{font-size:10.5px;color:var(--mut);font-weight:800;letter-spacing:.6px}
+.profile-card .name{font-size:16px;font-weight:900;color:var(--accent);margin:1px 0 4px}
+body.ur .profile-card .name{font-size:19px;line-height:1.8;font-weight:normal}
+.profile-card .lines{font-size:12.5px;color:var(--ink2);line-height:1.65}
+body.ur .profile-card .lines{font-size:14.5px;line-height:1.9}
+.profile-card .lines b{color:var(--accent)}
 .badges{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
-.usool-card{margin:14px 16px 4px;background:#fdf6dd;border:1.5px solid var(--gold);border-radius:14px;padding:13px 14px}
-.usool-card .t{font-family:'Jameel',serif;font-size:19px;color:var(--g2);line-height:1.9;text-align:center}
+.namoona-tag{display:inline-block;background:#eef3f0;color:var(--mut);border:1px dashed var(--goldsoft);font-size:10px;font-weight:800;padding:2px 8px;border-radius:12px}
+body.ur .namoona-tag{font-size:12px;line-height:1.7}
+/* ===== Trust / steps / usool ===== */
+.truststrip{margin:14px 16px 0;background:#fff;border:1px solid #eadfae;border-radius:18px;padding:13px 14px;display:flex;gap:11px;align-items:center;box-shadow:var(--shadow);text-align:start;animation:rise .5s both}
+.truststrip .av{flex:none;width:46px;height:46px;border-radius:50%;background:var(--herograd);color:var(--gold2);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;border:2px solid var(--gold)}
+.truststrip .nm{font-weight:900;font-size:14.5px;color:var(--deep)}
+body.ur .truststrip .nm{font-size:17px;line-height:1.8;font-weight:normal}
+.truststrip .sm{font-size:12px;color:var(--ink2);line-height:1.55;margin-top:1px}
+body.ur .truststrip .sm{font-size:14px;line-height:1.85}
+.truststrip a.wa{flex:none;background:#22a35a;color:#fff;font-weight:800;font-size:12.5px;padding:10px 14px;border-radius:11px;text-decoration:none;box-shadow:0 5px 13px rgba(34,163,90,.3)}
+.steps3{display:flex;gap:9px;padding:10px 16px 0}
+.step3{flex:1;background:#fff;border:1px solid var(--line2);border-radius:16px;padding:12px 8px;text-align:center;box-shadow:var(--shadow)}
+.step3 b{display:block;width:27px;height:27px;margin:0 auto 6px;border-radius:50%;background:var(--accent);color:var(--gold2);font-size:13px;line-height:27px}
+.step3 span{font-size:11px;color:var(--ink2);line-height:1.55;display:block}
+body.ur .step3 span{font-size:13.5px;line-height:1.85}
+.usool-card{margin:16px 16px 4px;background:linear-gradient(160deg,#fdf6e0,#f7ecd2);border:1.5px solid var(--gold);border-radius:18px;padding:15px 14px;box-shadow:var(--shadow)}
+.usool-card .t{font-family:'Jameel',serif;font-size:20px;color:var(--accent);line-height:1.9;text-align:center}
 .usool-card p{font-size:12.5px;color:#4a3503;text-align:center;line-height:1.65}
-.cta{margin:14px 16px;background:linear-gradient(135deg,var(--gold2),var(--gold));border:none;border-radius:16px;padding:15px;color:#4a3503;text-align:center;box-shadow:0 6px 16px rgba(212,175,55,.4);width:calc(100% - 32px)}
-.cta .t{font-size:17px;font-weight:800}
+body.ur .usool-card p{font-size:15px;line-height:1.95}
+/* ===== CTA / buttons ===== */
+.cta{margin:16px 16px 0;background:var(--goldgrad);border-radius:18px;padding:16px;color:#4a3503;text-align:center;box-shadow:0 10px 24px rgba(201,162,39,.35);width:calc(100% - 32px)}
+.cta .t{font-size:17px;font-weight:900}
+body.ur .cta .t{font-size:20px;line-height:1.8;font-weight:normal}
 .cta p{font-size:12.5px;margin-top:2px}
-.cta-green{background:linear-gradient(135deg,var(--g3),var(--g2));color:#fff;box-shadow:0 6px 16px rgba(6,95,70,.3)}
-.empty{margin:16px;background:#fff;border:1.5px dashed #bcd8cb;border-radius:16px;padding:26px 16px;text-align:center;color:var(--mut);font-size:13.5px;line-height:1.7}
-.empty .e-ic{font-size:34px;display:block;margin-bottom:6px}
-.footer{text-align:center;margin:18px 16px 0;padding:14px 10px 4px;border-top:2px dashed var(--gold);font-size:12.5px;color:var(--mut);line-height:1.9}
-.footer .f-made{font-size:13.5px;color:#37473f}
-.footer .f-made b{font-size:16px;color:var(--g2);font-weight:800}
+body.ur .cta p{font-size:14.5px;line-height:1.85}
+.cta-green{background:var(--accentgrad);color:#fff;box-shadow:0 10px 24px rgba(11,107,79,.3)}
+.green-btn{display:block;width:calc(100% - 32px);margin:14px 16px 4px;text-align:center;background:var(--accentgrad);color:#fff;font-weight:900;font-size:15px;padding:14px;border-radius:15px;box-shadow:0 8px 20px rgba(11,107,79,.28)}
+.gold-btn{display:block;width:calc(100% - 32px);margin:14px 16px 4px;text-align:center;background:var(--goldgrad);color:#4a3503;font-weight:900;font-size:15px;padding:14px;border-radius:15px;box-shadow:0 8px 20px rgba(201,162,39,.35)}
+.ghost-btn{display:block;width:calc(100% - 32px);margin:10px 16px 4px;text-align:center;background:#fff;color:var(--accent);font-weight:800;font-size:14px;padding:13px;border-radius:15px;border:1.5px solid var(--line);box-shadow:0 4px 12px rgba(7,59,46,.05)}
+.danger-btn{display:block;width:calc(100% - 32px);margin:10px 16px 4px;text-align:center;background:#fff;color:var(--red);font-weight:800;font-size:14px;padding:13px;border-radius:15px;border:1.5px solid #f3b3b3}
+body.ur .green-btn,body.ur .gold-btn{font-size:17px;line-height:1.8;padding:9px 14px;font-weight:normal}
+body.ur .ghost-btn,body.ur .danger-btn{font-size:16px;line-height:1.8;padding:8px 13px;font-weight:normal}
+.empty{margin:6px 0;background:#fff;border:1.5px dashed var(--goldsoft);border-radius:18px;padding:28px 16px;text-align:center;color:var(--mut);font-size:13.5px;line-height:1.7}
+body.ur .empty{font-size:16px;line-height:1.95}
+.empty .e-ic{font-size:36px;display:block;margin-bottom:6px;color:var(--goldsoft)}
+.empty .e-ic svg{width:40px;height:40px}
+.footer{text-align:center;margin:20px 16px 0;padding:15px 10px 4px;border-top:2px dashed var(--gold);font-size:12.5px;color:var(--mut);line-height:1.9}
 .footer .f-ver{font-size:12.5px;color:var(--mut);line-height:1.9}
-.footer .f-ver b{color:var(--g2);font-weight:800}
-.footer a{color:var(--g2);font-weight:700;text-decoration:none}
-.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;border-top:1px solid #dce8e0;display:flex;padding:8px 6px calc(12px + env(safe-area-inset-bottom));z-index:50;box-shadow:0 -3px 12px rgba(20,60,45,.06)}
-.tab{flex:1;text-align:center;font-size:11px;color:#7a8a81;background:none;border:none;padding:0;line-height:1.3;font-family:'Segoe UI',Arial,sans-serif}
-.tab .ti{font-size:19px;display:block;line-height:1.25}
-.tab.active{color:var(--g2);font-weight:700}
-.tab.active .pill{background:#d9f2e4;border-radius:14px;padding:2px 0 3px;margin:0 8px}
+body.ur .footer .f-ver{font-size:14.5px}
+.footer .f-ver b{color:var(--accent);font-weight:900}
+.footer a{color:var(--accent);font-weight:800;text-decoration:none}
+/* ===== Floating tab bar ===== */
+.tabbar{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:calc(100% - 28px);max-width:452px;height:66px;background:#fff;border:1px solid var(--line);border-radius:24px;display:flex;padding:7px 6px;z-index:50;box-shadow:0 16px 36px rgba(7,59,46,.18)}
+.tab{flex:1;text-align:center;font-size:10.5px;font-weight:700;color:var(--mut);padding:0;line-height:1.25}
+.tab .pill{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;border-radius:17px;padding:3px 0 4px;margin:0 3px}
+.tab .ti{font-size:20px;display:block;line-height:1.1}
+.tab .ti svg{width:21px;height:21px}
+.tab.active{color:var(--gold2)}
+.tab.active .pill{background:var(--accentgrad);color:var(--gold2);border:1px solid var(--gold);box-shadow:0 6px 15px rgba(11,107,79,.3)}
+body.ur .tab{font-size:13px;line-height:1.6}
+/* ===== Sheet / forms ===== */
 .modal{display:none;position:fixed;inset:0;background:rgba(4,40,28,.55);z-index:80}
 .modal.on{display:block}
-.sheet{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;max-height:92vh;overflow-y:auto;background:var(--cream);border-radius:22px 22px 0 0;padding:10px 0 30px}
-.sheet .grab{width:46px;height:5px;border-radius:3px;background:#bcd8cb;margin:6px auto 4px}
-.sheet h2{font-size:19px;color:var(--g2);padding:8px 18px 2px}
+.sheet{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;max-height:92vh;overflow-y:auto;background:var(--bg);border-radius:26px 26px 0 0;padding:10px 0 34px;animation:rise .35s cubic-bezier(.22,1,.36,1)}
+.sheet .grab{width:46px;height:5px;border-radius:3px;background:var(--goldsoft);margin:6px auto 4px}
+.sheet h2{font-size:19px;font-weight:900;color:var(--accent);padding:8px 18px 2px}
+body.ur .sheet h2{font-size:22px;line-height:1.85;font-weight:normal}
+.sheet-title{font-size:19px;font-weight:900;color:var(--accent);padding:8px 18px 2px}
+body.ur .sheet-title{font-size:22px;line-height:1.85;font-weight:normal}
 .sheet .sub2{font-size:12.5px;color:var(--mut);padding:0 18px 6px;line-height:1.6}
-.xbtn{position:absolute;top:12px;inset-inline-end:14px;background:#eef3f0;border:none;width:34px;height:34px;border-radius:50%;font-size:16px;color:var(--g2);z-index:3}
+body.ur .sheet .sub2{font-size:15px;line-height:1.9}
+.xbtn{position:absolute;top:12px;inset-inline-end:14px;background:#eef3f0;width:34px;height:34px;border-radius:50%;font-size:16px;color:var(--accent);z-index:3}
 .form{padding:6px 16px 4px}
-.pickbtn{width:100%;text-align:start;background:#fff;border:1.5px solid #bcd8cb;border-radius:12px;padding:12px;font-size:15px;color:var(--ink);display:flex;justify-content:space-between;align-items:center}
-.pickbtn.ph{color:#8a9a91}
-.pickopt{display:block;width:100%;text-align:start;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 16px 8px;width:calc(100% - 32px);font-size:14.5px;color:var(--ink)}
-.pickopt.on{border-color:var(--g3);background:#d9f2e4;font-weight:700;color:var(--g2)}
+.pickbtn{width:100%;text-align:start;background:#fff;border:1.5px solid var(--line);border-radius:13px;padding:13px 14px;font-size:15px;color:var(--ink);display:flex;justify-content:space-between;align-items:center;box-shadow:0 3px 10px rgba(7,59,46,.05);gap:8px}
+.pickbtn.ph{color:var(--mut)}
+body.ur .pickbtn{font-size:16.5px;line-height:1.8;padding:8px 14px}
+.pickopt{display:block;text-align:start;background:#fff;border:1.5px solid var(--line2);border-radius:13px;padding:13px 14px;margin:0 16px 8px;width:calc(100% - 32px);font-size:14.5px;color:var(--ink)}
+.pickopt.on{border-color:var(--accent2);background:#e2f3ea;font-weight:800;color:var(--accent)}
+body.ur .pickopt{font-size:16.5px;line-height:1.85;padding:8px 14px}
 .radio-row{display:flex;gap:8px}
-.radio{flex:1;text-align:center;background:#fff;border:1.5px solid #bcd8cb;border-radius:11px;padding:10px 4px;font-size:13px;font-weight:600;color:#44564d}
-.radio.sel{background:#d9f2e4;border-color:var(--g3);color:var(--g2)}
-.checkrow{display:flex;gap:10px;align-items:flex-start;margin:14px 0 4px;font-size:13px;line-height:1.6;color:#33473c}
-.checkrow input{width:20px;height:20px;flex-shrink:0;margin-top:2px}
-.green-btn{display:block;width:calc(100% - 32px);margin:14px 16px 4px;text-align:center;background:linear-gradient(135deg,var(--g3),var(--g2));color:#fff;font-weight:800;font-size:15px;padding:13px;border-radius:13px;border:none}
-.gold-btn{display:block;width:calc(100% - 32px);margin:14px 16px 4px;text-align:center;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#4a3503;font-weight:800;font-size:15px;padding:13px;border-radius:13px;border:none;box-shadow:0 4px 12px rgba(212,175,55,.4)}
-.ghost-btn{display:block;width:calc(100% - 32px);margin:10px 16px 4px;text-align:center;background:#fff;color:var(--g2);font-weight:700;font-size:14px;padding:12px;border-radius:13px;border:1.5px solid #bcd8cb}
-.danger-btn{display:block;width:calc(100% - 32px);margin:10px 16px 4px;text-align:center;background:#fff;color:var(--red);font-weight:700;font-size:14px;padding:12px;border-radius:13px;border:1.5px solid #f3b3b3}
-.detail-hero{background:linear-gradient(160deg,var(--g1),var(--g2));color:#fff;padding:20px 18px 22px;text-align:center;margin:6px 0 0}
-.detail-hero .avatar{margin:0 auto 8px;width:78px;height:78px;font-size:38px}
-.detail-hero h2{font-size:21px;color:var(--gold2);padding:0}
-.detail-hero p{font-size:12.5px;color:#d7efe4;margin-top:2px}
-.rows{padding:8px 16px 4px}
-.row{display:flex;justify-content:space-between;gap:12px;padding:11px 2px;border-bottom:1px dashed var(--line);font-size:13.5px}
+.radio{flex:1;text-align:center;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:11px 4px;font-size:13px;font-weight:700;color:var(--ink2)}
+.radio.sel{background:#e2f3ea;border-color:var(--accent2);color:var(--accent)}
+body.ur .radio{font-size:15px;line-height:1.8;padding:7px 4px}
+.checkrow{display:flex;gap:10px;align-items:flex-start;margin:14px 0 4px;font-size:13px;line-height:1.6;color:var(--ink2)}
+body.ur .checkrow{font-size:15px;line-height:1.9}
+.checkrow input{width:20px;height:20px;flex-shrink:0;margin-top:2px;padding:0}
+/* ===== Detail ===== */
+.detail-hero{background:var(--herograd);color:#fff;padding:22px 18px 24px;text-align:center;margin:6px 16px 0;border-radius:24px;box-shadow:var(--shadow2);position:relative;overflow:hidden;animation:rise .5s both}
+.detail-hero::after{content:'';position:absolute;inset:0;background:radial-gradient(340px 170px at 85% -40px,rgba(255,255,255,.25),transparent 60%);pointer-events:none}
+.detail-hero>*{position:relative;z-index:1}
+.detail-hero .avatar{margin:0 auto 9px;width:82px;height:82px;font-size:38px}
+.detail-hero .avatar svg{width:58px;height:58px}
+.detail-hero .hero-ic{font-size:46px;color:var(--gold2);display:block}
+.detail-hero .hero-ic svg{width:50px;height:50px}
+.detail-hero h2{font-size:21px;font-weight:900;color:#fff;padding:0}
+body.ur .detail-hero h2{font-size:25px;line-height:1.85;font-weight:normal}
+.detail-hero p{font-size:12.5px;color:#DFF7EA;margin-top:2px}
+body.ur .detail-hero p{font-size:15px;line-height:1.9}
+.rows{padding:10px 16px 4px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:11px 2px;border-bottom:1px solid var(--line2);font-size:13.5px}
+body.ur .row{font-size:15.5px;line-height:1.9}
 .row .k{color:var(--mut)}
-.row .v{font-weight:600;color:#123528;text-align:end}
-.note-card{margin:14px 16px 4px;background:#fdf6dd;border:1.5px solid var(--gold);border-radius:14px;padding:13px 14px;font-size:13px;line-height:1.7;color:#4a3503}
+.row .v{font-weight:700;color:var(--deep);text-align:end}
+.note-card{margin:14px 16px 4px;background:linear-gradient(160deg,#fdf6e0,#f7ecd2);border:1.5px solid var(--gold);border-radius:16px;padding:13px 14px;font-size:13px;line-height:1.7;color:#4a3503}
+body.ur .note-card{font-size:15.5px;line-height:1.95}
 .note-card b{color:#7a5b00}
-.fee-card{background:#fff;border-radius:16px;padding:16px;margin:12px 16px 0;box-shadow:0 3px 10px rgba(20,60,45,.08)}
-.fee-card h4{font-size:15px;color:var(--g2);margin-bottom:6px}
-.fee-card .price{font-size:22px;font-weight:800;color:var(--g3)}
-.fee-card p{font-size:12.5px;color:#44564d;line-height:1.65;margin-top:5px}
-.usool{margin:12px 16px 0;background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 3px 10px rgba(20,60,45,.08)}
-.usool li{font-size:13px;color:#33473c;line-height:1.7;margin-inline-start:18px;margin-bottom:5px}
-.acct-card{margin:14px 16px 4px;background:#fff;border-radius:16px;padding:16px;box-shadow:0 3px 10px rgba(20,60,45,.08);border-inline-start:4px solid var(--gold)}
-.acct-card .nm{font-size:16px;font-weight:800;color:var(--g2)}
-.acct-card .sm{font-size:12.5px;color:var(--mut);margin-top:2px;line-height:1.6}
-.status-pill{display:inline-block;font-size:11px;font-weight:700;padding:3px 10px;border-radius:14px;margin-top:6px}
-.st-active{background:#d9f2e4;color:var(--g2)}
+.fee-card{background:#fff;border-radius:18px;padding:16px;margin:12px 16px 0;box-shadow:var(--shadow);border:1px solid var(--line2);border-inline-start:4px solid var(--gold)}
+.fee-card h4{font-size:15px;font-weight:900;color:var(--accent);margin-bottom:6px}
+body.ur .fee-card h4{font-size:18px;line-height:1.85;font-weight:normal}
+.fee-card .price{font-size:23px;font-weight:900;color:var(--accent2)}
+.fee-card p{font-size:12.5px;color:var(--ink2);line-height:1.65;margin-top:5px}
+body.ur .fee-card p{font-size:15px;line-height:1.9}
+.usool{margin:12px 16px 0;background:#fff;border-radius:18px;padding:14px 16px;box-shadow:var(--shadow);border:1px solid var(--line2)}
+.usool li{font-size:13px;color:var(--ink2);line-height:1.7;margin-inline-start:18px;margin-bottom:5px}
+body.ur .usool li{font-size:15.5px;line-height:1.95}
+/* ===== Account / lists / admin ===== */
+.acct-card{margin:14px 16px 4px;background:var(--herograd);color:#fff;border-radius:20px;padding:17px;box-shadow:var(--shadow2);position:relative;overflow:hidden;animation:rise .5s both}
+.acct-card::after{content:'';position:absolute;inset:0;background:radial-gradient(300px 150px at 90% -30px,rgba(255,255,255,.25),transparent 60%);pointer-events:none}
+.acct-card>*{position:relative;z-index:1}
+.acct-card .nm{font-size:17px;font-weight:900;color:#fff}
+body.ur .acct-card .nm{font-size:20px;line-height:1.85;font-weight:normal}
+.acct-card .sm{font-size:12.5px;color:#DFF7EA;margin-top:2px;line-height:1.6}
+body.ur .acct-card .sm{font-size:15px;line-height:1.9}
+.status-pill{display:inline-block;font-size:11px;font-weight:800;padding:4px 11px;border-radius:14px;margin-top:7px}
+body.ur .status-pill{font-size:13px;line-height:1.7;padding:1px 11px}
+.st-active{background:#e2f3ea;color:var(--accent)}
 .st-pending{background:#fdf6dd;color:#7a5b00}
 .st-rejected{background:#fde4e4;color:#9b2226}
 .st-expired{background:#eef3f0;color:var(--mut)}
-.list-item{margin:10px 16px 0;background:#fff;border-radius:14px;padding:13px 14px;box-shadow:0 3px 10px rgba(20,60,45,.06)}
-.list-item .t{font-size:14px;font-weight:700;color:var(--g2)}
-.list-item .d{font-size:12.5px;color:#44564d;line-height:1.6;margin-top:2px}
-.mini-btns{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
-.mini{font-size:12px;font-weight:700;padding:7px 12px;border-radius:10px;border:1.5px solid #bcd8cb;background:#fff;color:var(--g2)}
-.mini.solid{background:var(--g2);color:#fff;border-color:var(--g2)}
-.mini.gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#4a3503;border-color:#b8860b}
+.list-item{margin:10px 16px 0;background:#fff;border-radius:16px;padding:14px;box-shadow:var(--shadow);border:1px solid var(--line2)}
+.list-item .t{font-size:14px;font-weight:900;color:var(--accent)}
+body.ur .list-item .t{font-size:16.5px;line-height:1.85;font-weight:normal}
+.list-item .d{font-size:12.5px;color:var(--ink2);line-height:1.6;margin-top:2px}
+body.ur .list-item .d{font-size:14.5px;line-height:1.9}
+.mini-btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.mini{font-size:12px;font-weight:800;padding:8px 13px;border-radius:11px;border:1.5px solid var(--line);background:#fff;color:var(--accent)}
+body.ur .mini{font-size:14px;line-height:1.7;padding:4px 13px}
+.mini.solid{background:var(--accent);color:#fff;border-color:var(--accent)}
+.mini.gold{background:var(--goldgrad);color:#4a3503;border-color:var(--gold)}
 .mini.danger{color:var(--red);border-color:#f3b3b3}
 .adm-tabs{display:flex;gap:8px;padding:12px 16px 2px;flex-wrap:wrap}
-.toast{position:fixed;bottom:calc(var(--tabbar-h) + 18px);left:50%;transform:translateX(-50%) translateY(20px);background:var(--g1);color:#fff;padding:12px 18px;border-radius:14px;font-size:13.5px;z-index:120;opacity:0;pointer-events:none;transition:.25s;max-width:88%;text-align:center;line-height:1.5}
+.toast{position:fixed;bottom:calc(var(--tabbar-h) + 18px);left:50%;transform:translateX(-50%) translateY(20px);background:var(--deep);color:#fff;padding:12px 18px;border-radius:14px;font-size:13.5px;z-index:120;opacity:0;pointer-events:none;transition:.25s;max-width:88%;text-align:center;line-height:1.5;box-shadow:var(--shadow2)}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
-.namoona-tag{display:inline-block;background:#eef3f0;color:var(--mut);border:1px dashed #bcd8cb;font-size:10px;font-weight:700;padding:2px 8px;border-radius:12px}
-
-/* Premium + asal (real) look — 20 Dec 2026 */
-header{background:linear-gradient(165deg,#0a5c40,#043d2c 72%)!important;border-bottom:3px solid var(--gold)}
-.big-card{box-shadow:0 8px 20px rgba(4,61,44,.25);border:1px solid rgba(243,217,164,.35)}
-.big-card .icon{display:inline-flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#c9a227);border:2px solid #f3d9a4;font-size:27px;box-shadow:0 3px 9px rgba(0,0,0,.28)}
-.big-card .t{color:#ffe9a8}
-.job-card,.profile-card{box-shadow:0 5px 16px rgba(90,70,10,.11);border:1px solid #e6dcc0;border-inline-start:4px solid var(--gold)}
-.usool-card{background:linear-gradient(160deg,#fdf6e0,#f7ecd2)!important;border:1.5px solid var(--gold)!important}
-.tab.active .pill{background:#05402c!important;color:#f3d9a4!important;border:1px solid var(--gold)}
-.truststrip{margin:12px 16px 0;background:#fff;border:1px solid #e6dcc0;border-radius:14px;padding:12px 14px;display:flex;gap:11px;align-items:center;box-shadow:0 4px 14px rgba(90,70,10,.08);text-align:start}
-.truststrip .av{flex:none;width:44px;height:44px;border-radius:50%;background:linear-gradient(160deg,#0a5c40,#043d2c);color:#f3d9a4;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;border:2px solid var(--gold)}
-.truststrip .nm{font-weight:800;font-size:14.5px;color:#05402c}
-.truststrip .sm{font-size:12px;color:#6b5a40;line-height:1.55;margin-top:1px}
-.truststrip a.wa{flex:none;background:#22a35a;color:#fff;font-weight:800;font-size:12.5px;padding:9px 13px;border-radius:9px;text-decoration:none}
-.steps3{display:flex;gap:9px;padding:4px 16px 0}
-.step3{flex:1;background:#fff;border:1px solid #e6dcc0;border-radius:12px;padding:11px 8px;text-align:center}
-.step3 b{display:block;width:25px;height:25px;margin:0 auto 6px;border-radius:50%;background:#05402c;color:#f3d9a4;font-size:12.5px;line-height:25px}
-.step3 span{font-size:11px;color:#5b4a33;line-height:1.5;display:block}
-
-/* ===== Premium redesign v1.2.0 — 20 Dec 2026 ===== */
-:root{--g1:#053d2c;--g2:#075E46;--g3:#087A5B;--gold:#D6B34A;--gold2:#eed688;--gold3:#f3d97b;--cream:#F8F9F5;--ink:#202B27;--mut:#7B8580;--line:#E8ECE8}
-body{background:#F8F9F5!important;color:#202B27}
-header{background:linear-gradient(160deg,#075E46,#053d2c 75%)!important;border-bottom:3px solid var(--gold)}
-header::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle at 25% 25%,rgba(214,179,74,.14) 1.5px,transparent 1.6px),radial-gradient(circle at 75% 75%,rgba(214,179,74,.10) 1.5px,transparent 1.6px);background-size:26px 26px,26px 26px;pointer-events:none}
-.welcome{margin:16px 16px 0;background:linear-gradient(150deg,#ffffff,#fdf8e9);border:1px solid #eadfae;border-radius:18px;padding:16px;box-shadow:0 6px 18px rgba(90,70,10,.08)}
-.welcome .wt{font-size:17px;font-weight:800;color:#075E46}
-.welcome .ws{font-size:12.5px;color:#7B8580;margin-top:3px;line-height:1.6}
-.searchbar{display:flex;gap:8px;margin:12px 16px 0;background:#fff;border:1.5px solid #dfe7df;border-radius:14px;padding:6px;box-shadow:0 4px 14px rgba(7,94,70,.07)}
-.searchbar input{flex:1;border:none;outline:none;font-size:14px;padding:9px 10px;background:transparent;color:#202B27;min-width:0}
-.searchbar button{background:linear-gradient(150deg,#087A5B,#075E46);color:#fff;border:none;border-radius:10px;padding:9px 16px;font-weight:800;font-size:13.5px}
-.big-card{border-radius:20px!important;box-shadow:0 10px 24px rgba(5,61,44,.22)!important}
-.big-card.jobs{background:linear-gradient(150deg,#087A5B,#053d2c)!important}
-.big-card.rishte{background:linear-gradient(150deg,#9a6a1c,#6d4a0e)!important}
-.sec h2{font-size:17px!important;color:#075E46!important}
-.job-card,.profile-card{border-radius:18px!important;box-shadow:0 6px 18px rgba(32,43,39,.08)!important;border:1px solid #E8ECE8!important;border-inline-start:4px solid var(--gold)!important;transition:transform .15s ease,box-shadow .15s ease}
-.job-card:active,.profile-card:active{transform:scale(.985)}
-.job-card .role{font-size:16.5px!important;color:#075E46!important}
-.badge{border-radius:16px!important;padding:4px 10px!important}
-.badge.gold{background:linear-gradient(135deg,#eed688,#D6B34A)!important;color:#4a3503!important}
-.badge.green{background:#e2f3ea!important;color:#075E46!important;border:1px solid #9fd3b4!important}
-.chip{border-radius:18px!important;border:1.5px solid #dfe7df!important;background:#fff!important;padding:8px 14px!important;font-weight:700}
-.chip.active{background:#075E46!important;color:#fff!important;border-color:#075E46!important}
-.pickbtn{border-radius:13px!important;border:1.5px solid #dfe7df!important;background:#fff!important;box-shadow:0 3px 10px rgba(32,43,39,.05)}
-.cta{border-radius:16px!important;box-shadow:0 8px 20px rgba(7,94,70,.16)!important}
-input,select,textarea{border-radius:12px!important}
-.tabbar{background:#fff!important;border-top:1px solid #E8ECE8!important;box-shadow:0 -4px 16px rgba(32,43,39,.07)!important}
-.tab.active{color:#075E46!important}
-.tab.active .pill{background:#075E46!important;color:#f3d97b!important;border:1px solid var(--gold)!important;border-radius:16px!important}
-.detail-hero{background:linear-gradient(160deg,#087A5B,#053d2c)!important;border-radius:0 0 22px 22px}
-.rows .row{border-bottom:1px solid #eef1ee}
-.sheet{border-radius:22px 22px 0 0!important}
-.empty{background:#fff;border:1.5px dashed #d8dfd8;border-radius:16px}
-.footer{color:#7B8580}
-button{transition:transform .12s ease}
-button:active{transform:scale(.98)}
 .exitbtn-yes:active{transform:scale(.95);filter:brightness(.9)}
 .exitbtn-no:active{transform:scale(.95);background:#e8ece8}
 </style></head>
 <body>
-<div class="header">
+<div class="header"><div class="hdr-in">
   <span class="modepill" id="modepill">Demo</span>
-  <button class="langbtn" id="langbtn" onclick="cycleLang()">اردو</button>
-  <div class="bismillah ur-t">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</div>
-  <h1 onclick="logoTap()">Ulama Jobs &amp; Rishte</h1>
-  <div class="tag ur-t" id="tagline">علماء و حفاظ کے لیے</div>
+  <div class="hdr-top">
+    <div class="logo" onclick="logoTap()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1.8 2.2 5 3.2 5 6.5V11H7V9.5C7 6.2 10.2 5.2 12 3z"/><path d="M12 3v-1"/><path d="M4 21v-8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8"/><path d="M2.5 21h19"/><path d="M10 21v-4a2 2 0 0 1 4 0v4"/></svg></div>
+    <div class="hdr-tt">
+      <h1 id="apptitle" onclick="logoTap()">Ulama <b>Jobs &amp; Rishte</b></h1>
+      <div class="tag" id="tagline">For Ulama &amp; Huffaz</div>
+    </div>
+    <button class="langbtn" id="langbtn" onclick="cycleLang()">اردو</button>
+  </div>
+  <div class="bismillah ur-t">النِّكَاحُ مِنْ سُنَّتِي، فَمَنْ لَمْ يَعْمَلْ بِسُنَّتِي فَلَيْسَ مِنِّي</div>
+  <div class="hawala ur-t">(سنن ابن ماجہ: 1846)</div>
   <div class="sub" id="headsub"></div>
-  <div class="divider">✦ ✦ ✦</div>
-</div>
+  <div class="stats">
+    <div class="stat"><div class="n" id="statJobs">–</div><div class="l" id="statJobsL">Jobs</div></div>
+    <div class="stat"><div class="n" id="statPros">–</div><div class="l" id="statProsL">Profiles</div></div>
+    <div class="stat"><div class="n" id="statCities">–</div><div class="l" id="statCitiesL">Cities</div></div>
+  </div>
+</div></div>
+<div class="updbar" id="updbar"><div class="ut" id="updtext"></div><a class="ua" id="updlink" href="#">Update</a><button class="ux" onclick="document.getElementById('updbar').classList.remove('on')">✕</button></div>
 <div id="app"></div>
 <div class="tabbar" id="tabbar"></div>
 <div class="modal" id="modal"><div class="sheet"><div class="grab"></div><button class="xbtn" onclick="closeSheet()">✕</button><div id="sheetbody"></div></div></div>
@@ -233,8 +309,8 @@ const FIREBASE_CONFIG={
   messagingSenderId:"909818305009",
   appId:"1:909818305009:web:ce8653181e22b7af62cc50"
 };
-const APP_VERSION='1.2.2'; /* v1.2.1 (Shah g, 20 Dec 2026): Profile se WhatsApp rabta button hata kar Invite Friends (system share sheet, dono links); update sheet khulne par barqarar, Profile mein App Update option nahi */
-const APP_VERSION_CODE=10;
+const APP_VERSION='1.3.0'; /* v1.2.2 (Shah g, 20 Dec 2026): har tab ke neeche saaf version footer line (APP_VERSION se); Invite Friends + update sheet barqarar */
+const APP_VERSION_CODE=11;
 const UPDATE_JSON_URL='https://drive.google.com/uc?export=download&id=1sC0Gt8-xlrMUTEpDCW_SMX3PKBfMCFz0';
 const ADMIN_WHATSAPP='923442805977';
 const PROFILE_FEE_DEFAULT=1000;
@@ -242,10 +318,10 @@ const NUMAYAN_FEE_DEFAULT=200;
 const NUMAYAN_DAYS_DEFAULT=7;
 const JOB_DAYS_DEFAULT=30;
 
-let lang=localStorage.getItem('ujr-lang')||'ru';
+let lang=localStorage.getItem('ujr-lang')||'en';
 function L(ru,en,ur){return lang==='en'?en:(lang==='ur'?(ur||ru):ru)}
-function cycleLang(){lang=lang==='ru'?'ur':(lang==='ur'?'en':'ru');localStorage.setItem('ujr-lang',lang);applyLang();render()}
-function applyLang(){document.body.classList.toggle('ur',lang==='ur');document.documentElement.dir=lang==='ur'?'rtl':'ltr';document.getElementById('langbtn').textContent=lang==='ru'?'اردو':(lang==='ur'?'English':'Roman');document.getElementById('tagline').textContent=L('Ulama o Huffaz ke liye','For Ulama & Huffaz','علماء و حفاظ کے لیے');document.getElementById('headsub').textContent=L('Masajid o madaris ki nokriyan aur ba-pardah rishte','Jobs in masajid & madaris and modest matches','مساجد و مدارس کی نوکریاں اور باپردہ رشتے')}
+function cycleLang(){lang=lang==='en'?'ur':(lang==='ur'?'ru':'en');localStorage.setItem('ujr-lang',lang);applyLang();render()}
+function applyLang(){document.body.classList.toggle('ur',lang==='ur');document.documentElement.dir=lang==='ur'?'rtl':'ltr';document.getElementById('langbtn').textContent=lang==='en'?'اردو':(lang==='ur'?'Roman':'English');var _t=document.getElementById('apptitle');if(_t)_t.innerHTML=lang==='ur'?'علماء جابز <b>اینڈ رشتے</b>':'Ulama <b>Jobs &amp; Rishte</b>';var _sj=document.getElementById('statJobsL');if(_sj)_sj.textContent=L('Jobs','Jobs','نوکریاں');var _sp=document.getElementById('statProsL');if(_sp)_sp.textContent=L('Profiles','Profiles','پروفائل');var _sc=document.getElementById('statCitiesL');if(_sc)_sc.textContent=L('Cities','Cities','شہر');var _ul=document.getElementById('updlink');if(_ul)_ul.textContent=L('Update karein','Update','اپڈیٹ کریں');document.getElementById('tagline').textContent=L('Ulama o Huffaz ke liye','For Ulama & Huffaz','علماء و حفاظ کے لیے');document.getElementById('headsub').textContent=L('Masajid o madaris ki nokriyan aur ba-pardah rishte','Jobs in masajid & madaris and modest matches','مساجد و مدارس کی نوکریاں اور باپردہ رشتے')}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
 function hash(s){let h1=0xdeadbeef,h2=0x41c6ce57;for(let r=0;r<60;r++){for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909)}return (h2>>>0).toString(16).padStart(8,'0')+(h1>>>0).toString(16).padStart(8,'0')}
@@ -289,7 +365,7 @@ async function initFirebase(){
     try{await fb.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)}catch(e){}
     try{await fb.adminAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)}catch(e){}
     fbReady=true;
-    document.getElementById('modepill').textContent='Live';
+    var _mp=document.getElementById('modepill');_mp.textContent='Live';_mp.style.display='none';
     fb.auth.onAuthStateChanged(async u=>{fbUser=u;if(u){await fbLoadMe()}else{S=emptyState();setMe(null);await fbLoadSettings();render()}});
     fb.adminAuth.onAuthStateChanged(async u=>{adminUser=u;if(u&&adminOn){await fbAdminLoad();openAdmin()}});
   }catch(e){fbReady=false;document.getElementById('modepill').textContent='Demo'}
@@ -396,6 +472,24 @@ function badgesHTML(p){let h='';const b=p.badges||{};if(b.verified)h+='<span cla
 function footerHTML(){return '<div class="footer"><div class="f-ver">'+L('Ulama Jobs &amp; Rishte ','Ulama Jobs &amp; Rishte ','علماء جابز اینڈ رشتے ')+'<bdi>v'+APP_VERSION+'</bdi>'+' &middot; Made by <b>Hamza Habib Shah</b></div><div>WhatsApp: <a href="https://wa.me/'+ADMIN_WHATSAPP+'">03442805977</a> &nbsp;·&nbsp; <a href="https://facebook.com/61550677255578">Facebook</a></div></div>'}
 
 /* ===== Navigation / sheets / picker ===== */
+
+/* ===== SVG icons (v1.3.0 premium) ===== */
+const ICN={
+home:'<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg></span>',
+mosque:'<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1.8 2.2 5 3.2 5 6.5V11H7V9.5C7 6.2 10.2 5.2 12 3z"/><path d="M4 21v-8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8"/><path d="M2.5 21h19"/><path d="M10 21v-4a2 2 0 0 1 4 0v4"/></svg></span>',
+rings:'<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="14.5" r="5.5"/><circle cx="15.5" cy="14.5" r="5.5"/><path d="m9 9-2-4h4L9 9z"/></svg></span>',
+user:'<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>',
+search:'<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></span>',
+pin:'<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></span>',
+book:'<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2z"/><path d="M12 6v14"/></svg></span>',
+cal:'<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>',
+shield:'<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.5V11c0 4.8-3 8.2-7 10-4-1.8-7-5.2-7-10V5.5L12 3z"/><path d="m9 11.5 2.2 2.2L15.5 9.5"/></svg></span>',
+mail:'<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></span>',
+heart:'<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8c0 5.7-8 10.7-8 10.7z"/></svg></span>',
+info:'<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r="0.6" fill="currentColor"/></svg></span>',
+wallet:'<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><circle cx="16.5" cy="15" r="1.1" fill="currentColor"/></svg></span>',
+scroll:'<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7"/><path d="M7 4a2 2 0 0 0-2 2v1h4V6a2 2 0 0 0-2-2z"/><path d="M10 10h7M10 14h7"/></svg></span>',
+users:'<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c1.2-3.4 3.7-5 6.5-5s5.3 1.6 6.5 5"/><circle cx="17" cy="9.5" r="2.8"/><path d="M17.5 15.2c2 .4 3.5 1.9 4.2 4.3"/></svg></span>'};
 let view='home';let logoTaps=0;let logoTimer=null;
 function logoTap(){logoTaps++;clearTimeout(logoTimer);logoTimer=setTimeout(()=>logoTaps=0,1600);if(logoTaps>=5){logoTaps=0;adminGate()}}
 function go(v){view=v;render();window.scrollTo(0,0)}
@@ -422,22 +516,23 @@ function pickFor(id){
   };
   const d=defs[id];if(d)openPicker(d[0],d[1],d[2],d[3]);
 }
-function renderTabs(){const tabs=[['home','🏠',L('Home','Home','مرکزی صفحہ')],['jobs','🕌',L('Jobs','Jobs','نوکریاں')],['rishte','💍',L('Rishte','Matches','رشتے')],['profile','👤',L('Profile','Profile','پروفائل')]];document.getElementById('tabbar').innerHTML=tabs.map(t=>'<button class="tab'+(view===t[0]?' active':'')+'" onclick="go(\''+t[0]+'\')"><span class="pill"><span class="ti">'+t[1]+'</span>'+t[2]+'</span></button>').join('')}
-function render(){renderTabs();const app=document.getElementById('app');if(view==='home')app.innerHTML=homeHTML();else if(view==='jobs')app.innerHTML=jobsHTML();else if(view==='rishte')app.innerHTML=rishteHTML();else app.innerHTML=profileHTML()}
+function renderTabs(){const tabs=[['home',ICN.home,L('Home','Home','مرکزی صفحہ')],['jobs',ICN.mosque,L('Jobs','Jobs','نوکریاں')],['rishte',ICN.rings,L('Rishte','Matches','رشتے')],['profile',ICN.user,L('Profile','Profile','پروفائل')]];document.getElementById('tabbar').innerHTML=tabs.map(t=>'<button class="tab'+(view===t[0]?' active':'')+'" onclick="go(\''+t[0]+'\')"><span class="pill"><span class="ti">'+t[1]+'</span>'+t[2]+'</span></button>').join('')}
+function render(){renderTabs();try{document.getElementById('statJobs').textContent=allJobs().length;document.getElementById('statPros').textContent=allProfiles().length;document.getElementById('statCities').textContent=cityList().length}catch(e){}const app=document.getElementById('app');if(view==='home')app.innerHTML=homeHTML();else if(view==='jobs')app.innerHTML=jobsHTML();else if(view==='rishte')app.innerHTML=rishteHTML();else app.innerHTML=profileHTML()}
 
 /* ===== Home ===== */
 function jobCard(j){const dl=j.lastDate?daysLeft(new Date(j.lastDate+'T23:59:59').getTime()):99;let b='';if(jobNumayan(j))b+='<span class="badge gold">★ '+L('Numayan','Featured','نمایاں')+'</span>';if(j.badges&&j.badges.masjid)b+='<span class="badge green">✓ '+L('Masjid tasdeeq shuda','Masjid verified','مسجد تصدیق شدہ')+'</span>';if(dl>=0&&dl<=3)b+='<span class="badge red">'+dl+' '+L('din baqi','days left','دن باقی')+'</span>';if(j.demo)b+='<span class="namoona-tag">'+L('Namoona','Sample','نمونہ')+'</span>';
-  return '<button class="job-card" onclick="openJob(\''+j.id+'\')"><div class="top"><div><div class="role">'+esc(roleLabel(j.role))+'</div><div class="org">'+esc(j.orgName)+' — '+esc(cityLabel(j.city))+'</div></div><div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">'+b+'</div></div><div class="meta"><span>📍 <b>'+esc(cityLabel(j.city))+'</b></span>'+(j.rehaish?'<span>🏠 '+L('Rehaish mojood','Residence provided','رہائش موجود')+'</span>':'')+(j.reqHifz?'<span>📖 '+L('Hifz lazmi','Hifz required','حفظ لازمی')+'</span>':'')+(j.lastDate?'<span>📅 '+L('Aakhri tareekh','Last date','آخری تاریخ')+': <b>'+fmtDate(j.lastDate)+'</b></span>':'')+'</div><div class="salary">'+fmtRs(j.salMin)+(j.salMax&&j.salMax!==j.salMin?' – '+fmtRs(j.salMax):'')+' <span>/ '+L('mahina','month','مہینہ')+'</span></div></button>'}
+  return '<button class="job-card" onclick="openJob(\''+j.id+'\')"><div class="top"><div><div class="role">'+esc(roleLabel(j.role))+'</div><div class="org">'+esc(j.orgName)+' — '+esc(cityLabel(j.city))+'</div></div><div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">'+b+'</div></div><div class="meta"><span>'+ICN.pin+' <b>'+esc(cityLabel(j.city))+'</b></span>'+(j.rehaish?'<span>'+ICN.home+' '+L('Rehaish mojood','Residence provided','رہائش موجود')+'</span>':'')+(j.reqHifz?'<span>'+ICN.book+' '+L('Hifz lazmi','Hifz required','حفظ لازمی')+'</span>':'')+(j.lastDate?'<span>'+ICN.cal+' '+L('Aakhri tareekh','Last date','آخری تاریخ')+': <b>'+fmtDate(j.lastDate)+'</b></span>':'')+'</div><div class="salary">'+fmtRs(j.salMin)+(j.salMax&&j.salMax!==j.salMin?' – '+fmtRs(j.salMax):'')+' <span>/ '+L('mahina','month','مہینہ')+'</span></div></button>'}
 function profileCard(p){return '<button class="profile-card" onclick="openProfile(\''+p.id+'\')"><div class="avatar '+(p.gender==='f'?'girl':'boy')+'">'+avatarHTML(p)+'</div><div class="info"><div class="pid">PROFILE '+(p.profileNo||'—')+(p.demo?' · '+L('NAMOONA','SAMPLE','نمونہ'):'')+'</div><div class="name">'+esc(displayName(p))+'</div><div class="lines">'+L('Umar','Age','عمر')+': <b>'+esc(p.age)+'</b> · '+esc(p.taleem||'')+(p.hifz?' · <b>'+L('Hafiz/Hafiza','Hafiz/Hafiza','حافظ/حافظہ')+'</b>':'')+'<br>'+esc(p.profession||'')+' · '+esc(cityLabel(p.city))+' · '+esc(p.maslak||'')+'</div><div class="badges">'+badgesHTML(p)+'</div></div></button>'}
 function homeHTML(){
   const jobs=allJobs();const pros=allProfiles();
-  let h='<div class="welcome"><div class="wt">'+L('Assalamu Alaikum!','Assalamu Alaikum!','السلام علیکم!')+'</div><div class="ws">'+L('Ulama o Huffaz ke liye masajid o madaris ki nokriyan aur ba-pardah rishte — ek hi jagah.','Masjid & madrasa jobs and modest matches for Ulama & Huffaz — in one place.','علماء و حفاظ کے لیے مساجد و مدارس کی نوکریاں اور باپردہ رشتے — ایک ہی جگہ۔')+'</div></div><div class="searchbar"><input id="homeq" placeholder="'+L('Job, sheher ya idara search karein…','Search job, city or institution…','نوکری، شہر یا ادارہ تلاش کریں…')+'" onkeydown="if(event.key===\'Enter\')homeSearch()"><button onclick="homeSearch()">🔍 '+L('Search','Search','تلاش')+'</button></div>';
-h+='<div class="big-cards"><button class="big-card jobs" onclick="go(\'jobs\')"><div class="icon">🕌</div><div class="t ur-t">نوکریاں</div><div class="d">'+L('Imam, Qari, Muazzin, Mudarris','Imam, Qari, Muazzin, Mudarris','امام، قاری، مؤذن، مدرس')+'</div><span class="count">'+jobs.length+' '+L('jobs','jobs','نوکریاں')+'</span></button><button class="big-card rishte" onclick="go(\'rishte\')"><div class="icon">💍</div><div class="t ur-t">رشتے</div><div class="d">'+L('Ulama o Huffaz ke ba-pardah rishte','Modest matches for Ulama & Huffaz','علماء و حفاظ کے باپردہ رشتے')+'</div><span class="count">'+pros.length+' '+L('profiles','profiles','پروفائل')+'</span></button></div>';
+  let h='<div class="searchbar hero-search"><input id="homeq" placeholder="'+L('Job, sheher ya idara search karein…','Search job, city or institution…','نوکری، شہر یا ادارہ تلاش کریں…')+'" onkeydown="if(event.key===\'Enter\')homeSearch()"><button onclick="homeSearch()">'+ICN.search+L('Search','Search','تلاش')+'</button></div>';
+h+='<div class="welcome"><div class="wt">'+L('Assalamu Alaikum!','Assalamu Alaikum!','السلام علیکم!')+'</div><div class="ws">'+L('Ulama o Huffaz ke liye masajid o madaris ki nokriyan aur ba-pardah rishte — ek hi jagah.','Masjid & madrasa jobs and modest matches for Ulama & Huffaz — in one place.','علماء و حفاظ کے لیے مساجد و مدارس کی نوکریاں اور باپردہ رشتے — ایک ہی جگہ۔')+'</div></div>';
+h+='<div class="big-cards"><button class="big-card jobs" onclick="go(\'jobs\')"><div class="icon">'+ICN.mosque.replace('class="ic"','')+'</div><div class="t ur-t">نوکریاں</div><div class="d">'+L('Imam, Qari, Muazzin, Mudarris','Imam, Qari, Muazzin, Mudarris','امام، قاری، مؤذن، مدرس')+'</div><span class="count">'+jobs.length+' '+L('jobs','jobs','نوکریاں')+'</span></button><button class="big-card rishte" onclick="go(\'rishte\')"><div class="icon">'+ICN.rings.replace('class="ic"','')+'</div><div class="t ur-t">رشتے</div><div class="d">'+L('Ulama o Huffaz ke ba-pardah rishte','Modest matches for Ulama & Huffaz','علماء و حفاظ کے باپردہ رشتے')+'</div><span class="count">'+pros.length+' '+L('profiles','profiles','پروفائل')+'</span></button></div>';
   h+='<div class="truststrip"><div class="av">H</div><div style="flex:1;min-width:0"><div class="nm">'+L('Admin: Hamza Habib Shah','Admin: Hamza Habib Shah','منتظم: محمد حمزہ حبیب شاہ')+'</div><div class="sm">'+L('Chashma, Mianwali — masajid o madaris ki nokriyan aur ba-pardah rishte.','Chashma, Mianwali — masjid & madrasa jobs and modest matches.','چشمہ، میانوالی — مساجد و مدارس کی نوکریاں اور باپردہ رشتے۔')+'</div></div><a class="wa" href="https://wa.me/'+ADMIN_WHATSAPP+'">WhatsApp</a></div>';
-h+='<div class="sec"><h2>🕌 '+L('Taaza Jobs','Latest Jobs','تازہ نوکریاں')+'</h2><button onclick="go(\'jobs\')">'+L('Sab dekhein','See all','سب دیکھیں')+(lang==='ur'?' ‹':' ›')+'</button></div><div class="cards">'+(jobs.length?jobs.slice(0,3).map(jobCard).join(''):emptyBox('🕌',L('Abhi koi job nahi hai. Masjid/madrasa nokri shaya karein to yahan nazar aaye gi.','No jobs yet. When a masjid/madrasa posts a job it will appear here.','ابھی کوئی نوکری نہیں ہے۔ مسجد/مدرسہ نوکری شائع کرے تو یہاں نظر آئے گی۔')))+'</div>';
+h+='<div class="sec"><h2>'+ICN.mosque+L('Taaza Jobs','Latest Jobs','تازہ نوکریاں')+'</h2><button onclick="go(\'jobs\')">'+L('Sab dekhein','See all','سب دیکھیں')+(lang==='ur'?' ‹':' ›')+'</button></div><div class="cards">'+(jobs.length?jobs.slice(0,3).map(jobCard).join(''):emptyBox(ICN.mosque,L('Abhi koi job nahi hai. Masjid/madrasa nokri shaya karein to yahan nazar aaye gi.','No jobs yet. When a masjid/madrasa posts a job it will appear here.','ابھی کوئی نوکری نہیں ہے۔ مسجد/مدرسہ نوکری شائع کرے تو یہاں نظر آئے گی۔')))+'</div>';
   const numPros=pros.filter(p=>p.numayan).slice(0,3);
-  h+='<div class="sec"><h2>💍 '+L('Numayan Rishte','Featured Matches','نمایاں رشتے')+'</h2><button onclick="go(\'rishte\')">'+L('Sab dekhein','See all','سب دیکھیں')+(lang==='ur'?' ‹':' ›')+'</button></div><div class="cards">'+(numPros.length?numPros.map(profileCard).join(''):(pros.length?pros.slice(0,3).map(profileCard).join(''):emptyBox('💍',L('Abhi koi profile nahi hai.','No profiles yet.','ابھی کوئی پروفائل نہیں ہے۔'))))+'</div>';
-  h+='<div class="sec"><h2>🛡 '+L('Tasdeeq ka tareeqa','How verification works','تصدیق کا طریقہ')+'</h2></div><div class="steps3"><div class="step3"><b>1</b><span>'+L('Account banayein — bilkul muft','Create an account — completely free','اکاؤنٹ بنائیں — بالکل مفت')+'</span></div><div class="step3"><b>2</b><span>'+L('Admin phone par tasdeeq karta hai','Admin verifies by phone','منتظم فون پر تصدیق کرتا ہے')+'</span></div><div class="step3"><b>3</b><span>'+L('Rabta admin aur wali ke zariye','Contact via admin and wali','رابطہ منتظم اور ولی کے ذریعے')+'</span></div></div>';
+  h+='<div class="sec"><h2>'+ICN.rings+L('Numayan Rishte','Featured Matches','نمایاں رشتے')+'</h2><button onclick="go(\'rishte\')">'+L('Sab dekhein','See all','سب دیکھیں')+(lang==='ur'?' ‹':' ›')+'</button></div><div class="cards">'+(numPros.length?numPros.map(profileCard).join(''):(pros.length?pros.slice(0,3).map(profileCard).join(''):emptyBox(ICN.rings,L('Abhi koi profile nahi hai.','No profiles yet.','ابھی کوئی پروفائل نہیں ہے۔'))))+'</div>';
+  h+='<div class="sec"><h2>'+ICN.shield+L('Tasdeeq ka tareeqa','How verification works','تصدیق کا طریقہ')+'</h2></div><div class="steps3"><div class="step3"><b>1</b><span>'+L('Account banayein — bilkul muft','Create an account — completely free','اکاؤنٹ بنائیں — بالکل مفت')+'</span></div><div class="step3"><b>2</b><span>'+L('Admin phone par tasdeeq karta hai','Admin verifies by phone','منتظم فون پر تصدیق کرتا ہے')+'</span></div><div class="step3"><b>3</b><span>'+L('Rabta admin aur wali ke zariye','Contact via admin and wali','رابطہ منتظم اور ولی کے ذریعے')+'</span></div></div>';
 h+='<div class="usool-card"><div class="t">ہمارا اصول</div><p>'+L('Kisi ka number kabhi zahir nahi hota — rabta sirf admin aur wali ke zariye. Larkiyon ki photo bilkul nahi.','Phone numbers are never shown — contact is only through admin and wali. No photos of girls, ever.','کسی کا نمبر کبھی ظاہر نہیں ہوتا — رابطہ صرف منتظم اور ولی کے ذریعے۔ لڑکیوں کی تصویر بالکل نہیں۔')+'</p></div>';
   const m=me();
   if(!m)h+='<button class="cta" onclick="openSignup()"><div class="t">'+L('Account banayein','Create account','اکاؤنٹ بنائیں')+'</div><p>'+L('Job dhoondhne, nokri shaya karne ya rishta profile ke liye','For finding a job, posting a job, or a match profile','نوکری ڈھونڈنے، نوکری لگانے یا رشتہ پروفائل کے لیے')+'</p></button>';
@@ -451,15 +546,15 @@ let JF={role:'',city:'',q:''};
 function homeSearch(){const v=document.getElementById('homeq');JF.q=v?v.value.trim():'';go('jobs')}
 function jobsHTML(){
   const m=me();
-  let h='<div class="sec"><h2>🕌 '+L('Jobs','Jobs','نوکریاں')+'</h2>'+(m&&m.type==='committee'?'<button onclick="openJobForm()">+ '+L('Nokri shaya karein','Post job','نوکری شائع کریں')+'</button>':'')+'</div>';
-  h+='<div class="searchbar" style="margin:10px 16px 0"><input id="jq" value="'+esc(JF.q||'')+'" placeholder="'+L('Job, sheher ya idara search karein…','Search job, city or institution…','نوکری، شہر یا ادارہ تلاش کریں…')+'" onkeydown="if(event.key===\'Enter\'){JF.q=this.value.trim();render()}"><button onclick="JF.q=document.getElementById(\'jq\').value.trim();render()">🔍</button></div>';
+  let h='<div class="sec"><h2>'+ICN.mosque+L('Jobs','Jobs','نوکریاں')+'</h2>'+(m&&m.type==='committee'?'<button onclick="openJobForm()">+ '+L('Nokri shaya karein','Post job','نوکری شائع کریں')+'</button>':'')+'</div>';
+  h+='<div class="searchbar" style="margin:10px 16px 0"><input id="jq" value="'+esc(JF.q||'')+'" placeholder="'+L('Job, sheher ya idara search karein…','Search job, city or institution…','نوکری، شہر یا ادارہ تلاش کریں…')+'" onkeydown="if(event.key===\'Enter\'){JF.q=this.value.trim();render()}"><button onclick="JF.q=document.getElementById(\'jq\').value.trim();render()">'+ICN.search+'</button></div>';
   h+='<div class="filters"><button class="chip'+(!JF.role?' active':'')+'" onclick="JF.role=\'\';render()">'+L('Sab','All','سب')+'</button>'+ROLES.map(r=>'<button class="chip'+(JF.role===r?' active':'')+'" onclick="JF.role=\''+r+'\';render()">'+esc(roleLabel(r))+'</button>').join('')+'</div>';
-  h+='<div style="padding:10px 16px 0"><button class="pickbtn'+(JF.city?'':' ph')+'" onclick="openPicker(\''+L('Sheher chunein','Choose city','شہر منتخب کریں')+'\',[\''+L('Sab sheher','All cities','سب شہر')+'\'].concat(cityList().map(cityLabel)),JF.city?cityLabel(JF.city):\''+L('Sab sheher','All cities','سب شہر')+'\',v=>{JF.city=(v===\''+L('Sab sheher','All cities','سب شہر')+'\')?\'\':cityFromLabel(v);render()})"><span>📍 '+esc(JF.city?cityLabel(JF.city):L('Sab sheher','All cities','سب شہر'))+'</span><span>▾</span></button></div>';
+  h+='<div style="padding:10px 16px 0"><button class="pickbtn'+(JF.city?'':' ph')+'" onclick="openPicker(\''+L('Sheher chunein','Choose city','شہر منتخب کریں')+'\',[\''+L('Sab sheher','All cities','سب شہر')+'\'].concat(cityList().map(cityLabel)),JF.city?cityLabel(JF.city):\''+L('Sab sheher','All cities','سب شہر')+'\',v=>{JF.city=(v===\''+L('Sab sheher','All cities','سب شہر')+'\')?\'\':cityFromLabel(v);render()})"><span>'+ICN.pin+' '+esc(JF.city?cityLabel(JF.city):L('Sab sheher','All cities','سب شہر'))+'</span><span>▾</span></button></div>';
   let list=allJobs();
   if(JF.q){const q=JF.q.toLowerCase();list=list.filter(j=>((j.orgName||'')+' '+roleLabel(j.role)+' '+cityLabel(j.city)+' '+(j.reqTaleem||'')).toLowerCase().includes(q))}
   if(JF.role)list=list.filter(j=>j.role===JF.role);
   if(JF.city)list=list.filter(j=>j.city===JF.city);
-  h+='<div class="cards">'+(list.length?list.map(jobCard).join(''):emptyBox('🕌',L('Is filter mein koi job nahi mili. Filter badal kar dekhein.','No jobs match this filter. Try another filter.','اس فلٹر میں کوئی نوکری نہیں ملی۔ فلٹر بدل کر دیکھیں۔')))+'</div>';
+  h+='<div class="cards">'+(list.length?list.map(jobCard).join(''):emptyBox(ICN.mosque,L('Is filter mein koi job nahi mili. Filter badal kar dekhein.','No jobs match this filter. Try another filter.','اس فلٹر میں کوئی نوکری نہیں ملی۔ فلٹر بدل کر دیکھیں۔')))+'</div>';
   if(!m)h+='<button class="cta cta-green" onclick="openSignup()"><div class="t">'+L('Job ke liye darkhwast deni hai?','Want to apply for a job?','نوکری کے لیے درخواست دینی ہے؟')+'</div><p>'+L('Pehle account banayein — darkhwast bilkul muft hai','Create an account first — applying is completely free','پہلے اکاؤنٹ بنائیں — درخواست بالکل مفت ہے')+'</p></button>';
   h+=footerHTML();return h;
 }
@@ -468,7 +563,7 @@ function openJob(id){
   const j=findJob(id);if(!j)return;
   const m=me();const mine=m&&j.accountId===m.id;
   const applied=m&&Object.values(S.applications).some(a=>a.jobId===j.id&&a.accountId===m.id);
-  let h='<div class="detail-hero"><div style="font-size:44px">🕌</div><h2>'+esc(roleLabel(j.role))+'</h2><p>'+esc(j.orgName)+' — '+esc(cityLabel(j.city))+(j.demo?' · '+L('Namoona job','Sample job','نمونہ نوکری'):'')+'</p><div class="badges" style="justify-content:center;margin-top:8px">'+(jobNumayan(j)?'<span class="badge gold">★ '+L('Numayan','Featured','نمایاں')+'</span>':'')+(j.badges&&j.badges.masjid?'<span class="badge green">✓ '+L('Masjid tasdeeq shuda','Masjid verified','مسجد تصدیق شدہ')+'</span>':'')+'</div></div>';
+  let h='<div class="detail-hero"><span class="hero-ic">'+ICN.mosque.replace('class="ic"','')+'</span><h2>'+esc(roleLabel(j.role))+'</h2><p>'+esc(j.orgName)+' — '+esc(cityLabel(j.city))+(j.demo?' · '+L('Namoona job','Sample job','نمونہ نوکری'):'')+'</p><div class="badges" style="justify-content:center;margin-top:8px">'+(jobNumayan(j)?'<span class="badge gold">★ '+L('Numayan','Featured','نمایاں')+'</span>':'')+(j.badges&&j.badges.masjid?'<span class="badge green">✓ '+L('Masjid tasdeeq shuda','Masjid verified','مسجد تصدیق شدہ')+'</span>':'')+'</div></div>';
   h+='<div class="rows">';
   h+='<div class="row"><span class="k">'+L('Tankhwah','Salary','تنخواہ')+'</span><span class="v">'+fmtRs(j.salMin)+(j.salMax&&j.salMax!==j.salMin?' – '+fmtRs(j.salMax):'')+' / '+L('mahina','month','مہینہ')+'</span></div>';
   h+='<div class="row"><span class="k">'+L('Sheher','City','شہر')+'</span><span class="v">'+esc(cityLabel(j.city))+(j.areaDetail?' — '+esc(j.areaDetail):'')+'</span></div>';
@@ -581,7 +676,7 @@ async function submitJob(){
   const j=Object.assign({id:uid(),accountId:m.id,status:'pending',numayanUntil:0,badges:{masjid:false},created:Date.now(),expiresAt:Date.now()+(S.settings.jobDays||30)*86400000},data);
   if(fbReady){try{await fb.db.collection('jobs').doc(j.id).set(pubJob(j));await fb.db.collection('privateJobs').doc(j.id).set({contactName:cname,contactMobile:cmob,numayanFeesSentAt:0})}catch(e){fbErr(e);return}}
   S.jobs[j.id]=j;save();closeSheet();
-  toast(L('Nokri jama ho gayi! Admin tasdeeq ke baad zahir hogi.','Job submitted! It will appear after admin verification.','نوکری جمع ہو گئی! منتظم تصدیق کے بعد ظاہر ہوگی۔'));
+  toast(L('Nokri jama ho gayi! Admin check karke aap ko bata de ga.','Job submitted! Admin will check and let you know.','نوکری جمع ہو گئی! منتظم جانچ کر کے آپ کو بتا دے گا۔'));
   go('profile');
 }
 async function renewJob(id){
@@ -608,10 +703,10 @@ async function numayanFeesSent(){
 /* ===== Rishte ===== */
 let RF={gender:'',qual:'',city:'',q:''};
 function rishteHTML(){
-  let h='<div class="sec"><h2>💍 '+L('Rishte','Matches','رشتے')+'</h2></div>';
-  h+='<div class="searchbar" style="margin:10px 16px 0"><input id="rq" value="'+esc(RF.q||'')+'" placeholder="'+L('Taleem, pesha ya sheher search karein…','Search education, profession or city…','تعلیم، پیشہ یا شہر تلاش کریں…')+'" onkeydown="if(event.key===\'Enter\'){RF.q=this.value.trim();render()}"><button onclick="RF.q=document.getElementById(\'rq\').value.trim();render()">🔍</button></div>';
+  let h='<div class="sec"><h2>'+ICN.rings+L('Rishte','Matches','رشتے')+'</h2></div>';
+  h+='<div class="searchbar" style="margin:10px 16px 0"><input id="rq" value="'+esc(RF.q||'')+'" placeholder="'+L('Taleem, pesha ya sheher search karein…','Search education, profession or city…','تعلیم، پیشہ یا شہر تلاش کریں…')+'" onkeydown="if(event.key===\'Enter\'){RF.q=this.value.trim();render()}"><button onclick="RF.q=document.getElementById(\'rq\').value.trim();render()">'+ICN.search+'</button></div>';
   h+='<div class="filters"><button class="chip'+(!RF.gender?' active':'')+'" onclick="RF.gender=\'\';render()">'+L('Sab','All','سب')+'</button><button class="chip'+(RF.gender==='m'?' active':'')+'" onclick="RF.gender=\'m\';render()">'+L('Larke','Boys','لڑکے')+'</button><button class="chip'+(RF.gender==='f'?' active':'')+'" onclick="RF.gender=\'f\';render()">'+L('Larkiyan','Girls','لڑکیاں')+'</button><button class="chip'+(RF.qual==='hafiz'?' active':'')+'" onclick="RF.qual=RF.qual===\'hafiz\'?\'\':\'hafiz\';render()">'+L('Hafiz/Hafiza','Hafiz/Hafiza','حافظ/حافظہ')+'</button><button class="chip'+(RF.qual==='alim'?' active':'')+'" onclick="RF.qual=RF.qual===\'alim\'?\'\':\'alim\';render()">'+L('Alim/Alima','Alim/Alima','عالم/عالمہ')+'</button></div>';
-  h+='<div style="padding:10px 16px 0"><button class="pickbtn'+(RF.city?'':' ph')+'" onclick="openPicker(\''+L('Sheher chunein','Choose city','شہر منتخب کریں')+'\',[\''+L('Sab sheher','All cities','سب شہر')+'\'].concat(cityList().map(cityLabel)),RF.city?cityLabel(RF.city):\''+L('Sab sheher','All cities','سب شہر')+'\',v=>{RF.city=(v===\''+L('Sab sheher','All cities','سب شہر')+'\')?\'\':cityFromLabel(v);render()})"><span>📍 '+esc(RF.city?cityLabel(RF.city):L('Sab sheher','All cities','سب شہر'))+'</span><span>▾</span></button></div>';
+  h+='<div style="padding:10px 16px 0"><button class="pickbtn'+(RF.city?'':' ph')+'" onclick="openPicker(\''+L('Sheher chunein','Choose city','شہر منتخب کریں')+'\',[\''+L('Sab sheher','All cities','سب شہر')+'\'].concat(cityList().map(cityLabel)),RF.city?cityLabel(RF.city):\''+L('Sab sheher','All cities','سب شہر')+'\',v=>{RF.city=(v===\''+L('Sab sheher','All cities','سب شہر')+'\')?\'\':cityFromLabel(v);render()})"><span>'+ICN.pin+' '+esc(RF.city?cityLabel(RF.city):L('Sab sheher','All cities','سب شہر'))+'</span><span>▾</span></button></div>';
   let list=allProfiles();
   if(RF.q){const q=RF.q.toLowerCase();list=list.filter(p=>((p.taleem||'')+' '+(p.profession||'')+' '+cityLabel(p.city)+' '+(p.maslak||'')).toLowerCase().includes(q))}
   if(RF.gender)list=list.filter(p=>p.gender===RF.gender);
@@ -620,7 +715,7 @@ function rishteHTML(){
   if(RF.city)list=list.filter(p=>p.city===RF.city);
   const myp=myProfile();
   if(myp)list=list.filter(p=>p.id!==myp.id);
-  h+='<div class="cards">'+(list.length?list.map(profileCard).join(''):emptyBox('💍',L('Is filter mein koi profile nahi mili.','No profiles match this filter.','اس فلٹر میں کوئی پروفائل نہیں ملی۔')))+'</div>';
+  h+='<div class="cards">'+(list.length?list.map(profileCard).join(''):emptyBox(ICN.rings,L('Is filter mein koi profile nahi mili.','No profiles match this filter.','اس فلٹر میں کوئی پروفائل نہیں ملی۔')))+'</div>';
   h+='<div class="note-card">'+L('<b>Parday ka usool:</b> Larkiyon ki photo aur naam zahir nahi hota. Rabta sirf admin aur wali ke zariye hota hai — seedhi chat nahi hai.','<b>Modesty rule:</b> Girls\' photos and names are never shown. Contact happens only through admin and wali — there is no direct chat.','<b>پردے کا اصول:</b> لڑکیوں کی تصویر اور نام ظاہر نہیں ہوتا۔ رابطہ صرف منتظم اور ولی کے ذریعے ہوتا ہے — براہِ راست بات چیت نہیں ہے۔')+'</div>';
   h+=footerHTML();return h;
 }
@@ -681,19 +776,19 @@ async function submitReport(){
 function statusPill(st){const map={active:['st-active',L('Active','Active','فعال')],pending:['st-pending',L('Tasdeeq baqi','Awaiting verification','تصدیق باقی')],pending_fees:['st-pending',L('Fees baqi','Fee pending','فیس باقی')],fees_sent:['st-pending',L('Fees bheji gayi — tasdeeq baqi','Fee sent — awaiting confirmation','فیس بھیجی گئی — تصدیق باقی')],rejected:['st-rejected',L('Mustarad','Rejected','مسترد')],expired:['st-expired',L('Muddat khatam','Expired','مدت ختم')],forwarded:['st-active',L('Aage bhej di gayi','Forwarded','آگے بھیج دی گئی')]};const x=map[st]||['st-pending',st];return '<span class="status-pill '+x[0]+'">'+x[1]+'</span>'}
 
 function installCardHTML(){try{if(window.AndroidBridge)return'';if(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)return'';if(navigator.standalone)return''}catch(e){}
-function st(n,t){return '<div style="display:flex;gap:10px;margin-top:8px;font-size:13px;line-height:1.55"><b style="flex:none;width:22px;height:22px;border-radius:50%;background:#f5b921;color:#0a2547;text-align:center;line-height:22px;font-size:12px">'+n+'</b><span>'+t+'</span></div>'}
-return '<div id="installcard" style="margin:12px 0;background:linear-gradient(150deg,#0a2547,#123a6e);border-radius:14px;padding:15px;color:#fff;text-align:start">'
+function st(n,t){return '<div style="display:flex;gap:10px;margin-top:8px;font-size:13px;line-height:1.55"><b style="flex:none;width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#F2CE6B,#C9A227);color:#4a3503;text-align:center;line-height:22px;font-size:12px">'+n+'</b><span>'+t+'</span></div>'}
+return '<div id="installcard" style="margin:14px 16px 0;background:linear-gradient(150deg,#0B4D38,#0E7A5C);border-radius:14px;padding:15px;color:#fff;text-align:start">'
 +'<div style="font-weight:800;font-size:16px">📲 '+L('App home screen par lagayein','Put the app on your home screen','ایپ ہوم اسکرین پر لگائیں')+'</div>'
-+'<div style="font-size:12.5px;color:#cfe0f5;margin:4px 0 6px">'+L('Sirf 3 qadam — app ka icon home screen par aa jayega:','Just 3 steps — the app icon will appear on your home screen:','صرف 3 قدم — ایپ کا آئیکن ہوم اسکرین پر آ جائے گا:')+'</div>'
++'<div style="font-size:12.5px;color:#DFF7EA;margin:4px 0 6px">'+L('Sirf 3 qadam — app ka icon home screen par aa jayega:','Just 3 steps — the app icon will appear on your home screen:','صرف 3 قدم — ایپ کا آئیکن ہوم اسکرین پر آ جائے گا:')+'</div>'
 +st(1,L('Browser ke oopar <b>⋮ menu</b> par tap karein','Tap the <b>⋮ menu</b> at the top of your browser','براؤزر کے اوپر <b>⋮ مینیو</b> پر ٹیپ کریں'))
 +st(2,L('<b>&quot;Add to Home screen&quot;</b> ya <b>&quot;Install app&quot;</b> chunein','Choose <b>&quot;Add to Home screen&quot;</b> or <b>&quot;Install app&quot;</b>','<b>&quot;Add to Home screen&quot;</b> یا <b>&quot;Install app&quot;</b> منتخب کریں'))
 +st(3,L('<b>Add / Install</b> dabayein — ho gaya!','Tap <b>Add / Install</b> — done!','<b>Add / Install</b> دبائیں — ہو گیا!'))
-+'<button onclick="installAppNow()" style="margin-top:13px;width:100%;background:#f5b921;color:#0a2547;border:0;font-weight:800;font-size:14px;padding:12px;border-radius:10px;cursor:pointer">'+L('Home screen par lagayein','Add to home screen','ہوم اسکرین پر لگائیں')+'</button></div>'}
++'<button onclick="installAppNow()" style="margin-top:13px;width:100%;background:linear-gradient(135deg,#F2CE6B,#C9A227);color:#4a3503;border:0;font-weight:800;font-size:14px;padding:12px;border-radius:10px;cursor:pointer">'+L('Home screen par lagayein','Add to home screen','ہوم اسکرین پر لگائیں')+'</button></div>'}
 function installAppNow(){var d=window.__deferredInstall;if(d){d.prompt();if(d.userChoice)d.userChoice.then(function(){window.__deferredInstall=null;if(typeof render==='function')render()})}else if(typeof toast==='function'){toast(L('Browser ke ⋮ menu se "Add to Home screen" chunein','Choose "Add to Home screen" from the browser ⋮ menu','براؤزر کے ⋮ مینیو سے "Add to Home screen" منتخب کریں'))}}
 
 function profileHTML(){
   const m=me();
-  let h='<div class="sec"><h2>👤 '+L('Profile','Profile','پروفائل')+'</h2></div>';
+  let h='<div class="sec"><h2>'+ICN.user+L('Profile','Profile','پروفائل')+'</h2></div>';
   h+=installCardHTML();
   if(!m){
     h+='<div class="acct-card"><div class="nm">'+L('Mehman','Guest','مہمان')+'</div><div class="sm">'+L('Aap jobs aur profiles dekh sakte hain. Darkhwast, nokri shaya karne ya rishta darkhwast ke liye account banayein.','You can browse jobs and profiles. Create an account to apply, post a job, or send a request.','آپ نوکریاں اور پروفائل دیکھ سکتے ہیں۔ درخواست، نوکری لگانے یا رشتہ درخواست کے لیے اکاؤنٹ بنائیں۔')+'</div></div>';
@@ -704,8 +799,8 @@ function profileHTML(){
     h+='<div class="acct-card"><div class="nm">'+esc(m.type==='committee'?(m.orgName||m.name):m.name)+'</div><div class="sm">'+typeLbl+' · '+esc(m.mobile)+'</div></div>';
     if(m.type==='committee'){
       const myJobs=Object.values(S.jobs).filter(j=>j.accountId===m.id).sort((a,b)=>b.created-a.created);
-      h+='<div class="sec"><h2>🕌 '+L('Meri Jobs','My Jobs','میری نوکریاں')+'</h2><button onclick="openJobForm()">+ '+L('Nokri shaya karein','Post job','نوکری شائع کریں')+'</button></div>';
-      if(!myJobs.length)h+='<div class="cards">'+emptyBox('🕌',L('Abhi koi job nahi lagayi.','No jobs posted yet.','ابھی کوئی نوکری نہیں لگائی۔'))+'</div>';
+      h+='<div class="sec"><h2>'+ICN.mosque+L('Meri Jobs','My Jobs','میری نوکریاں')+'</h2><button onclick="openJobForm()">+ '+L('Nokri shaya karein','Post job','نوکری شائع کریں')+'</button></div>';
+      if(!myJobs.length)h+='<div class="cards">'+emptyBox(ICN.mosque,L('Abhi koi job nahi lagayi.','No jobs posted yet.','ابھی کوئی نوکری نہیں لگائی۔'))+'</div>';
       myJobs.forEach(j=>{
         const exp=jobExpired(j);const st=exp?'expired':j.status;
         const apps=Object.values(S.applications).filter(a=>a.jobId===j.id&&a.status==='forwarded');
@@ -717,9 +812,9 @@ function profileHTML(){
     }
     if(m.type!=='committee'){
       const p=myProfile();
-      h+='<div class="sec"><h2>💍 '+L('Meri Rishta Profile','My Match Profile','میری رشتہ پروفائل')+'</h2></div>';
+      h+='<div class="sec"><h2>'+ICN.rings+L('Meri Rishta Profile','My Match Profile','میری رشتہ پروفائل')+'</h2></div>';
       if(!p){
-        h+='<div class="cards">'+emptyBox('💍',L('Profile abhi mukammal nahi hai.','Your profile is not complete yet.','پروفائل ابھی مکمل نہیں ہے۔'))+'</div><button class="gold-btn" onclick="openMyProfile()">'+L('Profile mukammal karein','Complete profile','پروفائل مکمل کریں')+'</button>';
+        h+='<div class="cards">'+emptyBox(ICN.rings,L('Profile abhi mukammal nahi hai.','Your profile is not complete yet.','پروفائل ابھی مکمل نہیں ہے۔'))+'</div><button class="gold-btn" onclick="openMyProfile()">'+L('Profile mukammal karein','Complete profile','پروفائل مکمل کریں')+'</button>';
       }else{
         h+='<div class="list-item"><div class="t">'+esc(displayName(p))+'</div><div class="d">'+esc(p.taleem||'')+' · '+esc(cityLabel(p.city))+'</div>'+statusPill(p.status)+'<div class="badges">'+badgesHTML(p)+'</div>';
         if(p.status==='pending_fees')h+='<div class="d" style="margin-top:6px">'+L('Profile zahir karne ke liye fees '+fmtRs(S.settings.profileFee)+' Easypaisa/JazzCash <b>03442805977</b> par bhejein, phir fees wala button dabayein.','To make your profile visible, send the fee '+fmtRs(S.settings.profileFee)+' to Easypaisa/JazzCash <b>03442805977</b>, then tap the fee button.','پروفائل ظاہر کرنے کے لیے فیس '+fmtRs(S.settings.profileFee)+' Easypaisa/JazzCash <b>03442805977</b> پر بھیجیں، پھر فیس والا بٹن دبائیں۔')+'</div><div class="mini-btns"><button class="mini gold" onclick="feesSent()">'+L('Fees bhej di hai','I have sent the fee','فیس بھیج دی ہے')+'</button></div>';
@@ -728,32 +823,32 @@ function profileHTML(){
       }
       if(m.type==='aalim'){
         const myApps=Object.values(S.applications).filter(a=>a.accountId===m.id).sort((a,b)=>b.created-a.created);
-        h+='<div class="sec"><h2>📨 '+L('Meri Nokri Darkhwastein','My Job Applications','میری نوکری کی درخواستیں')+'</h2></div>';
-        if(!myApps.length)h+='<div class="cards">'+emptyBox('📨',L('Abhi kisi job ke liye apply nahi kiya.','You have not applied for any job yet.','ابھی کسی نوکری کے لیے درخواست نہیں دی۔'))+'</div>';
+        h+='<div class="sec"><h2>'+ICN.mail+L('Meri Nokri Darkhwastein','My Job Applications','میری نوکری کی درخواستیں')+'</h2></div>';
+        if(!myApps.length)h+='<div class="cards">'+emptyBox(ICN.mail,L('Abhi kisi job ke liye apply nahi kiya.','You have not applied for any job yet.','ابھی کسی نوکری کے لیے درخواست نہیں دی۔'))+'</div>';
         myApps.forEach(a=>{const j=findJob(a.jobId);h+='<div class="list-item"><div class="t">'+(j?esc(roleLabel(j.role))+' — '+esc(j.orgName):L('Job','Job','نوکری'))+'</div><div class="d">'+(j?esc(cityLabel(j.city)):'')+'</div>'+statusPill(a.status)+'</div>'});
       }
       if(p){
         const sent=Object.values(S.requests).filter(r=>r.fromProfileId===p.id);
         const recv=Object.values(S.requests).filter(r=>r.toProfileId===p.id);
-        h+='<div class="sec"><h2>💌 '+L('Darkhwastein','Requests','درخواستیں')+'</h2></div>';
-        if(!sent.length&&!recv.length)h+='<div class="cards">'+emptyBox('💌',L('Abhi koi darkhwast nahi hai.','No requests yet.','ابھی کوئی درخواست نہیں ہے۔'))+'</div>';
+        h+='<div class="sec"><h2>'+ICN.heart+L('Darkhwastein','Requests','درخواستیں')+'</h2></div>';
+        if(!sent.length&&!recv.length)h+='<div class="cards">'+emptyBox(ICN.heart,L('Abhi koi darkhwast nahi hai.','No requests yet.','ابھی کوئی درخواست نہیں ہے۔'))+'</div>';
         sent.forEach(r=>{const t=findProfile(r.toProfileId);h+='<div class="list-item"><div class="t">'+L('Bheji gayi','Sent','بھیجی گئی')+': '+esc(t?displayName(t):'—')+'</div>'+statusPill(r.status)+'</div>'});
         recv.forEach(r=>{const t=findProfile(r.fromProfileId);h+='<div class="list-item"><div class="t">'+L('Aayi hui','Received','آئی ہوئی')+': '+esc(t?displayName(t):'—')+'</div><div class="d">'+L('Admin tasdeeq ke baad wali se rabta karega.','Admin will contact the wali after verification.','منتظم تصدیق کے بعد ولی سے رابطہ کرے گا۔')+'</div>'+statusPill(r.status)+'</div>'});
       }
     }
     h+='<button class="ghost-btn" onclick="logout()">'+L('Logout','Log out','لاگ آؤٹ')+'</button>';
   }
-  h+='<div class="sec"><h2>ℹ️ '+L('Maloomat','Information','معلومات')+'</h2></div>';
-  h+='<button class="ghost-btn" onclick="openFees()">💰 '+L('Fees ki tafseel','Fee details','فیس کی تفصیل')+'</button>';
-  h+='<button class="ghost-btn" onclick="openUsool()">📜 '+L('Usool-o-Zawabit','Rules','اصول و ضوابط')+'</button>';
-  h+='<button class="ghost-btn" onclick="inviteFriends()">👥 '+L('Doston ko bulayein','Invite Friends','دوستوں کو بلائیں')+'</button>'; /* v1.2.1: WhatsApp rabta button ki jagah Invite Friends; footer WhatsApp rabta barqarar */
+  h+='<div class="sec"><h2>'+ICN.info+L('Maloomat','Information','معلومات')+'</h2></div>';
+  h+='<button class="ghost-btn" onclick="openFees()">'+ICN.wallet+' '+L('Fees ki tafseel','Fee details','فیس کی تفصیل')+'</button>';
+  h+='<button class="ghost-btn" onclick="openUsool()">'+ICN.scroll+' '+L('Usool-o-Zawabit','Rules','اصول و ضوابط')+'</button>';
+  h+='<button class="ghost-btn" onclick="inviteFriends()">'+ICN.users+' '+L('Doston ko bulayein','Invite Friends','دوستوں کو بلائیں')+'</button>'; /* v1.2.1: WhatsApp rabta button ki jagah Invite Friends; footer WhatsApp rabta barqarar */
   h+=footerHTML();return h;
 }
 async function logout(){if(fbReady&&fbUser){try{await fb.auth.signOut()}catch(e){}}setMe(null);if(!fbReady)save();toast(L('Logout ho gaya.','Logged out.','لاگ آؤٹ ہو گیا۔'));go('home')}
 
 /* ===== Usool & Fees ===== */
 function usoolList(){return[
-L('Har job aur profile admin ki tasdeeq ke baad hi zahir hoti hai. Jhooti maloomat par account band kar diya jaye ga.','Every job and profile appears only after admin verification. False information will get the account blocked.','ہر نوکری اور پروفائل منتظم کی تصدیق کے بعد ہی شائع ہوتی ہے۔ جھوٹی معلومات پر اکاؤنٹ بند کر دیا جائے گا۔'),
+L('Admin har job aur profile ko check karta hai. Jhooti maloomat par account band kar diya jaye ga.','Admin checks every job and profile. False information will get the account blocked.','منتظم ہر نوکری اور پروفائل کو جانچتا ہے۔ جھوٹی معلومات پر اکاؤنٹ بند کر دیا جائے گا۔'),
 L('Kisi ka mobile number app par zahir nahi hota. Rabta sirf admin aur wali ke zariye hota hai.','No one\'s mobile number is shown in the app. Contact happens only through admin and wali.','کسی کا موبائل نمبر ایپ پر ظاہر نہیں ہوتا۔ رابطہ صرف منتظم اور ولی کے ذریعے ہوتا ہے۔'),
 L('Larkiyon ki photo bilkul nahi lagti aur un ka naam bhi zahir nahi hota.','Girls\' photos are never uploaded and their names are never shown.','لڑکیوں کی تصویر بالکل نہیں لگتی اور ان کا نام بھی ظاہر نہیں ہوتا۔'),
 L('Job ke liye darkhwast bilkul muft hai. Jo job ke badle paisay mange, usay foran report karein.','Applying for jobs is completely free. Report anyone who asks for money in exchange for a job.','نوکری کے لیے درخواست بالکل مفت ہے۔ جو نوکری کے بدلے پیسے مانگے، اسے فوراً رپورٹ کریں۔'),
@@ -979,7 +1074,7 @@ function openAdmin(){
 }
 function adminJobsHTML(){
   const jobs=Object.values(S.jobs).sort((a,b)=>b.created-a.created);
-  if(!jobs.length)return '<div class="cards">'+emptyBox('🕌',L('Abhi koi job nahi aayi.','No jobs yet.','ابھی کوئی نوکری نہیں آئی۔'))+'</div>';
+  if(!jobs.length)return '<div class="cards">'+emptyBox(ICN.mosque,L('Abhi koi job nahi aayi.','No jobs yet.','ابھی کوئی نوکری نہیں آئی۔'))+'</div>';
   return jobs.map(j=>{
     const acc=S.accounts[j.accountId];
     let h='<div class="list-item"><div class="t">'+esc(roleLabel(j.role))+' — '+esc(j.orgName)+'</div><div class="d">'+esc(cityLabel(j.city))+' · '+fmtRs(j.salMin)+(j.salMax&&j.salMax!==j.salMin?' – '+fmtRs(j.salMax):'')+' · '+L('Rehaish','Residence','رہائش')+': '+(j.rehaish?L('Haan','Yes','ہاں'):L('Nahi','No','نہیں'))+(j.lastDate?' · '+L('Aakhri tareekh','Deadline','آخری تاریخ')+': '+fmtDate(j.lastDate):'')+'</div>';
@@ -1000,7 +1095,7 @@ async function adminJobBadge(id){const j=S.jobs[id];if(!j)return;j.badges=j.badg
 async function adminJobNumayan(id){const j=S.jobs[id];if(!j)return;j.numayanUntil=Date.now()+(S.settings.numayanDays||7)*86400000;j.numayanFeesSentAt=0;if(fbReady){try{await fb.adminDb.collection('jobs').doc(id).update({numayanUntil:j.numayanUntil});await fb.adminDb.collection('privateJobs').doc(id).set({contactName:j.contactName||'',contactMobile:j.contactMobile||'',numayanFeesSentAt:0})}catch(e){fbErr(e);return}}save();toast(L('Job Numayan ho gayi.','Job featured.','نوکری نمایاں ہو گئی۔'));openAdmin()}
 function adminProfilesHTML(){
   const pros=Object.values(S.profiles).sort((a,b)=>b.created-a.created);
-  if(!pros.length)return '<div class="cards">'+emptyBox('💍',L('Abhi koi profile nahi aayi.','No profiles yet.','ابھی کوئی پروفائل نہیں آئی۔'))+'</div>';
+  if(!pros.length)return '<div class="cards">'+emptyBox(ICN.rings,L('Abhi koi profile nahi aayi.','No profiles yet.','ابھی کوئی پروفائل نہیں آئی۔'))+'</div>';
   return pros.map(p=>{
     const acc=S.accounts[p.accountId];
     let h='<div class="list-item"><div class="t">'+esc(displayName(p))+(p.gender==='f'&&p.fullName?' ('+esc(p.fullName)+')':'')+'</div>';
@@ -1031,11 +1126,11 @@ function adminAppsHTML(){
   let h='';
   const apps=Object.values(S.applications).sort((a,b)=>b.created-a.created);
   h+='<div class="sec"><h2>📨 '+L('Nokri Darkhwastein','Job Applications','نوکری کی درخواستیں')+'</h2></div>';
-  if(!apps.length)h+='<div class="cards">'+emptyBox('📨',L('Abhi koi application nahi aayi.','No applications yet.','ابھی کوئی درخواست نہیں آئی۔'))+'</div>';
+  if(!apps.length)h+='<div class="cards">'+emptyBox(ICN.mail,L('Abhi koi application nahi aayi.','No applications yet.','ابھی کوئی درخواست نہیں آئی۔'))+'</div>';
   apps.forEach(a=>{const j=findJob(a.jobId);h+='<div class="list-item"><div class="t">'+esc(a.name)+' → '+(j?esc(roleLabel(j.role))+' ('+esc(j.orgName)+')':'—')+'</div><div class="d">'+esc(a.mobile)+(a.taleem?' · '+esc(a.taleem):'')+(a.tajurba?' · '+esc(a.tajurba):'')+(a.message?'<br>'+esc(a.message):'')+'</div>'+statusPill(a.status)+(a.status==='pending'?'<div class="mini-btns"><button class="mini solid" onclick="adminForwardApp(\''+a.id+'\')">✓ '+L('Committee ko bhejein','Forward to committee','کمیٹی کو بھیجیں')+'</button><button class="mini danger" onclick="adminRejectApp(\''+a.id+'\')">✕ '+L('Mustarad','Reject','مسترد')+'</button></div>':'')+'</div>'});
   const reqs=Object.values(S.requests).sort((a,b)=>b.created-a.created);
   h+='<div class="sec"><h2>💌 '+L('Rishta Darkhwastein','Match Requests','رشتہ درخواستیں')+'</h2></div>';
-  if(!reqs.length)h+='<div class="cards">'+emptyBox('💌',L('Abhi koi darkhwast nahi aayi.','No requests yet.','ابھی کوئی درخواست نہیں آئی۔'))+'</div>';
+  if(!reqs.length)h+='<div class="cards">'+emptyBox(ICN.heart,L('Abhi koi darkhwast nahi aayi.','No requests yet.','ابھی کوئی درخواست نہیں آئی۔'))+'</div>';
   reqs.forEach(r=>{const f=findProfile(r.fromProfileId);const t=findProfile(r.toProfileId);h+='<div class="list-item"><div class="t">'+esc(f?displayName(f):'—')+' → '+esc(t?displayName(t):'—')+'</div><div class="d">'+(t&&t.gender==='f'?L('Wali','Wali','ولی')+': '+esc(t.waliName||'—')+' · '+esc(t.waliMobile||'—'):'')+'</div>'+statusPill(r.status)+(r.status==='pending'?'<div class="mini-btns"><button class="mini solid" onclick="adminForwardReq(\''+r.id+'\')">✓ '+L('Wali se rabta shuru karein','Start wali contact','ولی سے رابطہ شروع کریں')+'</button><button class="mini danger" onclick="adminRejectReq(\''+r.id+'\')">✕ '+L('Mustarad','Reject','مسترد')+'</button></div>':'')+'</div>'});
   return h;
 }
@@ -1113,10 +1208,8 @@ async function checkUpdate(){
     const v=JSON.parse(txt);
     if(v&&Number(v.versionCode)>APP_VERSION_CODE&&v.apkFileId){
       const url='https://drive.usercontent.google.com/download?id='+v.apkFileId+'&export=download&confirm=t';
-      openSheet('<div class="sheet-title">⬆ '+L('Naya version aa gaya hai','New update available','نیا ورژن آ گیا ہے')+'</div>'
-        +'<div class="note-card">'+L('Ulama Jobs & Rishte v','Ulama Jobs & Rishte v','علماء جابز و رشتے ورژن ')+esc(v.versionName||'')+(v.notes?'<br>'+esc(v.notes):'')+'</div>'
-        +'<a class="green-btn" style="display:block;text-align:center;text-decoration:none" href="'+url+'">'+L('Naya version lagayein','Update now','نیا ورژن لگائیں')+'</a>'
-        +'<button class="ghost-btn" onclick="closeSheet()">'+L('Baad mein','Later','بعد میں')+'</button>');
+      var bar=document.getElementById('updbar'),tx=document.getElementById('updtext'),lk=document.getElementById('updlink');
+      if(bar&&tx&&lk){tx.innerHTML='<b>'+L('Naya version aa gaya hai','New update available','نیا ورژن آ گیا ہے')+'</b> — v'+esc(v.versionName||'');lk.href=url;bar.classList.add('on')}
     }
   }catch(e){/* offline — khamoshi se skip */}
 }
@@ -1125,8 +1218,43 @@ async function checkUpdate(){
 load();applyLang();render();initFirebase();setTimeout(checkUpdate,2500);
 window.UJR={inviteText,shareEverywhere,inviteFriends,checkUpdate,profileHTML,version:()=>APP_VERSION,code:()=>APP_VERSION_CODE,setLang:function(l){lang=l;applyLang();render()},go,render};
 if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.scope.endsWith('/hamza-apps/'))r.unregister()})}).catch(function(){});navigator.serviceWorker.register('ulama-jobs-rishte-sw.js',{scope:'ulama-jobs-rishte-app.html'}).catch(()=>{})}
-</script>
 
+/* Back par exit card — 20 Dec 2026 */
+let __allowExit=false;
+function showExitCard(){
+ openSheet('<div class="sheet-title">🚪 '+L('App band karni hai?','Close the app?','ایپ بند کرنی ہے؟')+'</div>'
+ +'<p class="hint" style="text-align:center">'+L('Aap app se bahir jane wale hain.','You are about to leave the app.','آپ ایپ سے باہر جانے والے ہیں۔')+'</p>'
+ +'<button style="display:block;width:100%;background:linear-gradient(135deg,#0B6B4F,#12A37C);color:#fff;border:none;border-radius:11px;padding:13px;font-size:15px;font-weight:800;margin-top:12px" id="exit-yes" onclick="exitApp()">'+L('Band karein','Close app','بند کریں')+'</button>'
+ +'<button style="display:block;width:100%;background:#fff;color:#0B6B4F;border:1.5px solid #DCEAE2;border-radius:11px;padding:13px;font-size:15px;font-weight:800;margin-top:9px" onclick="closeSheet()">'+L('Rehne dein','Stay','رہنے دیں')+'</button>',true);
+}
+
+function showGoodbye(){
+ var d=document.createElement('div');
+ d.style.cssText='position:fixed;inset:0;background:linear-gradient(160deg,#075E46,#053d2c);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:999999;font-family:inherit';
+ d.innerHTML='<div style="font-size:44px">🤲</div><div style="font-size:19px;font-weight:800;margin-top:10px">App band kar di gayi hai</div><div style="font-size:13.5px;opacity:.85;margin-top:6px;line-height:1.7">Dobara kholne ke liye home screen par app ka icon dabayein.<br>Allah Hafiz!</div><button onclick="try{sessionStorage.removeItem(\'__exited\')}catch(e){};location.reload()" style="margin-top:18px;background:#D6B34A;color:#3a2a00;border:none;border-radius:12px;padding:12px 22px;font-size:14.5px;font-weight:800">Dobara kholein</button>';
+ document.body.appendChild(d);
+}
+try{if(sessionStorage.getItem('__exited')==='1'){window.__allowExit=true;document.addEventListener('DOMContentLoaded',showGoodbye);if(document.readyState!=='loading')showGoodbye()}}catch(e){}
+function exitApp(){
+ if(window.AndroidBridge&&AndroidBridge.exitApp){AndroidBridge.exitApp();return}
+ __allowExit=true;try{sessionStorage.setItem('__exited','1')}catch(e){}var _b=document.getElementById('exit-yes');if(_b){_b.textContent='Band ho rahi hai…';_b.style.opacity='.7';_b.disabled=true}setTimeout(function(){showGoodbye();try{window.close()}catch(e){}try{history.go(-99)}catch(e){}},250)}
+function __handleBack(){
+ const m=document.getElementById('modal');
+ if(m&&m.classList.contains('on')){closeSheet();return}
+ if(typeof view!=='undefined'&&view!=='home'){go('home');return}
+ showExitCard();
+}
+try{
+ history.pushState({guard:1},'');
+ setTimeout(function(){try{history.pushState({guard:1},'')}catch(e){}},400);
+ setInterval(function(){if(window.__allowExit)return;try{if(!history.state||!history.state.guard)history.pushState({guard:1},'')}catch(e){}},1500);
+ window.addEventListener('popstate',function(){
+  if(__allowExit){showGoodbye();return}
+  history.pushState({guard:1},'');
+  __handleBack();
+ });
+}catch(e){}
+</script>
 <!-- Install prompt: web app khulte hi "App Install Karein" button -->
 <script>
 (function(){
@@ -1178,40 +1306,4 @@ if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then
   }).catch(function(){});
 })();
 
-/* Back par exit card — 20 Dec 2026 */
-let __allowExit=false;
-function showExitCard(){
- openSheet('<div class="sheet-title">🚪 '+L('App band karni hai?','Close the app?','ایپ بند کرنی ہے؟')+'</div>'
- +'<p class="hint" style="text-align:center">'+L('Aap app se bahir jane wale hain.','You are about to leave the app.','آپ ایپ سے باہر جانے والے ہیں۔')+'</p>'
- +'<button style="display:block;width:100%;background:#c0392b;color:#fff;border:none;border-radius:11px;padding:13px;font-size:15px;font-weight:800;margin-top:12px" id="exit-yes" onclick="exitApp()">'+L('Band karein','Close app','بند کریں')+'</button>'
- +'<button style="display:block;width:100%;background:#eef3f0;color:#05402c;border:1px solid #cfdccf;border-radius:11px;padding:13px;font-size:15px;font-weight:800;margin-top:9px" onclick="closeSheet()">'+L('Rehne dein','Stay','رہنے دیں')+'</button>',true);
-}
-
-function showGoodbye(){
- var d=document.createElement('div');
- d.style.cssText='position:fixed;inset:0;background:linear-gradient(160deg,#075E46,#053d2c);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:999999;font-family:inherit';
- d.innerHTML='<div style="font-size:44px">🤲</div><div style="font-size:19px;font-weight:800;margin-top:10px">App band kar di gayi hai</div><div style="font-size:13.5px;opacity:.85;margin-top:6px;line-height:1.7">Dobara kholne ke liye home screen par app ka icon dabayein.<br>Allah Hafiz!</div><button onclick="try{sessionStorage.removeItem(\'__exited\')}catch(e){};location.reload()" style="margin-top:18px;background:#D6B34A;color:#3a2a00;border:none;border-radius:12px;padding:12px 22px;font-size:14.5px;font-weight:800">Dobara kholein</button>';
- document.body.appendChild(d);
-}
-try{if(sessionStorage.getItem('__exited')==='1'){window.__allowExit=true;document.addEventListener('DOMContentLoaded',showGoodbye);if(document.readyState!=='loading')showGoodbye()}}catch(e){}
-function exitApp(){
- if(window.AndroidBridge&&AndroidBridge.exitApp){AndroidBridge.exitApp();return}
- __allowExit=true;try{sessionStorage.setItem('__exited','1')}catch(e){}var _b=document.getElementById('exit-yes');if(_b){_b.textContent='Band ho rahi hai…';_b.style.opacity='.7';_b.disabled=true}setTimeout(function(){showGoodbye();try{window.close()}catch(e){}try{history.go(-99)}catch(e){}},250)}
-function __handleBack(){
- const m=document.getElementById('modal');
- if(m&&m.classList.contains('on')){closeSheet();return}
- if(typeof view!=='undefined'&&view!=='home'){go('home');return}
- showExitCard();
-}
-try{
- history.pushState({guard:1},'');
- setTimeout(function(){try{history.pushState({guard:1},'')}catch(e){}},400);
- setInterval(function(){if(window.__allowExit)return;try{if(!history.state||!history.state.guard)history.pushState({guard:1},'')}catch(e){}},1500);
- window.addEventListener('popstate',function(){
-  if(__allowExit){showGoodbye();return}
-  history.pushState({guard:1},'');
-  __handleBack();
- });
-}catch(e){}
-</script>
 </body></html>
