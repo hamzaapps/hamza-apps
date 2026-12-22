@@ -314,9 +314,10 @@ const FIREBASE_CONFIG={
   messagingSenderId:"909818305009",
   appId:"1:909818305009:web:ce8653181e22b7af62cc50"
 };
-const APP_VERSION='1.3.1'; /* v1.2.2 (Shah g, 20 Dec 2026): har tab ke neeche saaf version footer line (APP_VERSION se); Invite Friends + update sheet barqarar */
-const APP_VERSION_CODE=12;
+const APP_VERSION='1.3.2'; /* v1.2.2 (Shah g, 20 Dec 2026): har tab ke neeche saaf version footer line (APP_VERSION se); Invite Friends + update sheet barqarar */
+const APP_VERSION_CODE=13;
 const UPDATE_JSON_URL='https://drive.google.com/uc?export=download&id=1sC0Gt8-xlrMUTEpDCW_SMX3PKBfMCFz0';
+const UPDATE_JSON_URLS=['https://hamzaapps.github.io/ulama-version.json',UPDATE_JSON_URL]; /* v1.3.2: GitHub mirror pehle, Drive fallback — ek fail ho to doosra */
 const ADMIN_WHATSAPP='923442805977';
 const PROFILE_FEE_DEFAULT=1000;
 const NUMAYAN_FEE_DEFAULT=200;
@@ -847,6 +848,7 @@ function profileHTML(){
   h+='<button class="ghost-btn" onclick="openFees()">'+ICN.wallet+' '+L('Fees ki tafseel','Fee details','فیس کی تفصیل')+'</button>';
   h+='<button class="ghost-btn" onclick="openUsool()">'+ICN.scroll+' '+L('Usool-o-Zawabit','Rules','اصول و ضوابط')+'</button>';
   h+='<button class="ghost-btn" onclick="inviteFriends()">'+ICN.users+' '+L('Doston ko bulayein','Invite Friends','دوستوں کو بلائیں')+'</button>'; /* v1.2.1: WhatsApp rabta button ki jagah Invite Friends; footer WhatsApp rabta barqarar */
+  h+='<button class="green-btn" onclick="manualUpdateCheck()">'+L('Update check karein (v'+APP_VERSION+')','Check for updates (v'+APP_VERSION+')','اپڈیٹ چیک کریں (v'+APP_VERSION+')')+'</button>'; /* v1.3.2 Shah g: Profile mein wazeh update button */
   h+=footerHTML();return h;
 }
 async function logout(){if(fbReady&&fbUser){try{await fb.auth.signOut()}catch(e){}}setMe(null);if(!fbReady)save();toast(L('Logout ho gaya.','Logged out.','لاگ آؤٹ ہو گیا۔'));go('home')}
@@ -1205,24 +1207,38 @@ async function shareEverywhere(text){
 }
 function inviteFriends(){shareEverywhere(inviteText())}
 
-/* ===== Update check (Drive version JSON) ===== */
-async function checkUpdate(){
+/* ===== Update check v1.3.2 — GitHub mirror + Drive, retries, Profile button ===== */
+let __updFound=null;
+async function fetchVersionInfo(){
+  for(const u of UPDATE_JSON_URLS){
+    try{
+      let txt='';
+      if(window.AndroidBridge&&AndroidBridge.fetchVersionJson){try{txt=AndroidBridge.fetchVersionJson(u)}catch(e){}}
+      if(!txt){const r=await fetch(u,{cache:'no-store'});if(r.ok)txt=await r.text()}
+      if(txt){const v=JSON.parse(txt);if(v&&v.versionCode)return v}
+    }catch(e){/* agla source try karein */}
+  }
+  return null;
+}
+async function checkUpdate(manual){
   try{
-    let txt='';
-    if(window.AndroidBridge&&AndroidBridge.fetchVersionJson){txt=AndroidBridge.fetchVersionJson(UPDATE_JSON_URL)}
-    if(!txt){const r=await fetch(UPDATE_JSON_URL);if(r.ok)txt=await r.text()}
-    if(!txt)return;
-    const v=JSON.parse(txt);
-    if(v&&Number(v.versionCode)>APP_VERSION_CODE&&v.apkFileId){
+    const v=await fetchVersionInfo();
+    if(!v){if(manual)toast(L('Update check nahi ho saka — internet check karke dobara koshish karein','Could not check for updates — check your internet and try again','اپڈیٹ چیک نہیں ہو سکا — انٹرنیٹ چیک کر کے دوبارہ کوشش کریں'));return}
+    if(Number(v.versionCode)>APP_VERSION_CODE&&v.apkFileId){
       const url='https://drive.usercontent.google.com/download?id='+v.apkFileId+'&export=download&confirm=t';
+      __updFound=url;
       var bar=document.getElementById('updbar'),tx=document.getElementById('updtext'),lk=document.getElementById('updlink');
       if(bar&&tx&&lk){tx.innerHTML='<b>'+L('Naya version aa gaya hai','New update available','نیا ورژن آ گیا ہے')+'</b> — v'+esc(v.versionName||'');lk.href=url;bar.classList.add('on')}
+      if(manual){toast(L('Naya version mil gaya — download shuru ho raha hai','New version found — download starting','نیا ورژن مل گیا — ڈاؤن لوڈ شروع ہو رہا ہے'));setTimeout(function(){window.location.href=url},600)}
+    }else if(manual){
+      toast(L('Aap ke paas latest version hai (v'+APP_VERSION+')','You have the latest version (v'+APP_VERSION+')','آپ کے پاس تازہ ترین ورژن ہے (v'+APP_VERSION+')'));
     }
-  }catch(e){/* offline — khamoshi se skip */}
+  }catch(e){if(manual)toast(L('Update check nahi ho saka — internet check karke dobara koshish karein','Could not check for updates — check your internet and try again','اپڈیٹ چیک نہیں ہو سکا — انٹرنیٹ چیک کر کے دوبارہ کوشش کریں'))}
 }
+function manualUpdateCheck(){toast(L('Update check ho raha hai…','Checking for updates…','اپڈیٹ چیک ہو رہا ہے…'));checkUpdate(true)}
 
 /* ===== Init ===== */
-load();applyLang();render();initFirebase();setTimeout(checkUpdate,2500);
+load();applyLang();render();initFirebase();setTimeout(function(){checkUpdate()},800);setTimeout(function(){if(!__updFound)checkUpdate()},5000);setTimeout(function(){if(!__updFound)checkUpdate()},15000);
 window.UJR={inviteText,shareEverywhere,inviteFriends,checkUpdate,profileHTML,version:()=>APP_VERSION,code:()=>APP_VERSION_CODE,setLang:function(l){lang=l;applyLang();render()},go,render};
 
 /* Back par exit card — 20 Dec 2026 */
