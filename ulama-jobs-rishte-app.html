@@ -231,6 +231,11 @@ body.ur .row{font-size:15.5px;line-height:1.9}
 .note-card{margin:14px 16px 4px;background:linear-gradient(160deg,#fdf6e0,#f7ecd2);border:1.5px solid var(--gold);border-radius:16px;padding:13px 14px;font-size:13px;line-height:1.7;color:#4a3503}
 body.ur .note-card{font-size:15.5px;line-height:1.95}
 .note-card b{color:#7a5b00}
+.paybox{margin:14px 16px 4px;background:linear-gradient(160deg,#eaf7f0,#dff3e6);border:2px solid var(--gold);border-radius:16px;padding:14px;text-align:center}
+.paybox .pl{font-size:12px;font-weight:800;color:var(--accent);letter-spacing:.4px}
+.paybox .pn{font-size:24px;font-weight:900;color:var(--accent2);letter-spacing:1px;direction:ltr;margin:2px 0 8px}
+.paybox .pj{font-size:13px;color:var(--ink2);direction:ltr}
+.copy-btn{background:var(--accent);color:#fff;border:0;border-radius:999px;padding:8px 18px;font-size:13px;font-weight:800;cursor:pointer}
 .fee-card{background:#fff;border-radius:18px;padding:16px;margin:12px 16px 0;box-shadow:var(--shadow);border:1px solid var(--line2);border-inline-start:4px solid var(--gold)}
 .fee-card h4{font-size:15px;font-weight:900;color:var(--accent);margin-bottom:6px}
 body.ur .fee-card h4{font-size:18px;line-height:1.85;font-weight:normal}
@@ -309,8 +314,8 @@ const FIREBASE_CONFIG={
   messagingSenderId:"909818305009",
   appId:"1:909818305009:web:ce8653181e22b7af62cc50"
 };
-const APP_VERSION='1.3.0'; /* v1.2.2 (Shah g, 20 Dec 2026): har tab ke neeche saaf version footer line (APP_VERSION se); Invite Friends + update sheet barqarar */
-const APP_VERSION_CODE=11;
+const APP_VERSION='1.3.1'; /* v1.2.2 (Shah g, 20 Dec 2026): har tab ke neeche saaf version footer line (APP_VERSION se); Invite Friends + update sheet barqarar */
+const APP_VERSION_CODE=12;
 const UPDATE_JSON_URL='https://drive.google.com/uc?export=download&id=1sC0Gt8-xlrMUTEpDCW_SMX3PKBfMCFz0';
 const ADMIN_WHATSAPP='923442805977';
 const PROFILE_FEE_DEFAULT=1000;
@@ -689,7 +694,7 @@ function openNumayanFees(id){
   const j=S.jobs[id];if(!j)return;
   F={numayanJobId:id};
   let h='<h2>'+L('Job Numayan karein','Feature this job','نوکری نمایاں کریں')+'</h2><div class="sub2">'+esc(roleLabel(j.role))+' — '+esc(j.orgName)+'</div>';
-  h+='<div class="fee-card"><h4>'+L('Numayan job','Featured job','نمایاں نوکری')+'</h4><div class="price">'+fmtRs(S.settings.numayanFee)+'</div><p>'+L('Job '+(S.settings.numayanDays)+' din tak sab se oopar sunehray nishan ke saath nazar aayegi. Fees Easypaisa/JazzCash <b>03442805977</b> par bhejein, phir neeche wala button dabayein. Admin fees tasdeeq karke Numayan kar de ga.','Your job will stay on top with a gold badge for '+(S.settings.numayanDays)+' days. Send the fee to Easypaisa/JazzCash <b>03442805977</b>, then tap the button below. Admin will feature it after confirming the fee.','نوکری '+(S.settings.numayanDays)+' دن تک سب سے اوپر سنہرے نشان کے ساتھ نظر آئے گی۔ فیس Easypaisa/JazzCash <b>03442805977</b> پر بھیجیں، پھر نیچے والا بٹن دبائیں۔ ایڈمن فیس تصدیق کر کے نمایاں کر دے گا۔')+'</p></div>';
+  h+='<div class="fee-card"><h4>'+L('Numayan job','Featured job','نمایاں نوکری')+'</h4><div class="price">'+fmtRs(S.settings.numayanFee)+'</div><p>'+L('Job '+(S.settings.numayanDays)+' din tak sab se oopar sunehray nishan ke saath nazar aayegi. Fees Easypaisa <b>03154219476</b> / JazzCash <b>03442805977</b> par bhejein, phir neeche wala button dabayein. Admin fees tasdeeq karke Numayan kar de ga.','Your job will stay on top with a gold badge for '+(S.settings.numayanDays)+' days. Send the fee to Easypaisa <b>03154219476</b> / JazzCash <b>03442805977</b>, then tap the button below. Admin will feature it after confirming the fee.','نوکری '+(S.settings.numayanDays)+' دن تک سب سے اوپر سنہرے نشان کے ساتھ نظر آئے گی۔ فیس Easypaisa <b>03154219476</b> / JazzCash <b>03442805977</b> پر بھیجیں، پھر نیچے والا بٹن دبائیں۔ ایڈمن فیس تصدیق کر کے نمایاں کر دے گا۔')+'</p></div>';
   h+='<button class="gold-btn" onclick="numayanFeesSent()">'+L('Fees bhej di hai','I have sent the fee','فیس بھیج دی ہے')+'</button>';
   openSheet(h);
 }
@@ -817,7 +822,7 @@ function profileHTML(){
         h+='<div class="cards">'+emptyBox(ICN.rings,L('Profile abhi mukammal nahi hai.','Your profile is not complete yet.','پروفائل ابھی مکمل نہیں ہے۔'))+'</div><button class="gold-btn" onclick="openMyProfile()">'+L('Profile mukammal karein','Complete profile','پروفائل مکمل کریں')+'</button>';
       }else{
         h+='<div class="list-item"><div class="t">'+esc(displayName(p))+'</div><div class="d">'+esc(p.taleem||'')+' · '+esc(cityLabel(p.city))+'</div>'+statusPill(p.status)+'<div class="badges">'+badgesHTML(p)+'</div>';
-        if(p.status==='pending_fees')h+='<div class="d" style="margin-top:6px">'+L('Profile zahir karne ke liye fees '+fmtRs(S.settings.profileFee)+' Easypaisa/JazzCash <b>03442805977</b> par bhejein, phir fees wala button dabayein.','To make your profile visible, send the fee '+fmtRs(S.settings.profileFee)+' to Easypaisa/JazzCash <b>03442805977</b>, then tap the fee button.','پروفائل ظاہر کرنے کے لیے فیس '+fmtRs(S.settings.profileFee)+' Easypaisa/JazzCash <b>03442805977</b> پر بھیجیں، پھر فیس والا بٹن دبائیں۔')+'</div><div class="mini-btns"><button class="mini gold" onclick="feesSent()">'+L('Fees bhej di hai','I have sent the fee','فیس بھیج دی ہے')+'</button></div>';
+        if(p.status==='pending_fees')h+='<div class="d" style="margin-top:6px">'+L('Profile zahir karne ke liye fees '+fmtRs(S.settings.profileFee)+' Easypaisa <b>03154219476</b> / JazzCash <b>03442805977</b> par bhejein, phir fees wala button dabayein.','To make your profile visible, send the fee '+fmtRs(S.settings.profileFee)+' to Easypaisa <b>03154219476</b> / JazzCash <b>03442805977</b>, then tap the fee button.','پروفائل ظاہر کرنے کے لیے فیس '+fmtRs(S.settings.profileFee)+' Easypaisa <b>03154219476</b> / JazzCash <b>03442805977</b> پر بھیجیں، پھر فیس والا بٹن دبائیں۔')+'</div><div class="mini-btns"><button class="mini gold" onclick="feesSent()">'+L('Fees bhej di hai','I have sent the fee','فیس بھیج دی ہے')+'</button></div>';
         if(p.status==='fees_sent')h+='<div class="d" style="margin-top:6px">'+L('Fees ki tasdeeq baqi hai. Admin tasdeeq karke profile active kar de ga.','Fee confirmation is pending. Admin will activate your profile after confirming.','فیس کی تصدیق باقی ہے۔ منتظم تصدیق کر کے پروفائل فعال کر دے گا۔')+'</div>';
         h+='<div class="mini-btns"><button class="mini" onclick="openProfile(\''+p.id+'\')">'+L('Dekhein','View','دیکھیں')+'</button><button class="mini" onclick="openMyProfile()">'+L('Edit','Edit','تبدیل')+'</button></div></div>';
       }
@@ -857,16 +862,18 @@ L('Rishta profile ki fees sirf ek dafa hai. Fees ke baghair profile zahir nahi h
 L('Sanad aur hifz ki tasdeeq admin karta hai. Tasdeeq ke baad hi nishan milta hai.','Admin verifies sanad and hifz. Badges are given only after verification.','سند اور حفظ کی تصدیق منتظم کرتا ہے۔ تصدیق کے بعد ہی نشان ملتا ہے۔'),
 L('Seedhi chat nahi hai. Darkhwast pehle admin ke paas jati hai, phir wali se baat hoti hai.','There is no direct chat. Requests go to admin first, then the wali is contacted.','براہِ راست بات چیت نہیں ہے۔ درخواست پہلے منتظم کے پاس جاتی ہے، پھر ولی سے بات ہوتی ہے۔'),
 L('Kisi se badtameezi ya ghalat paigham par account band kar diya jaye ga.','Misbehaviour or inappropriate messages will get the account blocked.','کسی سے بدتمیزی یا غلط پیغام پر اکاؤنٹ بند کر دیا جائے گا۔'),
-L('Fees Easypaisa/JazzCash 03442805977 par hi bhejein. Kisi aur number par fees na bhejein.','Send fees only to Easypaisa/JazzCash 03442805977. Never send fees to any other number.','فیس Easypaisa/JazzCash 03442805977 پر ہی بھیجیں۔ کسی اور نمبر پر فیس نہ بھیجیں۔')]}
+L('Fees Easypaisa 03154219476 / JazzCash 03442805977 par hi bhejein. Kisi aur number par fees na bhejein.','Send fees only to Easypaisa 03154219476 / JazzCash 03442805977. Never send fees to any other number.','فیس Easypaisa 03154219476 / JazzCash 03442805977 پر ہی بھیجیں۔ کسی اور نمبر پر فیس نہ بھیجیں۔')]}
 function openUsool(){openSheet('<h2>'+L('Usool-o-Zawabit','Rules','اصول و ضوابط')+'</h2><div class="usool"><ul>'+usoolList().map(u=>'<li>'+esc(u)+'</li>').join('')+'</ul></div>')}
 function openFees(){
   let h='<h2>'+L('Fees ki tafseel','Fee details','فیس کی تفصیل')+'</h2>';
   h+='<div class="fee-card"><h4>'+L('Rishta profile','Match profile','رشتہ پروفائل')+'</h4><div class="price">'+fmtRs(S.settings.profileFee)+'</div><p>'+L('Ek dafa ki fees. Fees ke baad admin tasdeeq karke profile zahir kar deta hai.','One-time fee. After the fee, admin verifies and makes the profile visible.','ایک دفعہ کی فیس۔ فیس کے بعد منتظم تصدیق کر کے پروفائل ظاہر کر دیتا ہے۔')+'</p></div>';
   h+='<div class="fee-card"><h4>'+L('Nokri shaya karna aur apply karna','Posting and applying for jobs','نوکری شائع کرنا اور درخواست دینا')+'</h4><div class="price">'+L('Muft','Free','مفت')+'</div><p>'+L('Masjid/madrasa job muft lagata hai aur ulama/huffaz muft apply karte hain. Job ke badle paisay mangne wala dhokay-baz hai — report karein.','Masajid/madaris post jobs free and ulama/huffaz apply free. Anyone asking money for a job is a fraud — report them.','مسجد/مدرسہ نوکری مفت لگاتا ہے اور علماء/حفاظ مفت درخواست دیتے ہیں۔ نوکری کے بدلے پیسے مانگنے والا دھوکے باز ہے — رپورٹ کریں۔')+'</p></div>';
   h+='<div class="fee-card"><h4>'+L('Numayan job','Featured job','نمایاں نوکری')+'</h4><div class="price">'+fmtRs(S.settings.numayanFee)+' / '+S.settings.numayanDays+' '+L('din','days','دن')+'</div><p>'+L('Job sab se oopar sunehray nishan ke saath nazar aati hai.','The job stays on top with a gold badge.','نوکری سب سے اوپر سنہرے نشان کے ساتھ نظر آتی ہے۔')+'</p></div>';
-  h+='<div class="note-card">'+L('Fees <b>Easypaisa/JazzCash 03442805977</b> par bhejein. Kisi aur number par fees na bhejein. Fees ke baad app mein "Fees bhej di hai" wala button dabayein.','Send fees to <b>Easypaisa/JazzCash 03442805977</b>. Never send fees to any other number. After sending, tap the "I have sent the fee" button in the app.','فیس <b>Easypaisa/JazzCash 03442805977</b> پر بھیجیں۔ کسی اور نمبر پر فیس نہ بھیجیں۔ فیس کے بعد ایپ میں "فیس بھیج دی ہے" والا بٹن دبائیں۔')+'</div>';
+  h+='<div class="paybox"><div class="pl">Easypaisa</div><div class="pn">03154219476</div><button class="copy-btn" onclick="copyPay(\'03154219476\')">'+L('Number copy karein','Copy number','نمبر کاپی کریں')+'</button><div class="pj" style="margin-top:10px">JazzCash: <b>03442805977</b></div><button class="copy-btn" style="margin-top:6px" onclick="copyPay(\'03442805977\')">'+L('Number copy karein','Copy number','نمبر کاپی کریں')+'</button><p style="font-size:12.5px;line-height:1.65;color:var(--ink2);margin-top:10px">'+L('Fees inhi numbers par bhejein. Kisi aur number par fees na bhejein. Fees ke baad app mein "Fees bhej di hai" wala button dabayein.','Send fees only to these numbers. Never send fees to any other number. After sending, tap the "I have sent the fee" button in the app.','فیس انہی نمبروں پر بھیجیں۔ کسی اور نمبر پر فیس نہ بھیجیں۔ فیس کے بعد ایپ میں "فیس بھیج دی ہے" والا بٹن دبائیں۔')+'</p></div>';
   openSheet(h);
 }
+function copyPay(n){const done=()=>toast(L('Number copy ho gaya: '+n,'Number copied: '+n,'نمبر کاپی ہو گیا: '+n));if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(n).then(done).catch(()=>{fallbackCopy(n);done()})}else{fallbackCopy(n);done()}}
+function fallbackCopy(n){const t=document.createElement('textarea');t.value=n;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(e){}t.remove()}
 async function feesSent(){
   const p=myProfile();if(!p)return;
   p.status='fees_sent';p.feesSentAt=Date.now();
@@ -1217,7 +1224,6 @@ async function checkUpdate(){
 /* ===== Init ===== */
 load();applyLang();render();initFirebase();setTimeout(checkUpdate,2500);
 window.UJR={inviteText,shareEverywhere,inviteFriends,checkUpdate,profileHTML,version:()=>APP_VERSION,code:()=>APP_VERSION_CODE,setLang:function(l){lang=l;applyLang();render()},go,render};
-if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.scope.endsWith('/hamza-apps/'))r.unregister()})}).catch(function(){});navigator.serviceWorker.register('ulama-jobs-rishte-sw.js',{scope:'ulama-jobs-rishte-app.html'}).catch(()=>{})}
 
 /* Back par exit card — 20 Dec 2026 */
 let __allowExit=false;
@@ -1306,4 +1312,6 @@ try{
   }).catch(function(){});
 })();
 
+
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.scope.endsWith('/hamza-apps/'))r.unregister()})}).catch(function(){});window.addEventListener('load',function(){navigator.serviceWorker.register('ulama-jobs-rishte-sw.js',{scope:'ulama-jobs-rishte-app.html'}).catch(function(){})})}</script>
 </body></html>

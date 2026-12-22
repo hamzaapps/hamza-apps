@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="ur"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Chashma Marriage Bureau</title>
 <meta name="description" content="Chashma Marriage Bureau web app — ba-aitmad rishtey, pardey aur izzat ke saath. Larkiyon ki tasveer bilkul nahi lagti, rabta sirf wali ke zariye. Made by Hamza Habib Shah.">
 <meta name="theme-color" content="#073B2E">
 <link rel="manifest" href="chashma-marriage-bureau.webmanifest">
@@ -11,6 +10,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Marriage Bureau">
+
+<title>Chashma Marriage Bureau</title>
 <style>
 @font-face{font-family:'Jameel';src:url('Jameel-Noori-Nastaleeq-Regular.ttf'),url('https://cdn.jsdelivr.net/gh/nicehash/nicehash@master/Jameel-Noori-Nastaleeq-Regular.ttf');}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -258,6 +259,8 @@ body.ur .dhero h2{font-family:'Jameel',serif;font-weight:normal;font-size:25px;l
 .feesbox .amt{font-size:30px;font-weight:900;color:var(--accent)}
 .feesbox p{font-size:13px;line-height:1.7;color:var(--ink2)}
 .paynum{font-size:20px;font-weight:900;color:var(--deep);letter-spacing:1px;direction:ltr}
+.paylbl{font-size:12px;font-weight:800;color:var(--accent);letter-spacing:.4px;margin-top:8px}
+.copy-btn{background:var(--accent);color:#fff;border:0;border-radius:999px;padding:7px 16px;font-size:12.5px;font-weight:800;cursor:pointer;margin:4px 0 2px}
 [dir="rtl"] .paynum{direction:ltr}
 /* ===== Profile ===== */
 .profile-strip{margin:14px 16px;background:var(--herograd);border-radius:22px;padding:17px;color:#fff;box-shadow:var(--shadow2);position:relative;overflow:hidden}
@@ -275,7 +278,6 @@ body.ur .profile-strip .nm{font-family:'Jameel',serif;font-size:23px;line-height
 .locknote.plain{background:#EAF7F0;border:1px solid var(--line);color:var(--ink2)}
 .locknote.plain .ic{color:var(--accent)}
 @media (max-width:370px){.header h1{font-size:18px}.cards{gap:10px;padding:12px 12px 4px}.pname{font-size:13.5px}.hc-name{font-size:17px}.sec h2{font-size:16.5px}}
-.refreshbtn{margin-top:8px;background:#fff;border:1.5px solid #E5C878;color:var(--deep);border-radius:20px;padding:7px 14px;font-size:12.5px;font-weight:700;font-family:inherit;cursor:pointer}
 </style></head><body>
 <header class="header"><div class="modepill" id="modepill">Demo</div><div class="hdr-in">
   <div class="hdr-top"><div class="logo"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="19" cy="29" r="11"/><circle cx="30" cy="29" r="11"/><path d="M24 8l-4 6h8Z" fill="currentColor" stroke="none"/></svg></div>
@@ -300,8 +302,8 @@ body.ur .profile-strip .nm{font-family:'Jameel',serif;font-size:23px;line-height
    Rules ka usool: profiles sirf approved+fees-verified members ko, contact
    info kabhi public nahi, fees status sirf admin badal sakta hai. */
 const FIREBASE_CONFIG={apiKey:"AIzaSyDXBh1HxpPyM91-0OL7-YZce2W8IAMHJyc",authDomain:"chashma-marriage-bureau.firebaseapp.com",projectId:"chashma-marriage-bureau",storageBucket:"chashma-marriage-bureau.firebasestorage.app",messagingSenderId:"380574385115",appId:"1:380574385115:web:aacbbdf793b293f9a25dfe"};
-const APP_VERSION='1.4.0'; /* v1.4.0 — Concept B Emerald & Gold Fresh design (Shah g ka pick, 21 Dec 2026); publish sirf Shah g ki manzoori ke baad */
-const APP_VERSION_CODE=13;
+const APP_VERSION='1.4.1'; /* v1.4.0 — Concept B Emerald & Gold Fresh design (Shah g ka pick, 21 Dec 2026); publish sirf Shah g ki manzoori ke baad */
+const APP_VERSION_CODE=14;
 const UPDATE_JSON_URL='https://drive.google.com/uc?export=download&id=1rP-9hOR3594v3_5lG97TMHrG462PEt8V';
 const ADMIN_WHATSAPP='923442805977';
 const FEE_DEFAULT=1000;
@@ -314,6 +316,8 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;',
 function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
 function hash(s){let h1=0xdeadbeef,h2=0x41c6ce57;for(let r=0;r<60;r++){for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909)}return (h2>>>0).toString(16).padStart(8,'0')+(h1>>>0).toString(16).padStart(8,'0')}
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._x);t._x=setTimeout(()=>t.classList.remove('on'),3400)}
+function copyPay(n){const done=()=>toast(L('Number copy ho gaya: '+n,'Number copied: '+n,'نمبر کاپی ہو گیا: '+n));if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(n).then(done).catch(()=>{fallbackCopy(n);done()})}else{fallbackCopy(n);done()}}
+function fallbackCopy(n){const t=document.createElement('textarea');t.value=n;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(e){}t.remove()}
 const AREAS=['Chashma Colony','Chashma Barrage','Kundian','Piplan','Mianwali','Isa Khel','Kamarmushani','Other'];
 const AREA_UR={'Chashma Colony':'چشمہ کالونی','Chashma Barrage':'چشمہ بیراج','Kundian':'کندیاں','Piplan':'پپلاں','Mianwali':'میانوالی','Isa Khel':'عیسیٰ خیل','Kamarmushani':'کمرمشانی','Other':'دیگر'};
 function areaLabel(a){if(!a)return'';if(lang==='ur')return AREA_UR[a]||a;if(a==='Other')return lang==='en'?'Other':'Deegar';return a}
@@ -446,7 +450,7 @@ function toggleFav(id){const m=me();if(!m){openLogin();return}m.favorites=m.favo
 if(fbReady&&fbUser){fb.db.collection('accounts').doc(fbUser.uid).update({favorites:m.favorites}).catch(()=>{})}
 render();if(document.getElementById('modal').classList.contains('on'))openDetail(id)}
 
-function footerHTML(){return '<div class="footer"><div class="f-ver">'+L('Chashma Marriage Bureau','Chashma Marriage Bureau','چشمہ میرج بیورو')+' <span dir="ltr">v'+APP_VERSION+'</span></div><div class="f-made">Made by <b>Hamza Habib Shah</b></div><a href="https://wa.me/'+ADMIN_WHATSAPP+'" target="_blank">💬 WhatsApp 03442805977</a> · <a href="https://facebook.com/61550677255578" target="_blank">Facebook</a><br>'+L('Rabta sirf admin ke zariye hota hai.','Contact is arranged only through the admin.','رابطہ صرف منتظم کے ذریعے ہوتا ہے۔')+'<br><button class="refreshbtn" onclick="location.reload()">🔄 '+L('Taza version ke liye refresh karein','Refresh for the latest version','تازہ ورژن کے لیے ریفریش کریں')+'</button></div>'}
+function footerHTML(){return '<div class="footer"><div class="f-ver">'+L('Chashma Marriage Bureau','Chashma Marriage Bureau','چشمہ میرج بیورو')+' <span dir="ltr">v'+APP_VERSION+'</span></div><div class="f-made">Made by <b>Hamza Habib Shah</b></div><a href="https://wa.me/'+ADMIN_WHATSAPP+'" target="_blank">💬 WhatsApp 03442805977</a> · <a href="https://facebook.com/61550677255578" target="_blank">Facebook</a><br>'+L('Rabta sirf admin ke zariye hota hai.','Contact is arranged only through the admin.','رابطہ صرف منتظم کے ذریعے ہوتا ہے۔')+'</div>'}
 
 let F={gender:'all',ageMin:'',ageMax:'',area:'',education:'',maslak:'',marital:'',verified:false};
 function homeHTML(){const all=allProfiles();const feat=all.filter(p=>p.numayan);const myp=myProfile();
@@ -593,7 +597,7 @@ function openUsool(){openChildSheet('<h2>'+L('Usool-o-Zawabit','Terms & Rules','
 function openFees(){const p=myProfile();let st='';if(p)st='<div class="locknote plain">'+statusText(p)+'</div>';
 let btn='';if(p&&p.status==='pending_fees')btn='<button class="btn green" onclick="feesSent()">✓ '+L('Fees bhej di hai','I have sent the fee','فیس بھیج دی ہے')+'</button>';
 else if(p&&p.status==='fees_sent')btn='<p class="hint" style="text-align:center;margin-top:10px">'+L('Admin ki tasdeeq ka intezar hai. Tasdeeq ke baad profile manzoori ke marhalay mein jayega.','Waiting for admin verification. After verification your profile goes to approval.','منتظم کی تصدیق کا انتظار ہے۔ تصدیق کے بعد پروفائل منظوری کے مرحلے میں جائے گا۔')+'</p>';
-openSheet('<h2>'+L('Registration Fees','Registration Fee','رجسٹریشن فیس')+'</h2><div class="feesbox"><div class="amt">Rs. '+S.settings.fee+'</div><p>'+L('Fees Easypaisa ya JazzCash par is number par bhejein:','Send the fee via Easypaisa or JazzCash to this number:','فیس ایزی پیسہ یا جاز کیش پر اس نمبر پر بھیجیں:')+'</p><div class="paynum">0344 2805977</div><p>'+L('Account naam: Muhammad Hamza Habib Shah<br>Fees bhejne ke baad neeche wala button dabayein. Admin tasdeeq karke aap ka profile active karega.','Account name: Muhammad Hamza Habib Shah<br>After sending, tap the button below. The admin will verify and activate your profile.','اکاؤنٹ نام: Muhammad Hamza Habib Shah<br>فیس بھیجنے کے بعد نیچے والا بٹن دبائیں۔ منتظم تصدیق کر کے آپ کا پروفائل فعال کرے گا۔')+'</p></div>'+st+btn+'<a class="btn ghost" style="text-align:center;text-decoration:none" href="https://wa.me/'+ADMIN_WHATSAPP+'?text='+encodeURIComponent('Assalamualaikum, mein ne Chashma Marriage Bureau ki registration fees bhej di hai.')+'" target="_blank">💬 '+L('WhatsApp par screenshot bhejein','Send screenshot on WhatsApp','واٹس ایپ پر اسکرین شاٹ بھیجیں')+'</a>')}
+openSheet('<h2>'+L('Registration Fees','Registration Fee','رجسٹریشن فیس')+'</h2><div class="feesbox"><div class="amt">Rs. '+S.settings.fee+'</div><p>'+L('Fees in numbers par bhejein:','Send the fee to these numbers:','فیس ان نمبروں پر بھیجیں:')+'</p><div class="paylbl">Easypaisa</div><div class="paynum">03154219476</div><button class="copy-btn" onclick="copyPay(\'03154219476\')">'+L('Number copy karein','Copy number','نمبر کاپی کریں')+'</button><div class="paylbl">JazzCash</div><div class="paynum">03442805977</div><button class="copy-btn" onclick="copyPay(\'03442805977\')">'+L('Number copy karein','Copy number','نمبر کاپی کریں')+'</button><p>'+L('Account naam: Muhammad Hamza Habib Shah<br>Fees bhejne ke baad neeche wala button dabayein. Admin tasdeeq karke aap ka profile active karega.','Account name: Muhammad Hamza Habib Shah<br>After sending, tap the button below. The admin will verify and activate your profile.','اکاؤنٹ نام: Muhammad Hamza Habib Shah<br>فیس بھیجنے کے بعد نیچے والا بٹن دبائیں۔ منتظم تصدیق کر کے آپ کا پروفائل فعال کرے گا۔')+'</p></div>'+st+btn+'<a class="btn ghost" style="text-align:center;text-decoration:none" href="https://wa.me/'+ADMIN_WHATSAPP+'?text='+encodeURIComponent('Assalamualaikum, mein ne Chashma Marriage Bureau ki registration fees bhej di hai.')+'" target="_blank">💬 '+L('WhatsApp par screenshot bhejein','Send screenshot on WhatsApp','واٹس ایپ پر اسکرین شاٹ بھیجیں')+'</a>')}
 async function feesSent(){const p=myProfile();if(!p)return;p.feesSentAt=Date.now();save();
 if(fbReady){try{await fb.db.collection('privateProfiles').doc(p.id).set({feesSentAt:p.feesSentAt},{merge:true})}catch(e){return fbErr(e)}}
 toast(L('Shukriya! Admin fees ki tasdeeq karke profile active karega.','Thank you! The admin will verify the fee and activate your profile.','شکریہ! منتظم فیس کی تصدیق کر کے پروفائل فعال کرے گا۔'));openFees();render()}
@@ -736,7 +740,22 @@ toast(L('Settings mehfooz ho gayi hain.','Settings saved.','ترتیبات مح�
 
 function render(){renderTabs();const app=document.getElementById('app');let h='';if(view==='home')h=homeHTML();else if(view==='search')h=searchHTML();else if(view==='requests')h=requestsHTML();else h=profileHTML();app.innerHTML=h;app.classList.remove('anim');void app.offsetWidth;app.classList.add('anim');const hp=document.getElementById('hdr-profiles');if(hp)hp.textContent=allProfiles().length}
 
-load();applyLang();document.getElementById('modepill').textContent='Demo';render();initFirebase();
+/* ===== Update check (Drive version JSON) — v1.2.2 se shamil ===== */
+async function checkUpdate(){
+  try{
+    let txt='';
+    if(window.AndroidBridge&&AndroidBridge.fetchVersionJson){txt=AndroidBridge.fetchVersionJson(UPDATE_JSON_URL)}
+    if(!txt){const r=await fetch(UPDATE_JSON_URL);if(r.ok)txt=await r.text()}
+    if(!txt)return;
+    const v=JSON.parse(txt);
+    if(v&&Number(v.versionCode)>APP_VERSION_CODE&&v.apkFileId){
+      const url='https://drive.usercontent.google.com/download?id='+v.apkFileId+'&export=download&confirm=t';
+      const bar=document.getElementById('updbar');
+      if(bar){bar.innerHTML='<div class="ut"><b>'+L('Naya version aa gaya hai','New update available','نیا ورژن آ گیا ہے')+'</b> — Chashma Marriage Bureau v'+esc(v.versionName||'')+(v.notes?'<br>'+esc(v.notes):'')+'</div><a class="ua" href="'+url+'">'+L('Lagayein','Update','لگائیں')+' ›</a><button class="ux" aria-label="Close" onclick="document.getElementById(\'updbar\').classList.remove(\'on\')">✕</button>';bar.classList.add('on')}
+    }
+  }catch(e){/* offline — khamoshi se skip */}
+}
+load();applyLang();document.getElementById('modepill').textContent='Demo';render();initFirebase();setTimeout(checkUpdate,2500);
 
 /* Back par exit card — 20 Dec 2026 */
 let __allowExit=false;
@@ -778,9 +797,7 @@ try{
   __handleBack();
  });
 }catch(e){}
-</script><script>if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.scope.endsWith('/hamza-apps/'))r.unregister()})}).catch(function(){});window.addEventListener('load',function(){navigator.serviceWorker.register('chashma-marriage-bureau-sw.js',{scope:'chashma-marriage-bureau-app.html'}).catch(function(){})})}</script>
-
-<!-- Install prompt: web app khulte hi "App Install Karein" button -->
+</script><!-- Install prompt: web app khulte hi "App Install Karein" button -->
 <script>
 (function(){
   if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) return;
@@ -872,4 +889,6 @@ try{
  });
 }catch(e){}
 </script>
+
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.scope.endsWith('/hamza-apps/'))r.unregister()})}).catch(function(){});window.addEventListener('load',function(){navigator.serviceWorker.register('chashma-marriage-bureau-sw.js',{scope:'chashma-marriage-bureau-app.html'}).catch(function(){})})}</script>
 </body></html>
