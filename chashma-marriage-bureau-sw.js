@@ -1,6 +1,6 @@
 /* Chashma Marriage Bureau web version service worker.
    Network-first: hamesha taza version mile, internet na ho to cache se khul jaye. */
-const CACHE = 'chashma-marriage-bureau-web-v11';
+const CACHE = 'chashma-marriage-bureau-web-v12';
 const CORE = ['chashma-marriage-bureau-app.html', 'marriage-bureau-icon.png', 'chashma-marriage-bureau.webmanifest'];
 
 self.addEventListener('install', (e) => {

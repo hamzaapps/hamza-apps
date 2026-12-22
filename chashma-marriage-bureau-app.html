@@ -278,7 +278,40 @@ body.ur .profile-strip .nm{font-family:'Jameel',serif;font-size:23px;line-height
 .locknote.plain{background:#EAF7F0;border:1px solid var(--line);color:var(--ink2)}
 .locknote.plain .ic{color:var(--accent)}
 @media (max-width:370px){.header h1{font-size:18px}.cards{gap:10px;padding:12px 12px 4px}.pname{font-size:13.5px}.hc-name{font-size:17px}.sec h2{font-size:16.5px}}
-</style></head><body>
+</style><style>/* Loading card — compact premium (Shah g, 22 Dec 2026) */
+#shahLoadOverlay{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:22px;pointer-events:none;transition:opacity .35s ease,visibility .35s;background:radial-gradient(560px 380px at 85% -10%,rgba(242,206,107,.20),transparent 60%),radial-gradient(520px 420px at -15% 110%,rgba(18,163,124,.35),transparent 60%),linear-gradient(160deg,#06392b 0%,#04231b 55%,#02150f 100%);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#fff;overflow:hidden}
+#shahLoadOverlay.hide{opacity:0;visibility:hidden}
+.shah-load-orb{position:absolute;border-radius:50%;filter:blur(2px);opacity:.5;pointer-events:none}
+.shah-load-orb.a{width:9px;height:9px;background:#F2CE6B;top:12%;left:14%;box-shadow:0 0 18px 4px rgba(242,206,107,.55)}
+.shah-load-orb.b{width:6px;height:6px;background:#6ee7c8;top:22%;right:16%;box-shadow:0 0 14px 3px rgba(110,231,200,.5)}
+.shah-load-orb.c{width:6px;height:6px;background:#F2CE6B;bottom:16%;right:22%;box-shadow:0 0 16px 4px rgba(242,206,107,.45)}
+.shah-load-orb.d{width:5px;height:5px;background:#fff;bottom:26%;left:18%;box-shadow:0 0 12px 3px rgba(255,255,255,.45)}
+#shahLoadCard{position:relative;width:100%;max-width:262px;text-align:center;padding:20px 20px 16px;border-radius:24px;background:linear-gradient(165deg,rgba(255,255,255,.10),rgba(255,255,255,.03) 45%,rgba(4,43,34,.55));border:1px solid rgba(242,206,107,.5);box-shadow:0 30px 70px rgba(0,0,0,.55),0 0 0 6px rgba(242,206,107,.06),inset 0 1px 0 rgba(255,255,255,.25);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:shahLoadIn .7s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes shahLoadIn{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
+#shahLoadCard::before{content:"";position:absolute;inset:0;border-radius:24px;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.14) 45%,transparent 60%);background-size:250% 100%;animation:shahLoadShine 3.2s ease-in-out infinite}
+@keyframes shahLoadShine{0%{background-position:120% 0}55%,100%{background-position:-120% 0}}
+.shah-load-darood{font-family:'Noto Nastaliq Urdu',serif;font-size:17px;font-weight:700;line-height:2.05;background:linear-gradient(180deg,#fbeec0,#F2CE6B 55%,#cfa63e);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 10px rgba(242,206,107,.35))}
+.shah-load-divider{display:flex;align-items:center;gap:10px;margin:2px 10px 8px}
+.shah-load-divider::before,.shah-load-divider::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(242,206,107,.75),transparent)}
+.shah-load-divider span{color:#F2CE6B;font-size:11px;letter-spacing:2px}
+.shah-load-name{font-size:21px;font-weight:900;letter-spacing:-.02em;line-height:1.08;background:linear-gradient(180deg,#ffffff,#d3f5e8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.shah-load-name em{font-style:normal;background:linear-gradient(180deg,#fbeec0,#F2CE6B 60%,#cfa63e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.shah-load-urdu{font-family:'Noto Nastaliq Urdu',serif;font-size:15.5px;font-weight:700;color:#EAFBF4;line-height:2;margin-top:2px}
+.shah-load-spin{position:relative;width:62px;height:62px;margin:10px auto 2px}
+.shah-load-ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 18%,#F2CE6B 55%,#fbeec0 78%,transparent 100%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));animation:shahLoadSpin 1.15s linear infinite;filter:drop-shadow(0 0 10px rgba(242,206,107,.55))}
+.shah-load-ring2{position:absolute;inset:7px;border-radius:50%;border:1px solid rgba(242,206,107,.28)}
+@keyframes shahLoadSpin{to{transform:rotate(360deg)}}
+.shah-load-icon{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.shah-load-badge{width:38px;height:38px;border-radius:13px;display:flex;align-items:center;justify-content:center;background:linear-gradient(150deg,#12a37c,#065f46);box-shadow:0 12px 26px rgba(6,95,70,.6),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -8px 16px rgba(0,0,0,.25)}
+.shah-load-line{font-family:'Noto Nastaliq Urdu',serif;font-size:14.5px;line-height:2;color:#d1fae5;margin-top:4px}
+.shah-load-dots{display:flex;justify-content:center;gap:6px;margin:8px 0 2px}
+.shah-load-dots i{width:7px;height:7px;border-radius:50%;background:#F2CE6B;opacity:.25;animation:shahLoadDot 1.2s ease-in-out infinite}
+.shah-load-dots i:nth-child(2){animation-delay:.18s}.shah-load-dots i:nth-child(3){animation-delay:.36s}
+@keyframes shahLoadDot{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
+.shah-load-made{margin-top:10px;padding-top:9px;border-top:1px solid rgba(255,255,255,.12);font-size:11px;letter-spacing:.04em;color:rgba(209,250,229,.85)}
+.shah-load-made b{color:#F2CE6B;font-weight:800}
+@media (prefers-reduced-motion: reduce){#shahLoadCard,#shahLoadCard::before,.shah-load-dots i{animation:none}.shah-load-ring{animation-duration:2.6s}}
+</style></head><body><div id="shahLoadOverlay" role="status" aria-live="polite"><div class="shah-load-orb a"></div><div class="shah-load-orb b"></div><div class="shah-load-orb c"></div><div class="shah-load-orb d"></div><div id="shahLoadCard"><div class="shah-load-darood">صلى الله عليه وآله وسلم</div><div class="shah-load-divider"><span>✦ ✦ ✦</span></div><div class="shah-load-name">Chashma Marriage <em>Bureau</em></div><div class="shah-load-urdu">چشمہ میرج بیورو</div><div class="shah-load-spin" aria-hidden="true"><span class="shah-load-ring"></span><span class="shah-load-ring2"></span><span class="shah-load-icon"><span class="shah-load-badge"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="14.5" r="5.5"/><circle cx="15" cy="14.5" r="5.5"/><path d="M12 3.5l-2 3h4z" fill="rgba(255,255,255,.25)"/></svg></span></span></div><div class="shah-load-line">با پردہ رشتے، اعتماد کے ساتھ</div><div class="shah-load-dots" aria-hidden="true"><i></i><i></i><i></i></div><div class="shah-load-made">Made by <b>Hamza Habib Shah</b></div></div></div></div>
 <header class="header"><div class="modepill" id="modepill">Demo</div><div class="hdr-in">
   <div class="hdr-top"><div class="logo"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="19" cy="29" r="11"/><circle cx="30" cy="29" r="11"/><path d="M24 8l-4 6h8Z" fill="currentColor" stroke="none"/></svg></div>
   <div><h1 onclick="logoTap()">Chashma <b>Marriage Bureau</b></h1><div class="sub">Chashma · Mianwali</div></div>
@@ -302,8 +335,8 @@ body.ur .profile-strip .nm{font-family:'Jameel',serif;font-size:23px;line-height
    Rules ka usool: profiles sirf approved+fees-verified members ko, contact
    info kabhi public nahi, fees status sirf admin badal sakta hai. */
 const FIREBASE_CONFIG={apiKey:"AIzaSyDXBh1HxpPyM91-0OL7-YZce2W8IAMHJyc",authDomain:"chashma-marriage-bureau.firebaseapp.com",projectId:"chashma-marriage-bureau",storageBucket:"chashma-marriage-bureau.firebasestorage.app",messagingSenderId:"380574385115",appId:"1:380574385115:web:aacbbdf793b293f9a25dfe"};
-const APP_VERSION='1.4.2'; /* v1.4.0 — Concept B Emerald & Gold Fresh design (Shah g ka pick, 21 Dec 2026); publish sirf Shah g ki manzoori ke baad */
-const APP_VERSION_CODE=15;
+const APP_VERSION='1.4.3'; /* v1.4.3 (Shah g, 22 Dec 2026): JC nahi hai — fees sirf Easypaisa 03154219476; 03442805977 sirf WhatsApp rabta */ /* v1.4.0 — Concept B Emerald & Gold Fresh design (Shah g ka pick, 21 Dec 2026); publish sirf Shah g ki manzoori ke baad */
+const APP_VERSION_CODE=16;
 const UPDATE_JSON_URL='https://drive.google.com/uc?export=download&id=1rP-9hOR3594v3_5lG97TMHrG462PEt8V';
 const UPDATE_JSON_URLS=['https://hamzaapps.github.io/marriage-version.json',UPDATE_JSON_URL]; /* v1.4.2: GitHub mirror pehle, Drive fallback — ek fail ho to doosra */
 const ADMIN_WHATSAPP='923442805977';
@@ -599,7 +632,7 @@ function openUsool(){openChildSheet('<h2>'+L('Usool-o-Zawabit','Terms & Rules','
 function openFees(){const p=myProfile();let st='';if(p)st='<div class="locknote plain">'+statusText(p)+'</div>';
 let btn='';if(p&&p.status==='pending_fees')btn='<button class="btn green" onclick="feesSent()">✓ '+L('Fees bhej di hai','I have sent the fee','فیس بھیج دی ہے')+'</button>';
 else if(p&&p.status==='fees_sent')btn='<p class="hint" style="text-align:center;margin-top:10px">'+L('Admin ki tasdeeq ka intezar hai. Tasdeeq ke baad profile manzoori ke marhalay mein jayega.','Waiting for admin verification. After verification your profile goes to approval.','منتظم کی تصدیق کا انتظار ہے۔ تصدیق کے بعد پروفائل منظوری کے مرحلے میں جائے گا۔')+'</p>';
-openSheet('<h2>'+L('Registration Fees','Registration Fee','رجسٹریشن فیس')+'</h2><div class="feesbox"><div class="amt">Rs. '+S.settings.fee+'</div><p>'+L('Fees in numbers par bhejein:','Send the fee to these numbers:','فیس ان نمبروں پر بھیجیں:')+'</p><div class="paylbl">Easypaisa</div><div class="paynum">03154219476</div><button class="copy-btn" onclick="copyPay(\'03154219476\')">'+L('Number copy karein','Copy number','نمبر کاپی کریں')+'</button><div class="paylbl">JazzCash</div><div class="paynum">03442805977</div><button class="copy-btn" onclick="copyPay(\'03442805977\')">'+L('Number copy karein','Copy number','نمبر کاپی کریں')+'</button><p>'+L('Account naam: Muhammad Hamza Habib Shah<br>Fees bhejne ke baad neeche wala button dabayein. Admin tasdeeq karke aap ka profile active karega.','Account name: Muhammad Hamza Habib Shah<br>After sending, tap the button below. The admin will verify and activate your profile.','اکاؤنٹ نام: Muhammad Hamza Habib Shah<br>فیس بھیجنے کے بعد نیچے والا بٹن دبائیں۔ منتظم تصدیق کر کے آپ کا پروفائل فعال کرے گا۔')+'</p></div>'+st+btn+'<a class="btn ghost" style="text-align:center;text-decoration:none" href="https://wa.me/'+ADMIN_WHATSAPP+'?text='+encodeURIComponent('Assalamualaikum, mein ne Chashma Marriage Bureau ki registration fees bhej di hai.')+'" target="_blank">💬 '+L('WhatsApp par screenshot bhejein','Send screenshot on WhatsApp','واٹس ایپ پر اسکرین شاٹ بھیجیں')+'</a>')}
+openSheet('<h2>'+L('Registration Fees','Registration Fee','رجسٹریشن فیس')+'</h2><div class="feesbox"><div class="amt">Rs. '+S.settings.fee+'</div><p>'+L('Fees is Easypaisa number par bhejein:','Send the fee to this Easypaisa number:','فیس اس Easypaisa نمبر پر بھیجیں:')+'</p><div class="paylbl">Easypaisa</div><div class="paynum">03154219476</div><button class="copy-btn" onclick="copyPay(\'03154219476\')">'+L('Number copy karein','Copy number','نمبر کاپی کریں')+'</button><p>'+L('Account naam: Muhammad Hamza Habib Shah<br>Fees bhejne ke baad neeche wala button dabayein. Admin tasdeeq karke aap ka profile active karega.','Account name: Muhammad Hamza Habib Shah<br>After sending, tap the button below. The admin will verify and activate your profile.','اکاؤنٹ نام: Muhammad Hamza Habib Shah<br>فیس بھیجنے کے بعد نیچے والا بٹن دبائیں۔ منتظم تصدیق کر کے آپ کا پروفائل فعال کرے گا۔')+'</p></div>'+st+btn+'<a class="btn ghost" style="text-align:center;text-decoration:none" href="https://wa.me/'+ADMIN_WHATSAPP+'?text='+encodeURIComponent('Assalamualaikum, mein ne Chashma Marriage Bureau ki registration fees bhej di hai.')+'" target="_blank">💬 '+L('WhatsApp par screenshot bhejein','Send screenshot on WhatsApp','واٹس ایپ پر اسکرین شاٹ بھیجیں')+'</a>')}
 async function feesSent(){const p=myProfile();if(!p)return;p.feesSentAt=Date.now();save();
 if(fbReady){try{await fb.db.collection('privateProfiles').doc(p.id).set({feesSentAt:p.feesSentAt},{merge:true})}catch(e){return fbErr(e)}}
 toast(L('Shukriya! Admin fees ki tasdeeq karke profile active karega.','Thank you! The admin will verify the fee and activate your profile.','شکریہ! منتظم فیس کی تصدیق کر کے پروفائل فعال کرے گا۔'));openFees();render()}
@@ -813,7 +846,7 @@ try{
   __handleBack();
  });
 }catch(e){}
-</script><!-- Install prompt: web app khulte hi "App Install Karein" button -->
+</script><script>(function(){var t=Date.now();function hide(){var o=document.getElementById('shahLoadOverlay');if(!o)return;var wait=Math.max(0,1100-(Date.now()-t));setTimeout(function(){o.classList.add('hide');setTimeout(function(){o.remove()},450)},wait)}if(document.readyState==='complete')hide();else window.addEventListener('load',hide);setTimeout(hide,4500)})();</script><!-- Install prompt: web app khulte hi "App Install Karein" button -->
 <script>
 (function(){
   if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) return;
