@@ -948,8 +948,8 @@ body.dark .sellbar{background:linear-gradient(180deg,rgba(11,18,32,0),var(--bg) 
 const FIREBASE_CONFIG = {apiKey:"AIzaSyD9Q5Z5dK7zZy1CJKPKLHzP0sqRuTMA0ac",authDomain:"chashma-bazaar.firebaseapp.com",projectId:"chashma-bazaar",storageBucket:"chashma-bazaar.firebasestorage.app",messagingSenderId:"658558218497",appId:"1:658558218497:web:3061ed26bb77976db06b00"}; // Firebase project chashma-bazaar (Spark free, Firestore asia-south1)
 const ADMIN_WHATSAPP = '923442805977';
 const ADMIN_EMAIL = 'hhamzaa644@gmail.com'; // Firebase Auth admin user (password set by owner in Console)
-const CURRENT_VERSION_CODE = 28;
-const CURRENT_VERSION_NAME = '1.8.19'; // v1.8.12 — Har tab ke neeche footer mein app version line "Chashma Bazaar v1.8.12 · Made by Hamza Habib Shah" (version hamesha isi constant se; Shah g, 20 Dec 2026 19:51 PKT) + v1.8.11 — Ad share behtar: image card par seller ka naam + "Web par dekhein · App download karein" patti, caption mein web ad deep-link (#ad=) aur download link dono, deep link se ad seedha khulta hai, APK native image share (Shah g, 20 Dec 2026 19:25 PKT) + v1.8.10
+const CURRENT_VERSION_CODE = 29;
+const CURRENT_VERSION_NAME = '1.8.20'; // v1.8.12 — Har tab ke neeche footer mein app version line "Chashma Bazaar v1.8.12 · Made by Hamza Habib Shah" (version hamesha isi constant se; Shah g, 20 Dec 2026 19:51 PKT) + v1.8.11 — Ad share behtar: image card par seller ka naam + "Web par dekhein · App download karein" patti, caption mein web ad deep-link (#ad=) aur download link dono, deep link se ad seedha khulta hai, APK native image share (Shah g, 20 Dec 2026 19:25 PKT) + v1.8.10
 const _VN189='1.8.9'; // v1.8.5 — Naya neela rang (Royal Blue) poori app mein + neela dukaan icon (Shah g faisla 19 Dec 2026 15:01 PKT) + v1.8.4 — Renew par ad Taza Posts mein sab se oopar bhi aata hai (renewedAt sorting mein shamil; Shah g 19 Dec 2026 14:43 PKT) + v1.8.3 — Apni ad par ⋮ menu (har member: Edit/Bump/Renew/Bik gayi/Delete tasdeeq ke sath; Shah g 19 Dec 2026 14:29 PKT) + Referral Numayan faida 1 din (pehle 3 din; Shah g 19 Dec 2026 14:28 PKT; paid 3/7 din qeematain barqarar) + Bump referral se (referral account manzoor ho to referrer ko 1 Bump; balance earned-spent se ginna jata hai; Shah g faisla 19 Dec 2026 14:27 PKT) + Renew yaad-dihani: 3 din pehle 'X din baqi hain' nishan (sirf malik ko), khatam ad par home banner + Renew button, Meri Posts mein expired ad numayan (Shah g manzoor 19 Dec 2026 14:26 PKT) + v1.8.2 — Verified badge Namoona 1 (classic scalloped neela tick, Meta tarz; Shah g 19 Dec 2026 14:11 PKT) + "Approved member" aur "Founding member" labels aam user se hataye, status sirf admin panel mein (Shah g 19 Dec 2026 14:13 PKT) + v1.8.1 — footer "Made by Hamza Habib Shah" naam gol "+" button ke peeche chhup jata tha; footer ke neeche tabbar jitni jagah de kar theek kiya (Shah g phone screenshot 19 Dec 2026) + v1.8 — WhatsApp share card, milti julti ads, apne ilaqe ke ads pehle, tasveer watermark + news ticker (chalti hui line; Shah g note 5 manzoor 19 Dec 2026 11:11 PKT) + mazboot settings system (home banner, maintenance note, tagline, category names, Numayan rates — baghair update ke tabdeeli; Shah g 19 Dec 2026 11:15 PKT) + tasveer auto-behtari (pehle/baad chunav ke sath; Shah g 19 Dec 2026 11:18 PKT) + Verified badge ID card (CNIC) tasdeeq se — ratings-auto aur report-hold khatm (Shah g 19 Dec 2026 11:47 PKT) + dawat cards (khali karigar/dukaan) + number ek tap ke peeche + raat ka mode dark (Shah g 19 Dec 2026 12:09 PKT) + v1.7 — loading screen par home page ka skeleton (Shah g 19 Dec 2026) + v1.6 — naya design (sabz gol Bech dein button sunehri kinari ke sath, rang-birange category dairay, numayan qeemat, Naya badge, naram card) + Offer (mol tol) feature (Shah g approved 19 Dec 2026) + header Sample 4 khush-khat design — sunehra naam dohri lakeer aur sitaron ke sath, tagline do sunehri lines ke darmiyan (Shah g 19 Dec 2026 12:43 PKT)
 const VERSION_JSON_URL = 'https://drive.google.com/uc?export=download&id=1seWSucC44SOa7gZSMni9SY7yoEQCDwJq'; // Drive version JSON (Hamza Apps Updates folder)
 const APK_FILE_ID = '1WnbizWMi0V7xIM6ktXPW8aBWG0qzkFzY';
@@ -2253,7 +2253,7 @@ async function enhanceDataUrl(dataUrl,maxLen){
     return out.length<=maxLen?out:dataUrl;
   }catch(e){return dataUrl}
 }
-async function setEnhDefault(on){enhDefault=!!on;for(const p of formPhotos){if(enhDefault){if(!p.enh)p.enh=await enhanceDataUrl(p.orig||p.dataUrl,190000);p.dataUrl=p.enh;p.enhanced=true}else{p.dataUrl=p.orig||p.dataUrl;p.enhanced=false}}renderThumbs()}
+async function setEnhDefault(on){enhDefault=!!on;for(const p of formPhotos){if(enhDefault){if(!p.enh)p.enh=await enhanceDataUrl(p.orig||p.dataUrl,190000);p.dataUrl=p.enh;p.enhanced=true}else{p.dataUrl=p.orig||p.dataUrl;p.enhanced=false}}renderThumbs();saveAdDraftFromForm()}
 async function openPhotoPreview(i){
   const p=formPhotos[i];if(!p)return;
   if(!p.orig)p.orig=p.dataUrl;
@@ -2262,19 +2262,19 @@ async function openPhotoPreview(i){
   '<div class="enhpair"><figure><img src="'+p.orig+'" alt=""><figcaption>'+T('enhBefore')+'</figcaption></figure><figure><img src="'+p.enh+'" alt=""><figcaption>'+T('enhAfter')+'</figcaption></figure></div>'+
   '<div class="enhrow"><button class="btn '+(p.enhanced?'ghost':'gold')+'" onclick="setPhotoChoice('+i+',false)">'+T('enhKeepOrig')+'</button><button class="btn '+(p.enhanced?'gold':'ghost')+'" onclick="setPhotoChoice('+i+',true)">'+T('enhKeepEnh')+'</button></div>');
 }
-function setPhotoChoice(i,enh){const p=formPhotos[i];if(!p)return;p.enhanced=!!enh;p.dataUrl=enh?(p.enh||p.dataUrl):(p.orig||p.dataUrl);renderThumbs();openPhotoPreview(i)}
+function setPhotoChoice(i,enh){const p=formPhotos[i];if(!p)return;p.enhanced=!!enh;p.dataUrl=enh?(p.enh||p.dataUrl):(p.orig||p.dataUrl);renderThumbs();saveAdDraftFromForm();openPhotoPreview(i)}
 let formPhotos=[]; // [{dataUrl,orig,enh,enhanced,hash}]
 async function onPhotoPick(input){
   const files=[...input.files];const st=$('#photo-status');
   for(let i=0;i<files.length;i++){
     if(formPhotos.length>=4){toast(L('Zyada se zyada 4 tasveerein.','Maximum 4 photos.'));break}
     if(st)st.innerHTML='<span class="spin"></span>'+L('Tasveer '+(i+1)+'/'+files.length+' tayyar ho rahi hai…','Preparing photo '+(i+1)+' of '+files.length+'…','تصویر '+(i+1)+'/'+files.length+' تیار ہو رہی ہے…');
-    try{formPhotos.push(await compressPhoto(files[i]));renderThumbs()}catch(e){toast(L('Tasveer load nahi hui.','Could not load photo.'))}
+    try{formPhotos.push(await compressPhoto(files[i]));renderThumbs();saveAdDraftFromForm()}catch(e){toast(L('Tasveer load nahi hui.','Could not load photo.'))}
   }
   if(st)st.textContent='';
   input.value='';renderThumbs();
 }
-function renderThumbs(){const el=$('#thumbs');if(!el)return;el.innerHTML=formPhotos.map((p,i)=>'<span class="thumbwrap"><img class="thumb" src="'+p.dataUrl+'" onclick="openPhotoPreview('+i+')">'+(p.enhanced?'<span class="enhbadge">✨</span>':'')+'<button onclick="formPhotos.splice('+i+',1);renderThumbs()">×</button></span>').join('')}
+function renderThumbs(){const el=$('#thumbs');if(!el)return;el.innerHTML=formPhotos.map((p,i)=>'<span class="thumbwrap"><img class="thumb" src="'+p.dataUrl+'" onclick="openPhotoPreview('+i+')">'+(p.enhanced?'<span class="enhbadge">✨</span>':'')+'<button onclick="formPhotos.splice('+i+',1);renderThumbs();saveAdDraftFromForm()">×</button></span>').join('')}
 
 /* ================= LISTINGS ================= */
 function findDuplicate(candidate,accountId,excludeId){
@@ -2353,6 +2353,7 @@ async function submitListing(btn){
     try{await notifyFavoriters(listing,'price_drop',L('Qeemat kam ho gayi: ','Price dropped: ')+title+' — '+fmtRs(old.price)+' → '+fmtRs(price))}catch(e){}
   }
   if(listing.status==='pending'){try{await notify('admin',listing.id,'admin_ad',L('Naya ishtehar manzoori ke liye aya hai: ','A new ad is waiting for approval: ','نیا اشتہار منظوری کے لیے آیا ہے: ')+nTitle(listing)+' — '+m.name)}catch(e){}}
+  if(!editId)clearAdDraft();
   editId=null;formPhotos=[];
   if(listing.dupFlag)showDupHeldSheet(dup||byId('listings',listing.dupOf));
   else if(listing.status==='pending')showPendingSheet();
@@ -2653,7 +2654,7 @@ async function requestFeature(listingId,days){
 <script>
 /* ================= UI / ROUTING ================= */
 let view='home';let selType='sell';let homeArea=localStorage.getItem('cb-area')||'all';let searchState={q:'',cat:'all',area:'all',type:'all',sort:'new',min:'',max:''};let karigarFilter={trade:'all',area:'all'};let adminTab='accounts';let adminMemberQ='';let authMode='login';
-function go(v){view=v;if(v==='sell'&&!editId){formPhotos=[];selType='sell'}if(v==='search')searchState.area=homeArea;window.scrollTo(0,0);render();if(window.cbAnimIn)cbAnimIn()}
+function go(v){view=v;if(v==='sell'&&!editId&&!adDraftRestored){formPhotos=[];selType='sell'}if(v==='search')searchState.area=homeArea;window.scrollTo(0,0);render();if(window.cbAnimIn)cbAnimIn()}
 function goSearch(cat){searchState.cat=cat||'all';go('search')}
 /* v1.8 news ticker: settings.tickerNote {ru,ur,en} admin-editable;
    field na ho to DEFAULT_TICKER (Shah g manzoor note 5); teenon khaali = ticker band. */
@@ -2683,7 +2684,7 @@ function render(){
   else if(view==='inbox')main.innerHTML=inboxHtml();
   else if(view==='profile')main.innerHTML=profileHtml();
   else if(view==='alerts')main.innerHTML=alertsHtml();
-  if(view==='sell'){renderThumbs();const ww=$('#wagewrap');const lc=$('#lf-cat');if(ww&&lc)ww.innerHTML=lc.value==='jobs'?'<label class="fl">'+T('wage')+'</label>'+pickField('lf-wage',T('wage'),[{v:'mahana',label:T('perMonth').replace('/','')},{v:'rozana',label:T('perDay').replace('/','')}],'mahana'):'<input type="hidden" id="lf-wage" value="mahana">'}
+  if(view==='sell'){renderThumbs();const ww=$('#wagewrap');const lc=$('#lf-cat');if(ww&&lc)ww.innerHTML=lc.value==='jobs'?'<label class="fl">'+T('wage')+'</label>'+pickField('lf-wage',T('wage'),[{v:'mahana',label:T('perMonth').replace('/','')},{v:'rozana',label:T('perDay').replace('/','')}],pickVals['lf-wage']||'mahana'):'<input type="hidden" id="lf-wage" value="'+esc(pickVals['lf-wage']||'mahana')+'">';bindAdDraftAutosave();setTimeout(maybeAskAdDraft,60)}
   $('#backendnote').textContent=DB.mode==='firebase'?L('Shared mode: sab phones par wohi data.','Shared mode: same data on all phones.'):L('Test mode: data abhi sirf is phone par hai.','Test mode: data is only on this phone for now.');
   /* v1.8.12: footer version line — version hamesha CURRENT_VERSION_NAME se (Shah g, 20 Dec 2026) */
   const avl=$('#appverline');if(avl)avl.innerHTML=(lang==='ur'?'چشمہ بازار':'Chashma Bazaar')+' <span class="vnum" dir="ltr">v'+CURRENT_VERSION_NAME+'</span> · Made by Hamza Habib Shah';
@@ -2953,8 +2954,47 @@ function closePicker(){
   else closeSheet();
   pickReturn=null;
 }
-function choosePick(id,v){pickVals[id]=v;const reg=PICKREG[id];closePicker();syncPickBtn(id);if(reg&&reg.onpick)reg.onpick(v)}
+function choosePick(id,v){pickVals[id]=v;const reg=PICKREG[id];closePicker();syncPickBtn(id);const isSellPick=view==='sell'&&!editId&&id.indexOf('lf-')===0;if(isSellPick){saveAdDraftFromForm();if(adDraft)adDraftRestored=true}if(reg&&reg.onpick)reg.onpick(v);if(isSellPick)saveAdDraftFromForm()}
 function areaOpts(){return AREAS.map(a=>({v:a,label:a}))}
+
+/* v1.8.20 — adhoora ishtehaar khud mehfooz (Shah g mashwara 3, 22 Dec 2026):
+   title/price/tafseel/category/ilaqa/type/tasveerein likhte hi localStorage
+   mein save; app dobara khulne par sell form par poochha jata hai ke wahi se
+   shuru karein ya saaf form. Ishtehaar lag jane par draft saaf. */
+const AD_DRAFT_KEY='cb-ad-draft-v1';
+let adDraft=null,adDraftAsked=false,adDraftRestored=false;
+function loadAdDraft(){try{const d=JSON.parse(localStorage.getItem(AD_DRAFT_KEY)||'null');return d&&typeof d==='object'?d:null}catch(e){return null}}
+function adDraftForMe(){const m=me();if(!m||editId)return null;const d=adDraft||loadAdDraft();if(!d||d.accountId!==m.id)return null;if(!(d.title||d.price||d.desc||(d.photos&&d.photos.length)))return null;return d}
+function clearAdDraft(){adDraft=null;adDraftRestored=false;try{localStorage.removeItem(AD_DRAFT_KEY)}catch(e){}}
+function saveAdDraftFromForm(){
+  const m=me();if(!m||editId||view!=='sell')return;
+  const t=$('#lf-title');if(!t)return;
+  const d={accountId:m.id,type:selType,category:($('#lf-cat')||{}).value||pickVals['lf-cat']||CATS[0].id,area:($('#lf-area')||{}).value||pickVals['lf-area']||m.area,wage:($('#lf-wage')||{}).value||pickVals['lf-wage']||'mahana',title:t.value||'',price:($('#lf-price')||{}).value||'',desc:($('#lf-desc')||{}).value||'',photos:formPhotos.map(p=>({dataUrl:p.dataUrl,orig:p.orig||p.dataUrl,enh:p.enh||null,enhanced:!!p.enhanced,hash:p.hash||''})),savedAt:Date.now()};
+  if(!d.title.trim()&&!String(d.price).trim()&&!d.desc.trim()&&!d.photos.length){clearAdDraft();return}
+  adDraft=d;
+  try{localStorage.setItem(AD_DRAFT_KEY,JSON.stringify(d))}
+  catch(e){try{const d2={...d,photos:[]};localStorage.setItem(AD_DRAFT_KEY,JSON.stringify(d2));adDraft=d2}catch(e2){}}
+}
+function bindAdDraftAutosave(){
+  if(editId)return;
+  ['lf-title','lf-price','lf-desc'].forEach(id=>{const el=document.getElementById(id);if(el&&!el.dataset.draftBound){el.dataset.draftBound='1';el.addEventListener('input',saveAdDraftFromForm);el.addEventListener('change',saveAdDraftFromForm)}});
+}
+function maybeAskAdDraft(){
+  if(view!=='sell'||editId||adDraftAsked||adDraftRestored)return;
+  const d=adDraftForMe();if(!d)return;
+  if($('#modal')&&$('#modal').classList.contains('on'))return;
+  adDraftAsked=true;adDraft=d;
+  openSheet('<h3>📝 '+L('Adhoora ishtehaar maujood hai','You have an unfinished ad','ادھورا اشتہار موجود ہے')+'</h3><div class="note">'+L('Adhoora ishtehaar maujood hai, wahi se shuru karein?','You have an unfinished ad. Continue where you left off?','ادھورا اشتہار موجود ہے، وہیں سے شروع کریں؟')+(d.title?'<br><b>'+esc(d.title)+'</b>':'')+'</div><div class="rowbtns"><button class="btn" onclick="restoreAdDraft()">'+L('Haan, wahi se shuru karein','Yes, continue','ہاں، وہیں سے شروع کریں')+'</button><button class="btn ghost" onclick="discardAdDraft()">'+L('Nahi, saaf form','No, fresh form','نہیں، صاف فارم')+'</button></div>');
+}
+function restoreAdDraft(){
+  const d=adDraftForMe();if(!d){closeSheet();return}
+  adDraft=d;adDraftRestored=true;selType=d.type||'sell';
+  pickVals['lf-cat']=d.category||CATS[0].id;pickVals['lf-area']=d.area||me().area;pickVals['lf-wage']=d.wage||'mahana';
+  formPhotos=(d.photos||[]).map(p=>({dataUrl:p.dataUrl,orig:p.orig||p.dataUrl,enh:p.enh||null,enhanced:!!p.enhanced,hash:p.hash||''}));
+  sellHtml._eid=undefined;closeSheet();render();
+}
+function discardAdDraft(){clearAdDraft();formPhotos=[];selType='sell';sellHtml._eid=undefined;closeSheet();render()}
+function setSellType(t){saveAdDraftFromForm();selType=t;if(adDraft)adDraftRestored=true;render();saveAdDraftFromForm()}
 function sellHtml(){
   const m=me();
   if(!m)return '<div class="panel"><h3>'+T('sell')+'</h3><div class="note">'+T('loginFirst')+'</div><button class="btn" onclick="go(\'profile\')">'+T('login')+' / '+T('signup')+'</button></div>';
@@ -2962,18 +3002,19 @@ function sellHtml(){
   if(m.status==='suspended')return '<div class="note err">'+T('suspended')+'</div>';
   if(m.status==='rejected')return '<div class="note err">'+T('rejected')+'</div>';
   const l=editId?byId('listings',editId):null;
+  const dr=(!l&&adDraftRestored)?adDraft:null;
   if(l&&formPhotos.length===0&&l.photos)formPhotos=l.photos.map((d,i)=>({dataUrl:d,orig:d,enh:null,enhanced:false,hash:(l.photoHashes||[])[i]||''}));
   if(l)selType=l.type;
-  if(sellHtml._eid!==editId){sellHtml._eid=editId;pickVals['lf-cat']=l?l.category:CATS[0].id;pickVals['lf-area']=l?l.area:m.area;pickVals['lf-wage']=l&&l.wagePeriod?l.wagePeriod:'mahana'}
+  if(sellHtml._eid!==editId){sellHtml._eid=editId;pickVals['lf-cat']=l?l.category:(dr?dr.category:CATS[0].id);pickVals['lf-area']=l?l.area:(dr?dr.area:m.area);pickVals['lf-wage']=l&&l.wagePeriod?l.wagePeriod:(dr?dr.wage||'mahana':'mahana')}
   return '<div class="note" onclick="openRules()" style="cursor:pointer">⚖ '+T('rulesRemind')+'</div>'+
   '<div class="panel sellform"><h3>'+(editId?T('editPost'):T('submitPost'))+'</h3>'+
   '<label class="photocard"><div class="pcam">📷</div><div class="pt">'+L('Tasveer lagayein','Add photos','تصویر لگائیں')+'</div><div class="ps">'+L('4 tak tasveerein — pehli tasveer sab se achi rakhein','Up to 4 photos — make the first one the best','4 تک تصویریں — پہلی تصویر سب سے اچھی رکھیں')+'</div><input type="file" accept="image/*" multiple style="display:none" onchange="onPhotoPick(this)"></label><label class="chk" style="margin-top:10px"><input type="checkbox" id="enh-toggle" onchange="setEnhDefault(this.checked)"'+(enhDefault?' checked':'')+'><span>✨ '+T('enhToggle')+'</span></label><div class="hint">'+T('enhHint')+'</div><div class="thumbs" id="thumbs"></div><div class="hint" id="photo-status"></div>'+
-  '<label class="fl">'+T('type')+'</label><div class="chips" style="padding:0;flex-wrap:wrap;overflow:visible">'+Object.keys(TYPES).map(t=>'<span class="chip'+(selType===t?' on':'')+'" onclick="selType=\''+t+'\';render()">'+((TYPES[t][lang]||TYPES[t].ru))+'</span>').join('')+'</div>'+
+  '<label class="fl">'+T('type')+'</label><div class="chips" style="padding:0;flex-wrap:wrap;overflow:visible">'+Object.keys(TYPES).map(t=>'<span class="chip'+(selType===t?' on':'')+'" onclick="setSellType(\''+t+'\')">'+((TYPES[t][lang]||TYPES[t].ru))+'</span>').join('')+'</div>'+
   '<label class="fl">'+T('category')+'</label>'+pickField('lf-cat',T('category'),CATS.map(c=>({v:c.id,label:c.icon+' '+catName(c.id)})),CATS[0].id,()=>render())+
-  '<label class="fl">'+T('postTitle')+'</label><input type="text" id="lf-title" maxlength="90" value="'+(l?esc(l.title):'')+'" placeholder="'+L('Maslan: Infinix Note 12 — 8GB/128GB','e.g. Infinix Note 12 — 8GB/128GB')+'">'+
-  (selType!=='free'?'<label class="fl">'+(selType==='rent'?L('Mahana kiraya (Rs.)','Monthly rent (Rs.)'):T('price'))+'</label><div class="pricewrap" dir="ltr"><span class="rschip">Rs.</span><input type="number" id="lf-price" min="0" max="100000000" value="'+(l&&l.price!=null?l.price:'')+'" placeholder="18500"></div>':'<input type="hidden" id="lf-price" value="">')+
+  '<label class="fl">'+T('postTitle')+'</label><input type="text" id="lf-title" maxlength="90" value="'+(l?esc(l.title):(dr?esc(dr.title||''):''))+'" placeholder="'+L('Maslan: Infinix Note 12 — 8GB/128GB','e.g. Infinix Note 12 — 8GB/128GB')+'">'+
+  (selType!=='free'?'<label class="fl">'+(selType==='rent'?L('Mahana kiraya (Rs.)','Monthly rent (Rs.)'):T('price'))+'</label><div class="pricewrap" dir="ltr"><span class="rschip">Rs.</span><input type="number" id="lf-price" min="0" max="100000000" value="'+(l&&l.price!=null?l.price:(dr?esc(dr.price||''):''))+'" placeholder="18500"></div>':'<input type="hidden" id="lf-price" value="">')+
   '<div id="wagewrap"></div>'+
-  '<label class="fl">'+T('desc')+'</label><textarea id="lf-desc" maxlength="2000">'+(l?esc(l.desc):'')+'</textarea>'+
+  '<label class="fl">'+T('desc')+'</label><textarea id="lf-desc" maxlength="2000">'+(l?esc(l.desc):(dr?esc(dr.desc||''):''))+'</textarea>'+
   '<label class="fl">'+T('area')+'</label>'+pickField('lf-area',T('area'),areaOpts(),m.area)+
   '<div class="sellbar"><button class="btn" onclick="runBtn(this,submitListing,L(\'Ad lagaya ja raha hai…\',\'Posting your ad…\',\'اشتہار لگایا جا رہا ہے…\'))">'+(editId?T('editPost'):T('submitPost'))+'</button>'+
   (editId?'<button class="btn ghost" onclick="editId=null;formPhotos=[];go(\'profile\')">'+T('cancel')+'</button>':'')+'</div>'+
