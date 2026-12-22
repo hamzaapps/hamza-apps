@@ -231,7 +231,8 @@ button,select,input{font-family:inherit}
 .needle{position:absolute;left:50%;top:calc(50% - 82px);width:5px;height:82px;margin-left:-2.5px;transform-origin:50% 100%;border-radius:999px;background:linear-gradient(180deg,var(--cyan),var(--teal))}
 .needle::before{content:"";position:absolute;top:-13px;left:50%;transform:translateX(-50%);border:7px solid transparent;border-bottom:11px solid var(--teal)}
 .center-dot{position:absolute;left:50%;top:50%;width:15px;height:15px;background:var(--navy2);border:3px solid #7DEFF2;border-radius:50%;transform:translate(-50%,-50%)}
-.kaaba-mark{position:absolute;left:50%;top:28px;transform:translateX(-50%);font-size:14px;background:var(--navy);color:#fff;border-radius:7px;padding:1px 5px;line-height:1.3}
+.dial-rotor{position:absolute;inset:0;will-change:transform}
+.kaaba-mark{position:absolute;left:50%;top:50%;z-index:3;font-size:13px;font-weight:800;background:var(--navy);color:#fff;border:1px solid var(--teal);border-radius:7px;padding:1px 6px;line-height:1.35;white-space:nowrap;will-change:transform}
 .qibla-deg{font-size:30px;font-weight:900}
 .ghost-btn{border:1px solid var(--line);background:var(--page);color:var(--ink);border-radius:12px;padding:11px 15px;font-weight:700;cursor:pointer;margin-top:10px;min-height:46px;width:100%}
 
@@ -704,13 +705,15 @@ button,select,input{font-family:inherit}
       <p class="screen-sub" data-i18n="qiblaSub">قبلہ کی سمت — Kaaba ki taraf rukh</p>
       <div class="panel qibla-wrap">
         <div class="compass" aria-label="Qibla compass">
-          <span class="dir n">N</span><span class="dir s">S</span><span class="dir e">E</span><span class="dir w">W</span>
-          <span class="kaaba-mark">Kaaba</span>
+          <div class="dial-rotor" id="dialRotor">
+            <span class="dir n">N</span><span class="dir s">S</span><span class="dir e">E</span><span class="dir w">W</span>
+            <span class="kaaba-mark" id="kaabaMark">Kaaba</span>
+          </div>
           <div class="needle" id="needle"></div><div class="center-dot"></div>
         </div>
         <div class="qibla-deg" id="qiblaDeg">—°</div>
         <p class="sub" id="qiblaFrom">—</p>
-        <button class="ghost-btn" id="orientBtn" type="button" data-i18n="compassOn">Phone Compass On Karein</button>
+        <button class="ghost-btn" id="orientBtn" type="button">Turn On Phone Compass</button>
         <p class="sub" id="orientNote" style="margin-top:8px"></p>
       </div>
     </section>
@@ -998,9 +1001,9 @@ var store={
 
 // ================= Language (Urdu / English) =================
 var I18N={
-en:{nextPrayer:"Next Prayer",timeLeft:"time left",ramadanMubarak:"Ramadan Mubarak",sehriEnds:"Sehri Ends (Fajr)",iftarAt:"Iftar (Maghrib)",useMyLoc:"◎ Use My Location",gpsOn:"✓ GPS On",tracker:"Tracker",duain:"Duain",naam99:"99 Names",azkar:"Azkar",todayTimes:"Today's Prayer <span>Times</span>",alarmNoteHome:"⏰ Turn on the Azaan alarm from the More tab → Settings — the alarm rings only while the app is open.",hadithOfDay:"Hadith of the Day",duaOfDay:"Today's Dua",meaning:"Meaning:",duaText:"“My Lord! Have mercy on them (my parents), as they raised me when I was small.”",duaNote:"Make this dua for your parents after every prayer.",trackerTitle:"Namaz <span>Tracker</span>",trackerSub:"Tick off the 5 daily prayers — your streak and weekly progress show here. Data is saved on this device.",todayLbl:"Today",streakLbl:"day streak — complete all 5 prayers every day",weekView:"This Week at a Glance",qiblaTitle:"Qibla <span>Compass</span>",qiblaSub:"Direction of the Kaaba",compassOn:"Turn On Phone Compass",tasbihTitle:"Digital <span>Tasbih</span>",tasbihSub:"Tap the round button to count your dhikr",thisDhikr:"This dhikr:",tapHere:"Tap",nextDhikr:"Next Dhikr →",azkarTitle:"Daily <span>Azkar</span>",azkarSub:"Morning & evening masnoon azkar — tap each card's button to complete the count",duainTitle:"Masnoon <span>Duain</span>",duainSub:"Everyday masnoon duas — Arabic text with Urdu meaning",naamTitle:"Asma-ul-<span>Husna</span>",naamSub:"The 99 names of Allah with Urdu meanings. One name appears on top daily as the Name of the Day.",nameOfDay:"Name of the Day",moreTitle:"Settings <span>• More</span>",moreSub:"Language, azaan alarm, city and calculation settings — all saved on this device.",language:"🌐 Language / زبان",langNote:"Choose the app language — pick Urdu for the full interface in Urdu script.",alarmTitle:"🔔 Azaan Alarm",alarmNote:"Turn the alarm on/off per prayer. At prayer time a banner appears and the real Azaan (adhan recitation recording) plays. Note: the azaan plays only while the app is open — it will not play if the app is closed.",alarmTest:"▶ Test Azaan — Real Adhan",ramadanTitle:"🌙 Ramadan Mode",ramadanPreview:"Ramadan preview",ramadanNote:"During Ramadan, Sehri/Iftar countdowns appear on Home automatically. Turn this on to preview them anytime.",locationTitle:"📍 Location",useMyLocBtn:"◎ Use My Location (GPS)",citySearchLbl:"Search city (if GPS is unavailable)",methodLbl:"Calculation method",asrLbl:"Asr method",moreScreens:"More <span>Screens</span>",inviteFriends:"Invite Friends",installTitle:"Put the app on your home screen",installSub:"Just 3 steps — the app icon will appear on your home screen:",installS1:"Tap the <b>⋮ menu</b> at the top of your browser",installS2:"Choose <b>\"Add to Home screen\"</b> or <b>\"Install app\"</b>",installS3:"Tap <b>Add / Install</b> — done!",installBtn:"Add to home screen",nameOptions:"App Name <span>Options</span>",nameOptionsSub:"Your chosen name is <b>Waqt-e-Namaz</b> — other options are below.",creditNote:"Times are astronomical calculations — a 2–3 minute difference from your masjid's jamaat is possible.",stop:"Stop",tabAuqat:"Prayers",tabQibla:"Qibla",tabTasbih:"Tasbih",tabMore:"More",menuBtn:"Menu",backLbl:"Prayers",hadithLbl:"Hadith",settingsLbl:"Settings",hadithTitle:"Daily <span>Hadith</span>",hadithSub:"A new hadith every day — with an authentic reference",
+en:{nextPrayer:"Next Prayer",timeLeft:"time left",ramadanMubarak:"Ramadan Mubarak",sehriEnds:"Sehri Ends (Fajr)",iftarAt:"Iftar (Maghrib)",useMyLoc:"◎ Use My Location",gpsOn:"✓ GPS On",tracker:"Tracker",duain:"Duain",naam99:"99 Names",azkar:"Azkar",todayTimes:"Today's Prayer <span>Times</span>",alarmNoteHome:"⏰ Turn on the Azaan alarm from the More tab → Settings — the alarm rings only while the app is open.",hadithOfDay:"Hadith of the Day",duaOfDay:"Today's Dua",meaning:"Meaning:",duaText:"“My Lord! Have mercy on them (my parents), as they raised me when I was small.”",duaNote:"Make this dua for your parents after every prayer.",trackerTitle:"Namaz <span>Tracker</span>",trackerSub:"Tick off the 5 daily prayers — your streak and weekly progress show here. Data is saved on this device.",todayLbl:"Today",streakLbl:"day streak — complete all 5 prayers every day",weekView:"This Week at a Glance",qiblaTitle:"Qibla <span>Compass</span>",qiblaSub:"Direction of the Kaaba",compassOn:"Turn On Phone Compass",compassOff:"✓ Compass On — Tap to Turn Off",compassHintOn:"Compass is on — rotate the phone, the needle will keep pointing to the Qibla.",compassHintOff:"Compass is off — the needle shows the Qibla bearing from North. Turn the phone compass on for live direction.",compassDenied:"Compass permission not given.",compassFail:"Compass could not start on this device.",tasbihTitle:"Digital <span>Tasbih</span>",tasbihSub:"Tap the round button to count your dhikr",thisDhikr:"This dhikr:",tapHere:"Tap",nextDhikr:"Next Dhikr →",azkarTitle:"Daily <span>Azkar</span>",azkarSub:"Morning & evening masnoon azkar — tap each card's button to complete the count",duainTitle:"Masnoon <span>Duain</span>",duainSub:"Everyday masnoon duas — Arabic text with Urdu meaning",naamTitle:"Asma-ul-<span>Husna</span>",naamSub:"The 99 names of Allah with Urdu meanings. One name appears on top daily as the Name of the Day.",nameOfDay:"Name of the Day",moreTitle:"Settings <span>• More</span>",moreSub:"Language, azaan alarm, city and calculation settings — all saved on this device.",language:"🌐 Language / زبان",langNote:"Choose the app language — pick Urdu for the full interface in Urdu script.",alarmTitle:"🔔 Azaan Alarm",alarmNote:"Turn the alarm on/off per prayer. At prayer time a banner appears and the real Azaan (adhan recitation recording) plays. Note: the azaan plays only while the app is open — it will not play if the app is closed.",alarmTest:"▶ Test Azaan — Real Adhan",ramadanTitle:"🌙 Ramadan Mode",ramadanPreview:"Ramadan preview",ramadanNote:"During Ramadan, Sehri/Iftar countdowns appear on Home automatically. Turn this on to preview them anytime.",locationTitle:"📍 Location",useMyLocBtn:"◎ Use My Location (GPS)",citySearchLbl:"Search city (if GPS is unavailable)",methodLbl:"Calculation method",asrLbl:"Asr method",moreScreens:"More <span>Screens</span>",inviteFriends:"Invite Friends",installTitle:"Put the app on your home screen",installSub:"Just 3 steps — the app icon will appear on your home screen:",installS1:"Tap the <b>⋮ menu</b> at the top of your browser",installS2:"Choose <b>\"Add to Home screen\"</b> or <b>\"Install app\"</b>",installS3:"Tap <b>Add / Install</b> — done!",installBtn:"Add to home screen",nameOptions:"App Name <span>Options</span>",nameOptionsSub:"Your chosen name is <b>Waqt-e-Namaz</b> — other options are below.",creditNote:"Times are astronomical calculations — a 2–3 minute difference from your masjid's jamaat is possible.",stop:"Stop",tabAuqat:"Prayers",tabQibla:"Qibla",tabTasbih:"Tasbih",tabMore:"More",menuBtn:"Menu",backLbl:"Prayers",hadithLbl:"Hadith",settingsLbl:"Settings",hadithTitle:"Daily <span>Hadith</span>",hadithSub:"A new hadith every day — with an authentic reference",
 gpsSearching:"Detecting your place with GPS…",gpsFound:"GPS location found — times and Qibla are for this place.",gpsDenied:"GPS permission not given — the selected city below is in use. Tap Use My Location to retry.",gpsUnsupported:"GPS is not supported on this device — pick your city from the list in More.",gpsStill:"Location could not be refreshed — the previous GPS place is still in use.",manualCity:"City selected from the list. Tap Use My Location for GPS.",atTime:"Time:",tomorrow:"(tomorrow)",azaanLbl:"Azaan",qiblaFromT:"Qibla from {place} is {deg}° — clockwise from North.",sehriLeft:"left for Sehri",iftarLeft:"left for Iftar",ramadanDay:"Day {d} of Ramadan",ramadanPreviewOn:"Preview is ON — Ramadan card is showing on Home.",ramadanAuto:"Ramadan is ON (Hijri month 9) — the card shows on Home automatically.",ramadanOff:"Ramadan is not active right now. Turn on the preview to see the card.",langStateEn:"Language: English",langStateUr:"Language: Urdu",alarmFired:"Azaan time is here",shareDone:"Share sheet opened — JazakAllah!",shareCopied:"Link copied — paste it anywhere you like",noCity:"No city found with this name.",target:"Target: {n} times",doneLbl:"✓ Done",calTitle:"Islamic <span>Calendar</span>",calSub:"Full Hijri month at a glance — Gregorian date under every day, important Islamic days marked with a dot.",calTodayBtn:"Back to Today",calLbl:"Islamic Calendar",calEventsTitle:"Important days this month",calNone:"No marked Islamic day in this month.",updateCurrent:"Current version",updateAvail:"A new update is available",updateBtn:"Update now",updateRefresh:"Tap Update — the page will refresh with the new version. Your settings stay safe.",updateLater:"Later",updateLatest:"You already have the latest version.",updateOffline:"Check your internet — update check failed."},
-ur:{nextPrayer:"اگلی نماز",timeLeft:"باقی وقت",ramadanMubarak:"رمضان مبارک",sehriEnds:"سحری ختم (فجر)",iftarAt:"افطار (مغرب)",useMyLoc:"◎ میری لوکیشن",gpsOn:"✓ جی پی ایس آن",tracker:"ٹریکر",duain:"دعائیں",naam99:"۹۹ نام",azkar:"اذکار",todayTimes:"آج کے اوقاتِ <span>نماز</span>",alarmNoteHome:"⏰ اذان الارم More ٹیب کی سیٹنگز سے آن کریں — الارم صرف تب بجے گا جب ایپ کھلی ہو۔",hadithOfDay:"آج کی حدیث",duaOfDay:"آج کی دعا",meaning:"ترجمہ:",duaText:"”اے میرے رب! ان دونوں (والدین) پر رحم فرما، جیسے انہوں نے بچپن میں مجھے پالا۔“",duaNote:"ہر نماز کے بعد والدین کے لیے یہ دعا ضرور پڑھیں۔",trackerTitle:"نماز <span>ٹریکر</span>",trackerSub:"روز کی ۵ نمازوں پر ٹک لگائیں — اسٹریک اور ہفتے کی پیش رفت یہیں نظر آئے گی۔ ڈیٹا اسی ڈیوائس پر محفوظ ہوتا ہے۔",todayLbl:"آج",streakLbl:"دن کی لگاتار اسٹریک — ہر روز ۵ کی ۵ نمازیں مکمل کریں",weekView:"اس ہفتے کی جھلک",qiblaTitle:"قبلہ <span>کمپس</span>",qiblaSub:"قبلہ کی سمت — کعبہ کی طرف رخ",compassOn:"فون کمپاس آن کریں",tasbihTitle:"ڈیجیٹل <span>تسبیح</span>",tasbihSub:"تسبیح — گول بٹن پر ٹیپ کر کے ذکر گنیں",thisDhikr:"اس ذکر:",tapHere:"ٹیپ کریں",nextDhikr:"اگلا ذکر ←",azkarTitle:"روزانہ <span>اذکار</span>",azkarSub:"صبح و شام کے مسنون اذکار — ہر کارڈ کے بٹن پر ٹیپ کر کے گنتی مکمل کریں",duainTitle:"مسنون <span>دعائیں</span>",duainSub:"روز مرہ کی مسنون دعائیں — عربی متن کے ساتھ اردو ترجمہ",naamTitle:"اسماء <span>الحسنیٰ</span>",naamSub:"اللہ کے ۹۹ نام — اردو معانی کے ساتھ۔ روز ایک نام ”آج کا نام“ بن کر اوپر نظر آتا ہے۔",nameOfDay:"آج کا نام",moreTitle:"سیٹنگز <span>• مزید</span>",moreSub:"زبان، اذان الارم، شہر اور حساب کی سیٹنگز — سب اسی ڈیوائس پر محفوظ ہوتی ہیں۔",language:"🌐 زبان / Language",langNote:"ایپ کی زبان چنیں — اردو میں مکمل انٹرفیس اردو رسم الخط میں آ جائے گا۔",alarmTitle:"🔔 اذان الارم",alarmNote:"ہر نماز کے لیے الارم الگ آن/آف کریں۔ وقت پر بینر آئے گا اور اصلی اذان (اذان کی ریکارڈنگ) چلے گی۔ نوٹ: اذان صرف تب چلے گی جب ایپ کھلی ہو — ایپ بند ہو تو اذان نہیں چلے گی۔",alarmTest:"▶ اذان ٹیسٹ کریں — اصلی اذان",ramadanTitle:"🌙 رمضان موڈ",ramadanPreview:"رمضان پری ویو",ramadanNote:"رمضان میں سحری/افطار کاؤنٹ ڈاؤن خود بخود ہوم پر آ جاتا ہے۔ یہ ٹوگل آن کر کے کسی بھی وقت پری ویو دیکھ سکتے ہیں۔",locationTitle:"📍 لوکیشن",useMyLocBtn:"◎ میری لوکیشن استعمال کریں (GPS)",citySearchLbl:"شہر تلاش کریں (GPS نہ ملے تو)",methodLbl:"حساب کا طریقہ",asrLbl:"عصر کا طریقہ",moreScreens:"مزید <span>اسکرینز</span>",inviteFriends:"دوستوں کو بلائیں",installTitle:"ایپ ہوم اسکرین پر لگائیں",installSub:"صرف 3 قدم — ایپ کا آئیکن ہوم اسکرین پر آ جائے گا:",installS1:"براؤزر کے اوپر <b>⋮ مینیو</b> پر ٹیپ کریں",installS2:"<b>\"Add to Home screen\"</b> یا <b>\"Install app\"</b> منتخب کریں",installS3:"<b>Add / Install</b> دبائیں — ہو گیا!",installBtn:"ہوم اسکرین پر لگائیں",nameOptions:"ایپ کے نام کے <span>آپشنز</span>",nameOptionsSub:"آپ کا چنا ہوا نام <b>وقتِ نماز</b> ہے — باقی آپشنز بھی نیچے ہیں۔",creditNote:"اوقات فلکیاتی حساب سے ہیں — اپنی مسجد کی جماعت کے وقت سے ۲–۳ منٹ کا فرق ممکن ہے۔",stop:"بند کریں",tabAuqat:"اوقات",tabQibla:"قبلہ",tabTasbih:"تسبیح",tabMore:"مزید",menuBtn:"مینو",backLbl:"اوقات",hadithLbl:"حدیث",settingsLbl:"سیٹنگز",hadithTitle:"روزانہ <span>حدیث</span>",hadithSub:"ہر روز ایک نئی حدیث — صحیح حوالے کے ساتھ",
+ur:{nextPrayer:"اگلی نماز",timeLeft:"باقی وقت",ramadanMubarak:"رمضان مبارک",sehriEnds:"سحری ختم (فجر)",iftarAt:"افطار (مغرب)",useMyLoc:"◎ میری لوکیشن",gpsOn:"✓ جی پی ایس آن",tracker:"ٹریکر",duain:"دعائیں",naam99:"۹۹ نام",azkar:"اذکار",todayTimes:"آج کے اوقاتِ <span>نماز</span>",alarmNoteHome:"⏰ اذان الارم More ٹیب کی سیٹنگز سے آن کریں — الارم صرف تب بجے گا جب ایپ کھلی ہو۔",hadithOfDay:"آج کی حدیث",duaOfDay:"آج کی دعا",meaning:"ترجمہ:",duaText:"”اے میرے رب! ان دونوں (والدین) پر رحم فرما، جیسے انہوں نے بچپن میں مجھے پالا۔“",duaNote:"ہر نماز کے بعد والدین کے لیے یہ دعا ضرور پڑھیں۔",trackerTitle:"نماز <span>ٹریکر</span>",trackerSub:"روز کی ۵ نمازوں پر ٹک لگائیں — اسٹریک اور ہفتے کی پیش رفت یہیں نظر آئے گی۔ ڈیٹا اسی ڈیوائس پر محفوظ ہوتا ہے۔",todayLbl:"آج",streakLbl:"دن کی لگاتار اسٹریک — ہر روز ۵ کی ۵ نمازیں مکمل کریں",weekView:"اس ہفتے کی جھلک",qiblaTitle:"قبلہ <span>کمپس</span>",qiblaSub:"قبلہ کی سمت — کعبہ کی طرف رخ",compassOn:"فون کمپاس آن کریں",compassOff:"✓ کمپاس آن ہے — بند کرنے کے لیے دبائیں",compassHintOn:"کمپس آن ہے — فون گھمائیں، سوئی قبلہ کی طرف رہے گی۔",compassHintOff:"کمپس بند ہے — سوئی شمال سے قبلہ کا رخ دکھا رہی ہے۔ اصل سمت کے لیے فون کمپاس آن کریں۔",compassDenied:"کمپس کی اجازت نہیں ملی۔",compassFail:"اس ڈیوائس پر کمپاس شروع نہیں ہو سکا۔",tasbihTitle:"ڈیجیٹل <span>تسبیح</span>",tasbihSub:"تسبیح — گول بٹن پر ٹیپ کر کے ذکر گنیں",thisDhikr:"اس ذکر:",tapHere:"ٹیپ کریں",nextDhikr:"اگلا ذکر ←",azkarTitle:"روزانہ <span>اذکار</span>",azkarSub:"صبح و شام کے مسنون اذکار — ہر کارڈ کے بٹن پر ٹیپ کر کے گنتی مکمل کریں",duainTitle:"مسنون <span>دعائیں</span>",duainSub:"روز مرہ کی مسنون دعائیں — عربی متن کے ساتھ اردو ترجمہ",naamTitle:"اسماء <span>الحسنیٰ</span>",naamSub:"اللہ کے ۹۹ نام — اردو معانی کے ساتھ۔ روز ایک نام ”آج کا نام“ بن کر اوپر نظر آتا ہے۔",nameOfDay:"آج کا نام",moreTitle:"سیٹنگز <span>• مزید</span>",moreSub:"زبان، اذان الارم، شہر اور حساب کی سیٹنگز — سب اسی ڈیوائس پر محفوظ ہوتی ہیں۔",language:"🌐 زبان / Language",langNote:"ایپ کی زبان چنیں — اردو میں مکمل انٹرفیس اردو رسم الخط میں آ جائے گا۔",alarmTitle:"🔔 اذان الارم",alarmNote:"ہر نماز کے لیے الارم الگ آن/آف کریں۔ وقت پر بینر آئے گا اور اصلی اذان (اذان کی ریکارڈنگ) چلے گی۔ نوٹ: اذان صرف تب چلے گی جب ایپ کھلی ہو — ایپ بند ہو تو اذان نہیں چلے گی۔",alarmTest:"▶ اذان ٹیسٹ کریں — اصلی اذان",ramadanTitle:"🌙 رمضان موڈ",ramadanPreview:"رمضان پری ویو",ramadanNote:"رمضان میں سحری/افطار کاؤنٹ ڈاؤن خود بخود ہوم پر آ جاتا ہے۔ یہ ٹوگل آن کر کے کسی بھی وقت پری ویو دیکھ سکتے ہیں۔",locationTitle:"📍 لوکیشن",useMyLocBtn:"◎ میری لوکیشن استعمال کریں (GPS)",citySearchLbl:"شہر تلاش کریں (GPS نہ ملے تو)",methodLbl:"حساب کا طریقہ",asrLbl:"عصر کا طریقہ",moreScreens:"مزید <span>اسکرینز</span>",inviteFriends:"دوستوں کو بلائیں",installTitle:"ایپ ہوم اسکرین پر لگائیں",installSub:"صرف 3 قدم — ایپ کا آئیکن ہوم اسکرین پر آ جائے گا:",installS1:"براؤزر کے اوپر <b>⋮ مینیو</b> پر ٹیپ کریں",installS2:"<b>\"Add to Home screen\"</b> یا <b>\"Install app\"</b> منتخب کریں",installS3:"<b>Add / Install</b> دبائیں — ہو گیا!",installBtn:"ہوم اسکرین پر لگائیں",nameOptions:"ایپ کے نام کے <span>آپشنز</span>",nameOptionsSub:"آپ کا چنا ہوا نام <b>وقتِ نماز</b> ہے — باقی آپشنز بھی نیچے ہیں۔",creditNote:"اوقات فلکیاتی حساب سے ہیں — اپنی مسجد کی جماعت کے وقت سے ۲–۳ منٹ کا فرق ممکن ہے۔",stop:"بند کریں",tabAuqat:"اوقات",tabQibla:"قبلہ",tabTasbih:"تسبیح",tabMore:"مزید",menuBtn:"مینو",backLbl:"اوقات",hadithLbl:"حدیث",settingsLbl:"سیٹنگز",hadithTitle:"روزانہ <span>حدیث</span>",hadithSub:"ہر روز ایک نئی حدیث — صحیح حوالے کے ساتھ",
 gpsSearching:"جی پی ایس سے آپ کی جگہ تلاش کی جا رہی ہے…",gpsFound:"جی پی ایس لوکیشن مل گئی — اوقات اور قبلہ اسی جگہ کے حساب سے ہیں۔",gpsDenied:"جی پی ایس کی اجازت نہیں ملی — نیچے منتخب شہر چل رہا ہے۔ دوبارہ کوشش کے لیے ”میری لوکیشن“ دبائیں۔",gpsUnsupported:"اس ڈیوائس پر جی پی ایس سپورٹ نہیں — مور ٹیب کی لسٹ سے شہر چنیں۔",gpsStill:"لوکیشن دوبارہ نہیں مل سکی — پچھلی جی پی ایس جگہ ہی چل رہی ہے۔",manualCity:"لسٹ سے منتخب شہر چل رہا ہے۔ جی پی ایس کے لیے ”میری لوکیشن“ دبائیں۔",atTime:"وقت:",tomorrow:"(کل)",azaanLbl:"اذان",qiblaFromT:"{place} سے قبلہ {deg}° ہے — شمال سے گھڑی کی سمت۔",sehriLeft:"سحری میں باقی",iftarLeft:"افطار میں باقی",ramadanDay:"رمضان کا {d} واں دن",ramadanPreviewOn:"پری ویو آن ہے — رمضان کارڈ ہوم پر نظر آ رہا ہے۔",ramadanAuto:"رمضان جاری ہے (ہجری مہینہ ۹) — کارڈ خود بخود ہوم پر نظر آتا ہے۔",ramadanOff:"اس وقت رمضان نہیں ہے۔ کارڈ دیکھنے کے لیے پری ویو آن کریں۔",langStateEn:"Language: English",langStateUr:"زبان: اردو",alarmFired:"اذان کا وقت ہو گیا",shareDone:"شیئر شیٹ کھل گئی — جزاک اللہ!",shareCopied:"لنک کاپی ہو گیا ہے — جہاں چاہیں پیسٹ کر دیں",noCity:"اس نام کا کوئی شہر نہیں ملا۔",target:"ہدف: {n} مرتبہ",doneLbl:"✓ مکمل",calTitle:"اسلامی <span>کیلنڈر</span>",calSub:"مکمل ہجری مہینہ ایک نظر میں — ہر دن کے نیچے عیسوی تاریخ، اہم اسلامی دن نقطے سے نشان زد۔",calTodayBtn:"آج پر واپس",calLbl:"اسلامی کیلنڈر",calEventsTitle:"اس مہینے کے اہم دن",calNone:"اس مہینے میں کوئی نشان زد اسلامی دن نہیں۔",updateCurrent:"موجودہ ورژن",updateAvail:"نئی اپڈیٹ آ گئی ہے",updateBtn:"اپڈیٹ کریں",updateRefresh:"اپڈیٹ دبائیں — صفحہ ریفریش ہو کر نیا ورژن آ جائے گا۔ آپ کی سیٹنگز محفوظ رہیں گی۔",updateLater:"بعد میں",updateLatest:"آپ کے پاس تازہ ترین ورژن ہے۔",updateOffline:"انٹرنیٹ چیک کریں — اپڈیٹ چیک نہیں ہو سکی۔"}
 };
 var lang=store.get('lang','en');
@@ -1015,6 +1018,7 @@ function applyLang(){
   document.getElementById('langToggle').checked=(lang==='ur');
   document.getElementById('langState').textContent=lang==='ur'?t('langStateUr'):t('langStateEn');
   if(typeof CURRENT_VERSION_NAME!=='undefined'&&CURRENT_VERSION_NAME)syncUpdateCurrent();
+  if(typeof syncCompassText==='function')syncCompassText();
 }
 
 // ================= Hijri date (tabular Islamic calendar — always "d Month YYYY AH") =================
@@ -1767,7 +1771,7 @@ function render(){
   });
 
   var qb=qiblaBearing(state.lat,state.lng);state.qibla=qb;
-  document.getElementById('needle').style.transform='rotate('+qb+'deg)';
+  applyCompass();
   document.getElementById('qiblaDeg').textContent=qb.toFixed(1)+'°';
   document.getElementById('qiblaFrom').textContent=t('qiblaFromT').replace('{place}',state.locName).replace('{deg}',qb.toFixed(0));
 
@@ -2146,21 +2150,67 @@ document.getElementById('langToggle').addEventListener('change',function(e){
   var sheetSearch=document.getElementById('sheetCitySearch');
   if(sheetSearch){renderSheetCityList(sheetSearch.value);sheetSearch.placeholder=lang==='ur'?'شہر کا نام لکھیں…':'Type a city name… e.g. Mianwali'}
 });
+// ================= Qibla compass (v2.8.5 fix) =================
+// Kaaba marker dial par qibla bearing ki jagah par hai; needle hamesha
+// marker ki taraf. Compass ON ho to poora dial (N/E/S/W + Kaaba) device
+// heading ke ulta ghoomta hai, is liye needle asal qibla direction mein
+// rehti hai. OFF ho to static bearing (needle = qibla deg from North).
+var compassOn=false, compassHeading=null, compassSawAbsolute=false, compassSmooth=null;
+function applyCompass(){
+  var qb=state.qibla||0;
+  var mark=document.getElementById('kaabaMark');
+  var hd=(compassOn&&compassHeading!=null)?compassHeading:0;
+  if(mark)mark.style.transform='translate(-50%,-50%) rotate('+qb+'deg) translateY(-84px) rotate('+(hd-qb)+'deg)';
+  var rel=(compassOn&&compassHeading!=null)?(qb-compassHeading):qb;
+  var rotor=document.getElementById('dialRotor');
+  if(rotor)rotor.style.transform='rotate('+((compassOn&&compassHeading!=null)?-compassHeading:0)+'deg)';
+  var needle=document.getElementById('needle');
+  if(needle)needle.style.transform='rotate('+rel+'deg)';
+}
+function syncCompassText(){
+  var btn=document.getElementById('orientBtn'),note=document.getElementById('orientNote');
+  if(!btn||!note)return;
+  btn.textContent=compassOn?t('compassOff'):t('compassOn');
+  if(!note.dataset.err)note.textContent=compassOn?t('compassHintOn'):t('compassHintOff');
+}
+function compassHandler(ev){
+  var heading=null,isAbs=false;
+  if(ev.webkitCompassHeading!=null){heading=ev.webkitCompassHeading;isAbs=true}
+  else if(ev.alpha!=null){heading=360-ev.alpha;isAbs=(ev.absolute===true||ev.type==='deviceorientationabsolute')}
+  if(heading==null||isNaN(heading))return;
+  if(isAbs)compassSawAbsolute=true;
+  else if(compassSawAbsolute)return; // relative alpha absolute ko override na kare
+  heading=((heading%360)+360)%360;
+  if(compassSmooth==null)compassSmooth=heading;
+  else{var d=((heading-compassSmooth+540)%360)-180;compassSmooth=((compassSmooth+d*0.25)%360+360)%360}
+  compassHeading=compassSmooth;
+  applyCompass();
+}
+function stopCompass(){
+  compassOn=false;compassHeading=null;compassSmooth=null;compassSawAbsolute=false;
+  window.removeEventListener('deviceorientationabsolute',compassHandler,true);
+  window.removeEventListener('deviceorientation',compassHandler,true);
+  applyCompass();syncCompassText();
+}
 document.getElementById('orientBtn').addEventListener('click',function(){
-  showLoading('compass');
   var note=document.getElementById('orientNote');
-  function handler(ev){
-    var heading=null;
-    if(ev.webkitCompassHeading!=null)heading=ev.webkitCompassHeading;
-    else if(ev.alpha!=null)heading=360-ev.alpha;
-    if(heading==null)return;
-    document.getElementById('needle').style.transform='rotate('+(state.qibla-heading)+'deg)';
+  if(compassOn){stopCompass();return}
+  delete note.dataset.err;
+  function start(){
+    compassOn=true;
+    window.addEventListener('deviceorientationabsolute',compassHandler,true);
+    window.addEventListener('deviceorientation',compassHandler,true);
+    applyCompass();syncCompassText();
   }
-  function start(){hideLoading('compass');window.addEventListener('deviceorientationabsolute',handler,true);window.addEventListener('deviceorientation',handler,true);note.textContent=lang==='ur'?'کمپس آن ہے — فون گھمائیں، سوئی قبلہ کی طرف رہے گی۔':'Compass is on — rotate the phone, the needle will keep pointing to the Qibla.'}
   if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
-    DeviceOrientationEvent.requestPermission().then(function(r){if(r==='granted')start();else{hideLoading('compass');note.textContent='Compass permission not given.'}}).catch(function(){hideLoading('compass');note.textContent='Compass could not start.'});
-  }else start();
+    DeviceOrientationEvent.requestPermission().then(function(r){
+      if(r==='granted')start();
+      else{note.dataset.err='1';note.textContent=t('compassDenied')}
+    }).catch(function(){note.dataset.err='1';note.textContent=t('compassFail')});
+  }else if(typeof DeviceOrientationEvent!=='undefined')start();
+  else{note.dataset.err='1';note.textContent=t('compassFail')}
 });
+syncCompassText();applyCompass();
 
 // ================= Invite Friends (v2.8.3) =================
 // Shah g (20 Dec 2026): WhatsApp share ki jagah Invite Friends — share
@@ -2339,8 +2389,8 @@ document.getElementById('calToday').addEventListener('click',function(){calView=
 // aata hai — khamosh fail nahi.
 // NOTE (future builds): har nayi release par CURRENT_VERSION_CODE barhayein
 // aur Drive wali JSON mein bhi naya versionCode/versionName/apkFileId dalein.
-var CURRENT_VERSION_CODE=23;
-var CURRENT_VERSION_NAME='2.8.4';
+var CURRENT_VERSION_CODE=24;
+var CURRENT_VERSION_NAME='2.8.5';
 var UPDATE_JSON_URL='https://drive.google.com/uc?export=download&id=1ENk5q7LM1spONTOVjLxJloeDZfkjgnK6';
 var pendingUpdate=null;
 function setUpdateNote(txt){var n=document.getElementById('updateNote');if(n)n.textContent=txt}
