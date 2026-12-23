@@ -1,6 +1,6 @@
 /* Ulama Jobs & Rishte web version service worker.
    Network-first: hamesha taza version mile, internet na ho to cache se khul jaye. */
-const CACHE = 'ulama-jobs-rishte-web-v13';
+const CACHE = 'ulama-jobs-rishte-web-v14';
 const CORE = ['ulama-jobs-rishte-app.html', 'ulama-jobs-rishte-icon.png', 'ulama-jobs-rishte.webmanifest'];
 
 self.addEventListener('install', (e) => {

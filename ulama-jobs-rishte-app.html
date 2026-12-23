@@ -377,8 +377,8 @@ const FIREBASE_CONFIG={
   messagingSenderId:"909818305009",
   appId:"1:909818305009:web:ce8653181e22b7af62cc50"
 };
-const APP_VERSION='1.3.6'; /* v1.3.6 (Shah g, 23 Dec 2026): tafseel ke andar likha mobile number bhi public ko nazar nahi aata (auto-mask, admin ko asal); rishta form mein apna number lazmi khana sirf admin ke liye */ /* v1.3.5 (Shah g, 23 Dec 2026): jobs mein number public nahi — rabta sirf admin se; naam ke liye ijazat tick; pasandeeda jobs (dil); Nayi job badge + kitne din pehle lagi */ /* v1.3.4 (Shah g, 22 Dec 2026): JC nahi hai — fees sirf Easypaisa 03154219476; 03442805977 sirf WhatsApp rabta */ /* v1.2.2 (Shah g, 20 Dec 2026): har tab ke neeche saaf version footer line (APP_VERSION se); Invite Friends + update sheet barqarar */
-const APP_VERSION_CODE=17;
+const APP_VERSION='1.3.7'; /* v1.3.7 (23 Dec 2026): tamam public free-text fields public doc mein bhi masked, asal sirf private doc mein (audit kamzori band) */ /* v1.3.6 (Shah g, 23 Dec 2026): tafseel ke andar likha mobile number bhi public ko nazar nahi aata (auto-mask, admin ko asal); rishta form mein apna number lazmi khana sirf admin ke liye */ /* v1.3.5 (Shah g, 23 Dec 2026): jobs mein number public nahi — rabta sirf admin se; naam ke liye ijazat tick; pasandeeda jobs (dil); Nayi job badge + kitne din pehle lagi */ /* v1.3.4 (Shah g, 22 Dec 2026): JC nahi hai — fees sirf Easypaisa 03154219476; 03442805977 sirf WhatsApp rabta */ /* v1.2.2 (Shah g, 20 Dec 2026): har tab ke neeche saaf version footer line (APP_VERSION se); Invite Friends + update sheet barqarar */
+const APP_VERSION_CODE=18;
 const UPDATE_JSON_URL='https://drive.google.com/uc?export=download&id=1sC0Gt8-xlrMUTEpDCW_SMX3PKBfMCFz0';
 const UPDATE_JSON_URLS=['https://hamzaapps.github.io/ulama-version.json',UPDATE_JSON_URL]; /* v1.3.2: GitHub mirror pehle, Drive fallback — ek fail ho to doosra */
 const ADMIN_WHATSAPP='923442805977';
@@ -414,14 +414,23 @@ function maskNums(t,force){
   return t.replace(mob,rep).replace(land,rep);
 }
 function escM(t){return esc(maskNums(t))}
+/* v1.3.7: public doc mein TAMAM free-text fields masked likhein — koi kisi bhi khane
+   (orgName, areaDetail, profession, home...) mein number likh de to Firestore seedha
+   query karke bhi number nahi milega. Asal text sirf private doc mein; owner edit form
+   aur admin load par private se asal wapas milta hai. */
+const JOB_TEXT_FIELDS=['role','orgName','orgType','city','areaDetail','reqTaleem','reqTajurba','maslak','detail','contactName'];
+const PROFILE_TEXT_FIELDS=['name','height','city','maslak','taleem','profession','marital','fatherProf','siblings','home','about','req'];
+function maskTextFields(o,fields){const r=Object.assign({},o);fields.forEach(f=>{if(typeof r[f]==='string')r[f]=maskNums(r[f],true)});return r}
+function privText(o,fields){const r={};fields.forEach(f=>{r[f]=o[f]||''});return r}
+function mergePrivText(o,v,fields){if(!v)return;fields.forEach(f=>{if(v[f]!=null)o[f]=v[f]})}
 
 const CITIES=['Chashma Colony','Chashma Barrage','Kundian','Piplan','Mianwali','Isa Khel','Kamarmushani','Lahore','Karachi','Islamabad','Rawalpindi','Faisalabad','Multan','Peshawar','Quetta','Gujranwala','Sialkot','Sargodha','Bahawalpur','Hyderabad','Abbottabad','Other'];
 const CITY_UR={'Chashma Colony':'چشمہ کالونی','Chashma Barrage':'چشمہ بیراج','Kundian':'کندیاں','Piplan':'پپلاں','Mianwali':'میانوالی','Isa Khel':'عیسیٰ خیل','Kamarmushani':'کمرمشانی','Lahore':'لاہور','Karachi':'کراچی','Islamabad':'اسلام آباد','Rawalpindi':'راولپنڈی','Faisalabad':'فیصل آباد','Multan':'ملتان','Peshawar':'پشاور','Quetta':'کوئٹہ','Gujranwala':'گوجرانوالہ','Sialkot':'سیالکوٹ','Sargodha':'سرگودھا','Bahawalpur':'بہاولپور','Hyderabad':'حیدرآباد','Abbottabad':'ایبٹ آباد','Other':'دیگر'};
-function cityLabel(c){if(!c)return '';if(lang==='ur')return CITY_UR[c]||c;if(c==='Other')return lang==='en'?'Other':'Deegar';return c}
+function cityLabel(c){if(!c)return '';if(lang==='ur')return CITY_UR[c]||maskNums(c);if(c==='Other')return lang==='en'?'Other':'Deegar';return maskNums(c)}
 function cityFromLabel(v){const f=CITIES.find(c=>cityLabel(c)===v);return f||v}
 function cityList(){return (S.settings.cities&&S.settings.cities.length)?S.settings.cities:CITIES}
 const ROLES=['Imam','Qari','Muazzin','Mudarris','Khatib','Nazim-e-Taleemat','Khateeb-o-Imam'];
-function roleLabel(r){const m={'Imam':['Imam','Imam','امام'],'Qari':['Qari','Qari (reciter)','قاری'],'Muazzin':['Muazzin','Muazzin','مؤذن'],'Mudarris':['Mudarris','Mudarris (teacher)','مدرس'],'Khatib':['Khatib','Khatib','خطیب'],'Nazim-e-Taleemat':['Nazim-e-Taleemat','Education supervisor','ناظمِ تعلیمات'],'Khateeb-o-Imam':['Khateeb-o-Imam','Khatib & Imam','خطیب و امام']};const x=m[r];return x?L(x[0],x[1],x[2]):r}
+function roleLabel(r){const m={'Imam':['Imam','Imam','امام'],'Qari':['Qari','Qari (reciter)','قاری'],'Muazzin':['Muazzin','Muazzin','مؤذن'],'Mudarris':['Mudarris','Mudarris (teacher)','مدرس'],'Khatib':['Khatib','Khatib','خطیب'],'Nazim-e-Taleemat':['Nazim-e-Taleemat','Education supervisor','ناظمِ تعلیمات'],'Khateeb-o-Imam':['Khateeb-o-Imam','Khatib & Imam','خطیب و امام']};const x=m[r];return x?L(x[0],x[1],x[2]):maskNums(r)}
 const TALEEM=['Hafiz-e-Quran','Dars-e-Nizami (Alim)','Dars-e-Nizami (Alima)','Tajweed-o-Qiraat course','Matric','Intermediate (FA/FSc)','BA / BSc','MA / MSc','MS / MPhil','Other'];
 const MASLAK=['Barelvi','Deobandi','Ahl-e-Hadith','Shia','Other'];
 const MARITAL_M=['Kunwara','Talaq-yafta','Bewah (widower)'];
@@ -453,8 +462,8 @@ async function initFirebase(){
   }catch(e){fbReady=false;document.getElementById('modepill').textContent='Demo'}
 }
 async function fbLoadSettings(){try{const d=await fb.db.collection('settings').doc('main').get();if(d.exists){const v=d.data();if(v.profileFee)S.settings.profileFee=v.profileFee;if(v.numayanFee)S.settings.numayanFee=v.numayanFee;if(v.numayanDays)S.settings.numayanDays=v.numayanDays;if(v.jobDays)S.settings.jobDays=v.jobDays;if(v.cities&&v.cities.length)S.settings.cities=v.cities}}catch(e){}}
-function pubProfile(p){return{id:p.id,accountId:p.accountId,profileNo:p.profileNo,gender:p.gender,name:p.gender==='m'?p.name:'',age:p.age,height:p.height,city:p.city,maslak:p.maslak,taleem:p.taleem,hifz:!!p.hifz,profession:p.profession,marital:p.marital,fatherProf:p.fatherProf,siblings:p.siblings,home:p.home,about:maskNums(p.about,true),req:maskNums(p.req,true),photo:p.gender==='m'?(p.photo||''):'',photoApproved:!!p.photoApproved,status:p.status,badges:p.badges||{sanad:false,wali:false,verified:false},numayan:!!p.numayan,created:p.created}}
-function pubJob(j){return{id:j.id,accountId:j.accountId,role:j.role,orgName:j.orgName,orgType:j.orgType,city:j.city,areaDetail:j.areaDetail,salMin:j.salMin,salMax:j.salMax,rehaish:!!j.rehaish,khana:!!j.khana,reqHifz:!!j.reqHifz,reqTajweed:!!j.reqTajweed,reqTaleem:j.reqTaleem,reqTajurba:j.reqTajurba,maslak:j.maslak,detail:maskNums(j.detail,true),lastDate:j.lastDate,contactName:j.nameConsent?(j.contactName||''):'',contactMobile:'',nameConsent:!!j.nameConsent,status:j.status,numayanUntil:j.numayanUntil||0,badges:j.badges||{masjid:false},created:j.created,expiresAt:j.expiresAt}}
+function pubProfile(p){return maskTextFields({id:p.id,accountId:p.accountId,profileNo:p.profileNo,gender:p.gender,name:p.gender==='m'?p.name:'',age:p.age,height:p.height,city:p.city,maslak:p.maslak,taleem:p.taleem,hifz:!!p.hifz,profession:p.profession,marital:p.marital,fatherProf:p.fatherProf,siblings:p.siblings,home:p.home,about:p.about,req:p.req,photo:p.gender==='m'?(p.photo||''):'',photoApproved:!!p.photoApproved,status:p.status,badges:p.badges||{sanad:false,wali:false,verified:false},numayan:!!p.numayan,created:p.created},PROFILE_TEXT_FIELDS)}
+function pubJob(j){return maskTextFields({id:j.id,accountId:j.accountId,role:j.role,orgName:j.orgName,orgType:j.orgType,city:j.city,areaDetail:j.areaDetail,salMin:j.salMin,salMax:j.salMax,rehaish:!!j.rehaish,khana:!!j.khana,reqHifz:!!j.reqHifz,reqTajweed:!!j.reqTajweed,reqTaleem:j.reqTaleem,reqTajurba:j.reqTajurba,maslak:j.maslak,detail:j.detail,lastDate:j.lastDate,contactName:j.nameConsent?(j.contactName||''):'',contactMobile:'',nameConsent:!!j.nameConsent,status:j.status,numayanUntil:j.numayanUntil||0,badges:j.badges||{masjid:false},created:j.created,expiresAt:j.expiresAt},JOB_TEXT_FIELDS)}
 async function fbLoadMe(){
   try{
     await fbLoadSettings();
@@ -465,7 +474,7 @@ async function fbLoadMe(){
     if(acc.profileId){
       const pd=await fb.db.collection('profiles').doc(acc.profileId).get();
       if(pd.exists){const p=pd.data();p.id=acc.profileId;
-        try{const pr=await fb.db.collection('privateProfiles').doc(acc.profileId).get();if(pr.exists){const pv=pr.data();p.fullName=pv.fullName||'';p.waliName=pv.waliName||'';p.waliMobile=pv.waliMobile||'';p.mobile=pv.mobile||'';if(pv.about)p.about=pv.about;if(pv.req)p.req=pv.req;p.feesSentAt=pv.feesSentAt||0}}catch(e){}
+        try{const pr=await fb.db.collection('privateProfiles').doc(acc.profileId).get();if(pr.exists){const pv=pr.data();p.fullName=pv.fullName||'';p.waliName=pv.waliName||'';p.waliMobile=pv.waliMobile||'';p.mobile=pv.mobile||'';mergePrivText(p,pv,PROFILE_TEXT_FIELDS);p.feesSentAt=pv.feesSentAt||0}}catch(e){}
         S.profiles[p.id]=p;
       }
     }
@@ -477,7 +486,7 @@ async function fbLoadMe(){
       /* v1.3.5 (Shah g): number public NAHI — privateJobs se sirf apni edit form ke liye local load, public doc par kabhi nahi likhte */
       for(const j of Object.values(S.jobs).filter(x=>x.accountId===acc.id)){
         try{const pr=await fb.db.collection('privateJobs').doc(j.id).get();
-          if(pr.exists){const v=pr.data();j.contactName=v.contactName||j.contactName||'';j.contactMobile=v.contactMobile||j.contactMobile||'';if(v.detail)j.detail=v.detail}}catch(e){}
+          if(pr.exists){const v=pr.data();j.contactName=v.contactName||j.contactName||'';j.contactMobile=v.contactMobile||j.contactMobile||'';mergePrivText(j,v,JOB_TEXT_FIELDS)}}catch(e){}
       }
       const ap=await fb.db.collection('applications').where('jobAccountId','==',acc.id).get();
       ap.forEach(d=>{const a=d.data();a.id=d.id;S.applications[a.id]=a});
@@ -502,11 +511,11 @@ async function fbAdminLoad(){
     const qs=await db.collection('profiles').get();
     S.profiles={};qs.forEach(d=>{const p=d.data();p.id=d.id;S.profiles[p.id]=p});
     const pv=await db.collection('privateProfiles').get();
-    pv.forEach(d=>{const p=S.profiles[d.id];if(p){const v=d.data();p.fullName=v.fullName||'';p.waliName=v.waliName||'';p.waliMobile=v.waliMobile||'';p.feesSentAt=v.feesSentAt||0;p.mobile=v.mobile||'';if(v.about)p.about=v.about;if(v.req)p.req=v.req}});
+    pv.forEach(d=>{const p=S.profiles[d.id];if(p){const v=d.data();p.fullName=v.fullName||'';p.waliName=v.waliName||'';p.waliMobile=v.waliMobile||'';p.feesSentAt=v.feesSentAt||0;p.mobile=v.mobile||'';mergePrivText(p,v,PROFILE_TEXT_FIELDS)}});
     const jq=await db.collection('jobs').get();
     S.jobs={};jq.forEach(d=>{const j=d.data();j.id=d.id;S.jobs[j.id]=j});
     const pj=await db.collection('privateJobs').get();
-    pj.forEach(d=>{const j=S.jobs[d.id];if(j){const v=d.data();j.contactName=v.contactName||'';j.contactMobile=v.contactMobile||'';if(v.detail)j.detail=v.detail;j.numayanFeesSentAt=v.numayanFeesSentAt||0}});
+    pj.forEach(d=>{const j=S.jobs[d.id];if(j){const v=d.data();j.contactName=v.contactName||'';j.contactMobile=v.contactMobile||'';mergePrivText(j,v,JOB_TEXT_FIELDS);j.numayanFeesSentAt=v.numayanFeesSentAt||0}});
     const ac=await db.collection('accounts').get();
     ac.forEach(d=>{const a=d.data();a.id=d.id;S.accounts[a.id]=a});
     const ap=await db.collection('applications').get();
@@ -788,11 +797,11 @@ async function submitJob(){
   if(F.editId){
     const j=S.jobs[F.editId];if(!j)return;
     Object.assign(j,data);
-    if(fbReady){try{await fb.db.collection('jobs').doc(j.id).set(pubJob(j));await fb.db.collection('privateJobs').doc(j.id).set({contactName:cname,contactMobile:cmob,detail:j.detail||'',numayanFeesSentAt:j.numayanFeesSentAt||0})}catch(e){fbErr(e);return}}
+    if(fbReady){try{await fb.db.collection('jobs').doc(j.id).set(pubJob(j));await fb.db.collection('privateJobs').doc(j.id).set(Object.assign(privText(j,JOB_TEXT_FIELDS),{contactName:cname,contactMobile:cmob,numayanFeesSentAt:j.numayanFeesSentAt||0}))}catch(e){fbErr(e);return}}
     save();closeSheet();toast(L('Nokri taza ho gayi.','Job updated.','نوکری تازہ ہو گئی۔'));render();return;
   }
   const j=Object.assign({id:uid(),accountId:m.id,status:'pending',numayanUntil:0,badges:{masjid:false},created:Date.now(),expiresAt:Date.now()+(S.settings.jobDays||30)*86400000},data);
-  if(fbReady){try{await fb.db.collection('jobs').doc(j.id).set(pubJob(j));await fb.db.collection('privateJobs').doc(j.id).set({contactName:cname,contactMobile:cmob,detail:j.detail||'',numayanFeesSentAt:0})}catch(e){fbErr(e);return}}
+  if(fbReady){try{await fb.db.collection('jobs').doc(j.id).set(pubJob(j));await fb.db.collection('privateJobs').doc(j.id).set(Object.assign(privText(j,JOB_TEXT_FIELDS),{contactName:cname,contactMobile:cmob,numayanFeesSentAt:0}))}catch(e){fbErr(e);return}}
   S.jobs[j.id]=j;save();closeSheet();
   toast(L('Nokri jama ho gayi! Admin check karke aap ko bata de ga.','Job submitted! Admin will check and let you know.','نوکری جمع ہو گئی! منتظم جانچ کر کے آپ کو بتا دے گا۔'));
   go('profile');
@@ -814,7 +823,7 @@ function openNumayanFees(id){
 async function numayanFeesSent(){
   const j=S.jobs[F.numayanJobId];if(!j)return;
   j.numayanFeesSentAt=Date.now();
-  if(fbReady){try{await fb.db.collection('privateJobs').doc(j.id).set({contactName:j.contactName||'',contactMobile:j.contactMobile||'',detail:j.detail||'',numayanFeesSentAt:j.numayanFeesSentAt})}catch(e){fbErr(e);return}}
+  if(fbReady){try{await fb.db.collection('privateJobs').doc(j.id).set(Object.assign(privText(j,JOB_TEXT_FIELDS),{contactName:j.contactName||'',contactMobile:j.contactMobile||'',numayanFeesSentAt:j.numayanFeesSentAt}))}catch(e){fbErr(e);return}}
   save();closeSheet();toast(L('Shukriya! Admin fees tasdeeq karke job Numayan kar de ga.','Thank you! Admin will feature the job after confirming the fee.','شکریہ! منتظم فیس تصدیق کر کے نوکری نمایاں کر دے گا۔'));render();
 }
 
@@ -996,7 +1005,7 @@ function fallbackCopy(n){const t=document.createElement('textarea');t.value=n;t.
 async function feesSent(){
   const p=myProfile();if(!p)return;
   p.status='fees_sent';p.feesSentAt=Date.now();
-  if(fbReady){try{await fb.db.collection('profiles').doc(p.id).update({status:'fees_sent'});await fb.db.collection('privateProfiles').doc(p.id).set({fullName:p.fullName||'',waliName:p.waliName||'',waliMobile:p.waliMobile||'',mobile:p.mobile||'',about:p.about||'',req:p.req||'',feesSentAt:p.feesSentAt})}catch(e){fbErr(e);return}}
+  if(fbReady){try{await fb.db.collection('profiles').doc(p.id).update({status:'fees_sent'});await fb.db.collection('privateProfiles').doc(p.id).set(Object.assign(privText(p,PROFILE_TEXT_FIELDS),{fullName:p.fullName||'',waliName:p.waliName||'',waliMobile:p.waliMobile||'',mobile:p.mobile||'',feesSentAt:p.feesSentAt}))}catch(e){fbErr(e);return}}
   save();toast(L('Shukriya! Admin fees tasdeeq karke profile active kar de ga.','Thank you! Admin will activate your profile after confirming the fee.','شکریہ! منتظم فیس تصدیق کر کے پروفائل فعال کر دے گا۔'));render();
 }
 
@@ -1071,7 +1080,7 @@ async function doSignup(){
       const cred=await fb.auth.createUserWithEmailAndPassword(authEmail(mob),pinPassword(pin));
       acc.id=cred.user.uid;
       await fb.db.collection('accounts').doc(acc.id).set({type:acc.type,name:acc.name,mobile:acc.mobile,orgName:acc.orgName,profileId:acc.profileId,blocked:false,created:acc.created});
-      if(prof){prof.accountId=acc.id;await fb.db.collection('profiles').doc(prof.id).set(pubProfile(prof));await fb.db.collection('privateProfiles').doc(prof.id).set({fullName:prof.fullName,waliName:prof.waliName,waliMobile:prof.waliMobile,mobile:prof.mobile,about:prof.about||'',req:prof.req||'',feesSentAt:0})}
+      if(prof){prof.accountId=acc.id;await fb.db.collection('profiles').doc(prof.id).set(pubProfile(prof));await fb.db.collection('privateProfiles').doc(prof.id).set(Object.assign(privText(prof,PROFILE_TEXT_FIELDS),{fullName:prof.fullName,waliName:prof.waliName,waliMobile:prof.waliMobile,mobile:prof.mobile,feesSentAt:0}))}
     }catch(e){toast(L('Account nahi ban saka. Number pehle se istemal mein ho sakta hai.','Could not create account. The number may already be in use.','اکاؤنٹ نہیں بن سکا۔ نمبر پہلے سے استعمال میں ہو سکتا ہے۔'));return}
   }
   S.accounts[acc.id]=acc;if(prof)S.profiles[prof.id]=prof;
@@ -1149,7 +1158,7 @@ async function saveMyProfile(){
   p.age=age;p.height=F.height||'';p.city=F.city;p.taleem=F.taleem;p.hifz=!!F.hifz;p.profession=g('pf-prof');p.marital=F.marital||'';p.maslak=F.maslak||'';p.fatherProf=g('pf-fp');p.siblings=g('pf-sib');p.home=g('pf-home');p.about=g('pf-about');p.req=g('pf-req');
   if(p.gender==='f'){p.waliName=g('pf-wali');p.waliMobile=normMobile(g('pf-walimob'));p.photo='';p.photoApproved=false}if(p.gender==='m')p.mobile=normMobile(g('pf-mobile'));
   else if(F.photo!==p.photo){p.photo=F.photo||'';p.photoApproved=false}
-  if(fbReady){try{await fb.db.collection('profiles').doc(p.id).set(pubProfile(p));await fb.db.collection('privateProfiles').doc(p.id).set({fullName:p.fullName||p.name||'',waliName:p.waliName||'',waliMobile:p.waliMobile||'',mobile:p.mobile||'',about:p.about||'',req:p.req||'',feesSentAt:p.feesSentAt||0})}catch(e){fbErr(e);return}}
+  if(fbReady){try{await fb.db.collection('profiles').doc(p.id).set(pubProfile(p));await fb.db.collection('privateProfiles').doc(p.id).set(Object.assign(privText(p,PROFILE_TEXT_FIELDS),{fullName:p.fullName||p.name||'',waliName:p.waliName||'',waliMobile:p.waliMobile||'',mobile:p.mobile||'',feesSentAt:p.feesSentAt||0}))}catch(e){fbErr(e);return}}
   save();closeSheet();toast(L('Profile mehfooz ho gayi.','Profile saved.','پروفائل محفوظ ہو گئی۔'));render();
 }
 
@@ -1219,10 +1228,10 @@ function adminJobsHTML(){
     return h;
   }).join('');
 }
-async function adminJobApprove(id){const j=S.jobs[id];if(!j)return;j.status='active';j.expiresAt=Date.now()+(S.settings.jobDays||30)*86400000;if(fbReady){try{await fb.adminDb.collection('jobs').doc(id).update({status:'active',expiresAt:j.expiresAt,contactName:j.nameConsent?(j.contactName||''):'',contactMobile:'',nameConsent:!!j.nameConsent})}catch(e){fbErr(e);return}}save();toast(L('Job manzoor ho gayi.','Job approved.','نوکری منظور ہو گئی۔'));openAdmin()}
+async function adminJobApprove(id){const j=S.jobs[id];if(!j)return;j.status='active';j.expiresAt=Date.now()+(S.settings.jobDays||30)*86400000;if(fbReady){try{await fb.adminDb.collection('jobs').doc(id).update({status:'active',expiresAt:j.expiresAt,contactName:j.nameConsent?maskNums(j.contactName||'',true):'',contactMobile:'',nameConsent:!!j.nameConsent})}catch(e){fbErr(e);return}}save();toast(L('Job manzoor ho gayi.','Job approved.','نوکری منظور ہو گئی۔'));openAdmin()}
 async function adminJobReject(id){const j=S.jobs[id];if(!j)return;j.status='rejected';if(fbReady){try{await fb.adminDb.collection('jobs').doc(id).update({status:'rejected'})}catch(e){fbErr(e);return}}save();toast(L('Job mustarad kar di gayi.','Job rejected.','نوکری مسترد کر دی گئی۔'));openAdmin()}
 async function adminJobBadge(id){const j=S.jobs[id];if(!j)return;j.badges=j.badges||{masjid:false};j.badges.masjid=!j.badges.masjid;if(fbReady){try{await fb.adminDb.collection('jobs').doc(id).update({badges:j.badges})}catch(e){fbErr(e);return}}save();openAdmin()}
-async function adminJobNumayan(id){const j=S.jobs[id];if(!j)return;j.numayanUntil=Date.now()+(S.settings.numayanDays||7)*86400000;j.numayanFeesSentAt=0;if(fbReady){try{await fb.adminDb.collection('jobs').doc(id).update({numayanUntil:j.numayanUntil});await fb.adminDb.collection('privateJobs').doc(id).set({contactName:j.contactName||'',contactMobile:j.contactMobile||'',detail:j.detail||'',numayanFeesSentAt:0})}catch(e){fbErr(e);return}}save();toast(L('Job Numayan ho gayi.','Job featured.','نوکری نمایاں ہو گئی۔'));openAdmin()}
+async function adminJobNumayan(id){const j=S.jobs[id];if(!j)return;j.numayanUntil=Date.now()+(S.settings.numayanDays||7)*86400000;j.numayanFeesSentAt=0;if(fbReady){try{await fb.adminDb.collection('jobs').doc(id).update({numayanUntil:j.numayanUntil});await fb.adminDb.collection('privateJobs').doc(id).set(Object.assign(privText(j,JOB_TEXT_FIELDS),{contactName:j.contactName||'',contactMobile:j.contactMobile||'',numayanFeesSentAt:0}))}catch(e){fbErr(e);return}}save();toast(L('Job Numayan ho gayi.','Job featured.','نوکری نمایاں ہو گئی۔'));openAdmin()}
 function adminProfilesHTML(){
   const pros=Object.values(S.profiles).sort((a,b)=>b.created-a.created);
   if(!pros.length)return '<div class="cards">'+emptyBox(ICN.rings,L('Abhi koi profile nahi aayi.','No profiles yet.','ابھی کوئی پروفائل نہیں آئی۔'))+'</div>';
