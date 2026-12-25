@@ -1,1 +1,47 @@
-{"background_color": "#F4F6FB", "description": "Chashma (Mianwali) ki local khareed-o-farokht app — ads lagayein, karigar dhundhein, aelaanat aur nokriyan dekhein.", "display": "standalone", "icons": [{"purpose": "any", "sizes": "1600x1600", "src": "chashma-icon-neela.png", "type": "image/png"}], "lang": "ur", "name": "Chashma Bazaar — چشمہ بازار", "orientation": "portrait", "scope": "chashma-bazaar-app.html", "short_name": "Chashma Bazaar", "start_url": "chashma-bazaar-app.html", "theme_color": "#1D4ED8", "id": "/hamza-apps/chashma-bazaar-app.html"}
+{
+ "name": "Chashma Bazaar — چشمہ بازار",
+ "short_name": "Chashma Bazaar",
+ "description": "Chashma (Mianwali) ki local khareed-o-farokht app — ads lagayein, karigar dhundhein, aelaanat aur nokriyan dekhein.",
+ "lang": "ur",
+ "dir": "ltr",
+ "id": "/hamza-apps/chashma-bazaar-app.html",
+ "start_url": "chashma-bazaar-app.html",
+ "scope": "chashma-bazaar-app.html",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#F4F6FB",
+ "theme_color": "#1D4ED8",
+ "categories": [
+  "shopping",
+  "business"
+ ],
+ "icons": [
+  {
+   "src": "chashma-icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "chashma-icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "chashma-icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "screenshots": [
+  {
+   "src": "chashma-screenshot-390.png",
+   "sizes": "390x844",
+   "type": "image/png",
+   "form_factor": "narrow",
+   "label": "Chashma Bazaar home"
+  }
+ ]
+}
