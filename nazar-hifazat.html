@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Pure Guard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#e9f2ee;--surface:#fff;--surface2:#f2f7f4;--ink:#0f241e;--muted:#5b7067;--line:#d8e6de;--brand:#0b5d4e;--brand2:#0e7a64;--gold:#b98f2e;--gold-soft:#f6ecd2;--ok:#0b6e4f;--ok-bg:#dff2e7;--danger:#b3261e;--danger-bg:#fdecea;--hero1:#06332a;--hero2:#0b5d4e;--shadow:0 12px 32px rgba(6,51,42,.12);--r:18px}
+@media(prefers-color-scheme:dark){:root{--bg:#091511;--surface:#122019;--surface2:#17281f;--ink:#eaf4ef;--muted:#9db4aa;--line:#243a30;--brand:#2fbf9b;--brand2:#35d0a9;--gold:#d9b45c;--gold-soft:#2d2512;--ok:#5fd6ae;--ok-bg:#103327;--danger:#ff9d94;--danger-bg:#3a1714;--hero1:#04231c;--hero2:#0a4a3d;--shadow:0 12px 32px rgba(0,0,0,.4)}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Outfit,system-ui,sans-serif;line-height:1.55}
+html[lang=ur] body{font-family:"Noto Nastaliq Urdu",Outfit,serif;line-height:2}
+button,input,select{font:inherit}button{cursor:pointer;min-height:40px}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.app{max-width:1120px;margin:0 auto;padding:0 16px 110px}
+.topbar{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1120px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
+.logo{display:flex;align-items:center;gap:10px}.logo-mark{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,var(--hero2),var(--hero1));color:#f6ecd2;font-weight:800}
+.logo-name{font-weight:800;font-size:1.25rem;line-height:1.1}.logo-sub{font-size:.78rem;color:var(--muted)}
+.spacer{flex:1}.lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
+.lang button{border:0;background:transparent;color:var(--muted);padding:8px 16px;font-weight:700}.lang button.active{background:var(--brand);color:#fff}
+@media(prefers-color-scheme:dark){.lang button.active{color:#06231c}}
+.pill{display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;font-weight:700;font-size:.88rem;background:var(--ok-bg);color:var(--ok);border:1px solid var(--line)}
+.pill .dot{width:10px;height:10px;border-radius:50%;background:currentColor}.pill.off{background:var(--danger-bg);color:var(--danger)}
+@media(max-width:640px){.pill,.logo-sub{display:none}}
+/* tabs */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--surface);border-top:1px solid var(--line);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.tabbar-in{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+.tab{border:0;background:transparent;color:var(--muted);padding:8px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.78rem;font-weight:700;min-height:58px}
+.tab svg{width:23px;height:23px}.tab.active{color:var(--brand)}
+.page{display:none;padding-top:18px}.page.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.page.active{animation:none}}
+h1{font-size:clamp(1.7rem,4.5vw,2.5rem);margin:0 0 4px;line-height:1.15}h2{font-size:1.35rem;margin:26px 0 6px}h3{margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 16px;max-width:720px}
+.hero{border-radius:26px;color:#f2fbf6;padding:30px 26px;background:radial-gradient(560px 280px at 88% -10%,rgba(185,143,46,.42),transparent 60%),linear-gradient(150deg,var(--hero1),var(--hero2));box-shadow:var(--shadow)}
+.hero h1{font-size:clamp(2.1rem,6vw,3.2rem)}.hero p{color:#d9efe4;max-width:620px;margin:6px 0 0;font-size:1.08rem}
+.hero-points{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}.hero-points span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);padding:6px 14px;border-radius:999px;font-weight:600;font-size:.9rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:820px){.grid3,.grid2{grid-template-columns:1fr}}
+.mode-card{text-align:start;width:100%;background:var(--surface);border:2px solid var(--line);border-radius:var(--r);padding:18px;color:var(--ink);box-shadow:var(--shadow);position:relative}
+.mode-card[aria-checked=true]{border-color:var(--brand2);background:linear-gradient(180deg,var(--surface),var(--surface2))}
+.mode-card p{color:var(--muted);margin:4px 0 10px}.tag{display:inline-block;background:var(--gold-soft);color:var(--gold);font-weight:700;font-size:.82rem;padding:2px 12px;border-radius:999px}
+.check{position:absolute;top:14px;inset-inline-end:14px;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:transparent}
+.mode-card[aria-checked=true] .check{background:var(--brand2);border-color:var(--brand2);color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);padding:10px 18px;font-weight:700;min-height:46px}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}.btn.gold{background:var(--gold);border-color:var(--gold);color:#2c2003}
+@media(prefers-color-scheme:dark){.btn.primary{color:#06231c}}
+.btn-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.row{display:flex;align-items:center;gap:14px;padding:14px 2px;border-bottom:1px solid var(--line)}.row:last-child{border-bottom:0}
+.app-ico{width:48px;height:48px;flex:0 0 auto;border-radius:14px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:1.05rem}
+.row-text{flex:1;min-width:0}.row-text h4{margin:0}.row-text p{margin:0;color:var(--muted);font-size:.9rem}
+.switch{position:relative;width:62px;height:35px;flex:0 0 auto;display:inline-block}
+.switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2}
+.switch .track{position:absolute;inset:0;border-radius:999px;background:#9db4aa;transition:.25s}
+.switch .thumb{position:absolute;top:4px;inset-inline-start:4px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:.25s}
+.switch input:checked~.track{background:var(--brand2)}.switch input:checked~.thumb{transform:translateX(27px)}
+html[dir=rtl] .switch input:checked~.thumb{transform:translateX(-27px)}
+.switch.big{width:80px;height:44px}.switch.big .thumb{width:36px;height:36px}.switch.big input:checked~.thumb{transform:translateX(36px)}
+html[dir=rtl] .switch.big input:checked~.thumb{transform:translateX(-36px)}
+.master{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:16px}.master-text{flex:1 1 240px}.master-text p{margin:0;color:var(--muted)}
+.note{margin-top:14px;background:var(--ok-bg);color:var(--ok);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-weight:600}
+input[type=text]{flex:1 1 220px;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);min-height:46px}
+select{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font-weight:600;min-height:46px}
+input[type=range]{width:100%;accent-color:var(--brand2);height:38px}
+.field{font-weight:700;display:block;margin:16px 0 6px}.field:first-child{margin-top:0}
+.dns{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--hero1);color:#eafff5;border-radius:14px;padding:13px 15px;margin-top:10px}
+.dns code{font-family:ui-monospace,Menlo,monospace;direction:ltr;flex:1 1 190px;word-break:break-all;font-size:1rem}
+.steps{counter-reset:s;list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:15px}
+.steps li{display:flex;gap:14px}.steps li::before{counter-increment:s;content:counter(s);flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:800}
+@media(prefers-color-scheme:dark){.steps li::before{color:#06231c}}
+.steps p{margin:2px 0 0;color:var(--muted)}
+/* demo phone */
+.demo-wrap{display:grid;grid-template-columns:340px 1fr;gap:22px;align-items:start}
+@media(max-width:820px){.demo-wrap{grid-template-columns:1fr;justify-items:center}}
+.phone{width:min(340px,92vw);border-radius:38px;background:#0c1a15;padding:11px;box-shadow:0 24px 50px rgba(0,0,0,.28);position:relative}
+.screen{border-radius:29px;overflow:hidden;background:#f4f6f5;color:#14201b;height:600px;display:flex;flex-direction:column;position:relative}
+.notch{width:110px;height:22px;background:#0c1a15;border-radius:0 0 14px 14px;margin:0 auto;flex:0 0 auto}
+.feed-head{display:flex;align-items:center;gap:9px;padding:10px 14px;background:#fff;border-bottom:1px solid #e3eae6}
+.feed-head .app-ico{width:34px;height:34px;border-radius:10px;font-size:.85rem}
+.feed-head b{font-size:.98rem}.feed-head small{display:block;color:#6b7d74;line-height:1.2}
+.feed{overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:14px;flex:1;scrollbar-width:thin}
+.post{background:#fff;border:1px solid #e3eae6;border-radius:16px;overflow:hidden}
+.post-top{display:flex;align-items:center;gap:9px;padding:10px 12px}.avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:.8rem}
+.post-top b{font-size:.88rem;display:block;line-height:1.25}.post-top small{color:#6b7d74}
+.scene{height:215px;position:relative;overflow:hidden}
+.scene svg{width:100%;height:100%;display:block}
+.person{transition:filter .45s ease}
+.blur-label{position:absolute;inset:auto 10px 10px auto;background:rgba(6,51,42,.88);color:#eafff5;font-size:.72rem;font-weight:700;padding:4px 10px;border-radius:999px;opacity:0;transition:.3s}
+.post.blurred .blur-label{opacity:1}
+.post-actions{display:flex;gap:16px;padding:10px 12px;color:#5b7067;font-size:.85rem;font-weight:600}
+.pg-float{position:absolute;inset-inline-end:-16px;top:42%;z-index:5;width:56px;height:56px;border-radius:50%;border:3px solid #fff;background:linear-gradient(145deg,#0e7a64,#06332a);color:#f6ecd2;font-weight:800;font-size:1rem;box-shadow:0 10px 24px rgba(0,0,0,.35);display:grid;place-items:center;transition:.3s}
+.pg-float .state{position:absolute;bottom:-9px;inset-inline:0;margin:auto;width:max-content;background:var(--danger);color:#fff;font-size:.62rem;padding:1px 8px;border-radius:999px}
+.pg-float.on{background:linear-gradient(145deg,#d9b45c,#b98f2e);color:#2c2003;transform:scale(1.08)}
+.pg-float.on .state{background:var(--ok)}
+.pg-float.hidden-btn{opacity:0;pointer-events:none;transform:translateX(18px)}
+html[dir=rtl] .pg-float.hidden-btn{transform:translateX(-18px)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:700}
+.chip.active{border-color:var(--brand2);background:var(--ok-bg);color:var(--ok)}
+.chip:disabled{opacity:.4;cursor:not-allowed}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+@media(max-width:640px){.stat-grid{grid-template-columns:1fr 1fr 1fr;gap:8px}.stat{padding:13px 8px}.stat b{font-size:1.35rem}}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:center;box-shadow:var(--shadow)}
+.stat b{font-size:1.7rem;display:block;color:var(--brand)}.stat span{color:var(--muted);font-size:.85rem;font-weight:600}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));max-width:520px;margin:auto;background:var(--hero1);color:#eafff5;border-radius:14px;padding:14px 18px;font-weight:600;text-align:center;z-index:70;opacity:0;transform:translateY(10px);pointer-events:none;transition:.3s}
+.toast.show{opacity:1;transform:none}
+.verse{margin-top:22px;border-radius:var(--r);padding:26px 22px;text-align:center;color:#f2fbf6;background:radial-gradient(500px 240px at 50% -20%,rgba(185,143,46,.42),transparent 60%),linear-gradient(160deg,var(--hero1),var(--hero2))}
+.verse .ar{font-size:clamp(1.35rem,4vw,1.9rem);line-height:2.1;margin:0}.verse p{color:#d9efe4}.verse .ref{color:var(--gold);font-weight:700}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-in">
+  <div class="logo"><span class="logo-mark">PG</span><span><span class="logo-name">Pure Guard</span><br><span class="logo-sub" data-en="Guard your gaze, guard your heart" data-ur="نظر کی حفاظت، دل کا سکون">Guard your gaze, guard your heart</span></span></div>
+  <span class="spacer"></span>
+  <span class="pill" id="statusPill"><span class="dot"></span><span id="statusText">Protection ON</span></span>
+  <div class="lang" role="group" aria-label="Language"><button type="button" id="langEn" class="active">EN</button><button type="button" id="langUr">اردو</button></div>
+</div></header>
+
+<main class="app">
+
+<!-- HOME -->
+<section class="page active" id="page-home">
+  <div class="hero">
+    <h1>Pure Guard</h1>
+    <p data-en="Block harmful websites, and blur face + body together with one small floating button while you use social media." data-ur="غلط ویب سائٹس بلاک کریں، اور سوشل میڈیا چلاتے وقت ایک چھوٹے بٹن سے چہرہ اور جسم دونوں ایک ساتھ بلر کریں۔">Block harmful websites, and blur face + body together with one small floating button while you use social media.</p>
+    <div class="hero-points">
+      <span data-en="Website blocking" data-ur="ویب سائٹ بلاکنگ">Website blocking</span>
+      <span data-en="Face + body blur — one tap" data-ur="چہرہ + جسم بلر — ایک ٹیپ">Face + body blur — one tap</span>
+      <span data-en="Small floating PG button" data-ur="چھوٹا تیرتا PG بٹن">Small floating PG button</span>
+    </div>
+  </div>
+
+  <div class="card master">
+    <div class="master-text"><h3 data-en="Pure Guard protection" data-ur="Pure Guard حفاظت">Pure Guard protection</h3>
+    <p id="masterDesc" data-en="ON — the PG button will appear when a selected social app opens." data-ur="آن ہے — منتخب سوشل ایپ کھلتے ہی PG بٹن آ جائے گا۔">ON — the PG button will appear when a selected social app opens.</p></div>
+    <label class="switch big"><input type="checkbox" id="masterSwitch" checked aria-label="Protection on/off"><span class="track"></span><span class="thumb"></span></label>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat"><b id="statApps">4</b><span data-en="Apps protected" data-ur="محفوظ ایپس">Apps protected</span></div>
+    <div class="stat"><b id="statMode">Men</b><span data-en="Current mode" data-ur="موجودہ موڈ">Current mode</span></div>
+    <div class="stat"><b id="statBlur">OFF</b><span data-en="Blur now" data-ur="ابھی بلر">Blur now</span></div>
+  </div>
+
+  <h2 data-en="Choose your mode" data-ur="اپنا موڈ منتخب کریں">Choose your mode</h2>
+  <p class="sub" data-en="One option blurs face and body together. Pick who should be blurred." data-ur="ایک ہی آپشن سے چہرہ اور جسم دونوں بلر ہوں گے۔ منتخب کریں کس کو بلر کرنا ہے۔">One option blurs face and body together. Pick who should be blurred.</p>
+  <div class="grid3" role="radiogroup" aria-label="Mode">
+    <button type="button" class="mode-card" role="radio" aria-checked="true" data-mode="men"><span class="check">✓</span><h3 data-en="For Men" data-ur="مردوں کے لیے">For Men</h3><p data-en="Women's face and body will be blurred." data-ur="خواتین کا چہرہ اور جسم بلر ہوگا۔">Women's face and body will be blurred.</p><span class="tag" data-en="Blur women" data-ur="خواتین بلر">Blur women</span></button>
+    <button type="button" class="mode-card" role="radio" aria-checked="false" data-mode="women"><span class="check">✓</span><h3 data-en="For Women" data-ur="خواتین کے لیے">For Women</h3><p data-en="Men's face and body will be blurred." data-ur="مردوں کا چہرہ اور جسم بلر ہوگا۔">Men's face and body will be blurred.</p><span class="tag" data-en="Blur men" data-ur="مرد بلر">Blur men</span></button>
+    <button type="button" class="mode-card" role="radio" aria-checked="false" data-mode="family"><span class="check">✓</span><h3 data-en="Family" data-ur="خاندانی">Family</h3><p data-en="Both men and women blurred, strict blocking. Best for children." data-ur="مرد و خواتین دونوں بلر، سخت بلاکنگ۔ بچوں کے لیے بہترین۔">Both men and women blurred, strict blocking. Best for children.</p><span class="tag" data-en="Blur both" data-ur="دونوں بلر">Blur both</span></button>
+  </div>
+  <p class="note" id="modeNote"></p>
+  <div class="btn-row">
+    <button type="button" class="btn primary" data-goto="protection" data-en="▶ Try the live demo" data-ur="▶ لائیو ڈیمو آزمائیں">▶ Try the live demo</button>
+    <button type="button" class="btn" data-goto="apps" data-en="Choose my apps" data-ur="میری ایپس منتخب کریں">Choose my apps</button>
+  </div>
+
+  <div class="verse">
+    <p class="ar" dir="rtl" lang="ar">قُل لِّلْمُؤْمِنِينَ يَغُضُّوا مِنْ أَبْصَارِهِمْ وَيَحْفَظُوا فُرُوجَهُمْ ۚ ذَٰلِكَ أَزْكَىٰ لَهُمْ</p>
+    <p data-en="“Tell the believing men to lower their gaze and guard their modesty; that is purer for them.”" data-ur="”مومن مردوں سے کہہ دیجیے کہ اپنی نگاہیں نیچی رکھیں اور اپنی شرمگاہوں کی حفاظت کریں، یہ ان کے لیے زیادہ پاکیزہ ہے۔“">“Tell the believing men to lower their gaze and guard their modesty; that is purer for them.”</p>
+    <p class="ref" data-en="Surah An-Nur — Verse 30" data-ur="سورۃ النور — آیت 30">Surah An-Nur — Verse 30</p>
+  </div>
+</section>
+
+<!-- PROTECTION / DEMO -->
+<section class="page" id="page-protection">
+  <h1 data-en="Protection demo" data-ur="حفاظت کا ڈیمو">Protection demo</h1>
+  <p class="sub" data-en="Open a selected social app below. The small PG button appears at the side — tap it ON and face + body blur together." data-ur="نیچے منتخب سوشل ایپ کھولیں۔ چھوٹا PG بٹن سائیڈ سے آئے گا — آن کرتے ہی چہرہ اور جسم دونوں بلر۔">Open a selected social app below. The small PG button appears at the side — tap it ON and face + body blur together.</p>
+  <div class="demo-wrap">
+    <div class="phone" id="phone">
+      <div class="screen">
+        <div class="notch"></div>
+        <div class="feed-head"><span class="app-ico" id="feedIco" style="background:#1877f2">f</span><span><b id="feedApp">Facebook</b><small id="feedSub">Home feed</small></span><span class="spacer"></span><span id="feedClock" style="font-weight:700;font-size:.85rem">9:41</span></div>
+        <div class="feed" id="feed"></div>
+      </div>
+      <button type="button" class="pg-float" id="pgBtn" aria-pressed="false" aria-label="Pure Guard blur on/off">PG<span class="state" id="pgState">OFF</span></button>
+    </div>
+    <div>
+      <div class="card">
+        <h3 data-en="1. Open an app (demo)" data-ur="1۔ ایپ کھولیں (ڈیمو)">1. Open an app (demo)</h3>
+        <p class="sub" style="margin-bottom:4px" data-en="Only apps turned ON in My Apps show the PG button." data-ur="صرف My Apps میں آن ایپس پر PG بٹن آئے گا۔">Only apps turned ON in My Apps show the PG button.</p>
+        <div class="chips" id="demoChips"></div>
+        <h3 data-en="2. Tap the PG button" data-ur="2۔ PG بٹن دبائیں">2. Tap the PG button</h3>
+        <p class="sub" data-en="One tap blurs face and body together — no separate options. Tap again to turn OFF." data-ur="ایک ٹیپ سے چہرہ اور جسم دونوں بلر — الگ آپشن نہیں۔ دوبارہ دبانے سے بند۔">One tap blurs face and body together — no separate options. Tap again to turn OFF.</p>
+        <p class="note" id="demoNote" style="margin-top:0"></p>
+        <div class="btn-row">
+          <button type="button" class="btn gold" id="pgToggle2" data-en="Tap PG button" data-ur="PG بٹن دبائیں">Tap PG button</button>
+          <button type="button" class="btn" data-goto="apps" data-en="Manage my apps" data-ur="میری ایپس سنبھالیں">Manage my apps</button>
+        </div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h3 data-en="How it works on a real phone" data-ur="اصل فون پر کیسے چلے گا">How it works on a real phone</h3>
+        <p class="sub" style="margin:0" data-en="In the Android app, Pure Guard watches which app is open. When a selected social app opens, the small PG button slides in from the side. One tap turns face + body blur ON for that app." data-ur="Android ایپ میں Pure Guard دیکھتا ہے کون سی ایپ کھلی ہے۔ منتخب سوشل ایپ کھلتے ہی چھوٹا PG بٹن سائیڈ سے آتا ہے۔ ایک ٹیپ سے اس ایپ میں چہرہ + جسم بلر آن۔">In the Android app, Pure Guard watches which app is open. When a selected social app opens, the small PG button slides in from the side. One tap turns face + body blur ON for that app.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WEBSITES -->
+<section class="page" id="page-websites">
+  <h1 data-en="Website blocking" data-ur="ویب سائٹ بلاکنگ">Website blocking</h1>
+  <p class="sub" data-en="One free setting blocks harmful websites in every app and browser on the phone — nothing to install." data-ur="ایک مفت سیٹنگ سے فون کی ہر ایپ اور براؤزر میں غلط ویب سائٹس بلاک — کچھ انسٹال نہیں کرنا۔">One free setting blocks harmful websites in every app and browser on the phone — nothing to install.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3 data-en="Android — Private DNS" data-ur="Android — Private DNS">Android — Private DNS</h3>
+      <ol class="steps" style="margin-top:14px">
+        <li><div><h3 data-en="Open Settings" data-ur="Settings کھولیں">Open Settings</h3><p data-en="Go to Network & internet (Samsung: Connections)." data-ur="Network & internet میں جائیں (Samsung: Connections)۔">Go to Network &amp; internet (Samsung: Connections).</p></div></li>
+        <li><div><h3 data-en="Tap Private DNS" data-ur="Private DNS دبائیں">Tap Private DNS</h3><p data-en="Choose “Private DNS provider hostname”." data-ur="”Private DNS provider hostname“ منتخب کریں۔">Choose “Private DNS provider hostname”.</p></div></li>
+        <li><div><h3 data-en="Paste this and Save" data-ur="یہ لگا کر Save کریں">Paste this and Save</h3>
+          <div class="dns"><code>family.cloudflare-dns.com</code><button type="button" class="btn gold copy-btn" data-copy="family.cloudflare-dns.com" data-en="Copy" data-ur="کاپی">Copy</button></div>
+          <p data-en="Alternative family filter:" data-ur="متبادل خاندانی فلٹر:">Alternative family filter:</p>
+          <div class="dns"><code>family.adguard-dns.com</code><button type="button" class="btn gold copy-btn" data-copy="family.adguard-dns.com" data-en="Copy" data-ur="کاپی">Copy</button></div>
+        </div></li>
+        <li><div><h3 data-en="Test it" data-ur="ٹیسٹ کریں">Test it</h3><p data-en="Open the browser — harmful sites will not load, and SafeSearch stays ON." data-ur="براؤزر کھولیں — غلط سائٹس نہیں کھلیں گی اور SafeSearch آن رہے گا۔">Open the browser — harmful sites will not load, and SafeSearch stays ON.</p></div></li>
+      </ol>
+    </div>
+    <div>
+      <div class="card">
+        <h3 data-en="Blocking options" data-ur="بلاکنگ آپشن">Blocking options</h3>
+        <div id="blockRows"></div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h3 data-en="Check a website" data-ur="ویب سائٹ چیک کریں">Check a website</h3>
+        <p class="sub" data-en="Type a site to see if the family filter blocks it." data-ur="سائٹ لکھیں، دیکھیں خاندانی فلٹر اسے روکے گا یا نہیں۔">Type a site to see if the family filter blocks it.</p>
+        <form id="checkerForm" style="display:flex;gap:10px;flex-wrap:wrap">
+          <input type="text" id="urlInput" placeholder="example.com" inputmode="url" autocomplete="off" style="direction:ltr;text-align:left">
+          <button type="submit" class="btn primary" data-en="Check" data-ur="چیک کریں">Check</button>
+        </form>
+        <p class="note" id="checkResult" style="display:none"></p>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h3 data-en="iPhone" data-ur="iPhone">iPhone</h3>
+        <p class="sub" style="margin:0" data-en="Settings → Screen Time → Content & Privacy Restrictions → Web Content → “Limit Adult Websites”." data-ur="Settings ← Screen Time ← Content & Privacy Restrictions ← Web Content ← ”Limit Adult Websites“۔">Settings → Screen Time → Content &amp; Privacy Restrictions → Web Content → “Limit Adult Websites”.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MY APPS -->
+<section class="page" id="page-apps">
+  <h1 data-en="My Apps" data-ur="میری ایپس">My Apps</h1>
+  <p class="sub" data-en="Choose your social apps. When a selected app opens, the small PG button appears at the side. No passwords are ever asked." data-ur="اپنی سوشل ایپس منتخب کریں۔ منتخب ایپ کھلتے ہی چھوٹا PG بٹن سائیڈ سے آئے گا۔ پاس ورڈ کبھی نہیں مانگا جائے گا۔">Choose your social apps. When a selected app opens, the small PG button appears at the side. No passwords are ever asked.</p>
+  <div class="card"><div id="appRows"></div></div>
+  <div class="card" style="margin-top:14px">
+    <h3 data-en="Add another app" data-ur="ایک اور ایپ شامل کریں">Add another app</h3>
+    <form id="addAppForm" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+      <input type="text" id="newAppName" data-en-ph="App name, e.g. Pinterest" data-ur-ph="ایپ کا نام، مثلاً Pinterest" placeholder="App name, e.g. Pinterest" maxlength="30">
+      <button type="submit" class="btn primary" data-en="+ Add app" data-ur="+ ایپ شامل کریں">+ Add app</button>
+    </form>
+    <p class="note" id="appsNote"></p>
+  </div>
+</section>
+
+<!-- SETTINGS -->
+<section class="page" id="page-settings">
+  <h1 data-en="Settings" data-ur="ترتیبات">Settings</h1>
+  <p class="sub" data-en="Language, mode and blur — all in one place." data-ur="زبان، موڈ اور بلر — سب ایک جگہ۔">Language, mode and blur — all in one place.</p>
+  <div class="grid2">
+    <div class="card">
+      <label class="field" for="langSelect" data-en="Language (default: English)" data-ur="زبان (پہلے سے: English)">Language (default: English)</label>
+      <select id="langSelect"><option value="en">English</option><option value="ur">اردو (Urdu)</option></select>
+      <label class="field" for="modeSelect" data-en="Mode" data-ur="موڈ">Mode</label>
+      <select id="modeSelect">
+        <option value="men" data-en="For Men — blur women" data-ur="مردوں کے لیے — خواتین بلر">For Men — blur women</option>
+        <option value="women" data-en="For Women — blur men" data-ur="خواتین کے لیے — مرد بلر">For Women — blur men</option>
+        <option value="family" data-en="Family — blur both" data-ur="خاندانی — دونوں بلر">Family — blur both</option>
+      </select>
+      <label class="field" for="styleSelect" data-en="Blur style (face + body together)" data-ur="بلر انداز (چہرہ + جسم ایک ساتھ)">Blur style (face + body together)</label>
+      <select id="styleSelect">
+        <option value="soft" data-en="Soft blur" data-ur="دھندلا بلر">Soft blur</option>
+        <option value="strong" data-en="Strong blur" data-ur="تیز بلر">Strong blur</option>
+        <option value="veil" data-en="Veil — fully covered" data-ur="پردہ — مکمل ڈھانپنا">Veil — fully covered</option>
+      </select>
+      <label class="field" for="strengthRange"><span data-en="Blur strength" data-ur="بلر کی طاقت">Blur strength</span>: <output id="strengthOut">14</output></label>
+      <input type="range" id="strengthRange" min="6" max="28" value="14">
+    </div>
+    <div class="card">
+      <h3 data-en="Floating PG button" data-ur="تیرتا PG بٹن">Floating PG button</h3>
+      <div id="floatRows"></div>
+      <div class="btn-row">
+        <button type="button" class="btn primary" data-goto="protection" data-en="Test in demo" data-ur="ڈیمو میں آزمائیں">Test in demo</button>
+        <button type="button" class="btn" id="resetBtn" data-en="Reset all settings" data-ur="تمام ترتیبات ری سیٹ">Reset all settings</button>
+      </div>
+      <p class="note" data-en="Pure Guard never asks for your social media passwords." data-ur="Pure Guard آپ کے سوشل میڈیا پاس ورڈ کبھی نہیں مانگتا۔">Pure Guard never asks for your social media passwords.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<nav class="tabbar" aria-label="Pure Guard pages"><div class="tabbar-in" id="tabbar"></div></nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var lang="en", mode="men", master=true, blurOn=false, currentApp="Facebook";
+var APPS=[
+ {name:"Facebook",icon:"f",color:"#1877f2",on:true},
+ {name:"Instagram",icon:"◎",color:"#c13584",on:true},
+ {name:"TikTok",icon:"♪",color:"#111111",on:true},
+ {name:"YouTube",icon:"▶",color:"#e62117",on:true},
+ {name:"X",icon:"𝕏",color:"#000000",on:false},
+ {name:"Snapchat",icon:"S",color:"#c9a800",on:false},
+ {name:"WhatsApp",icon:"✆",color:"#25a55f",on:false},
+ {name:"Telegram",icon:"✈",color:"#229ed9",on:false}
+];
+var BLOCKS=[
+ {id:"sites",en:"Block harmful websites",ur:"غلط ویب سائٹس بلاک",enD:"Known harmful sites will not open",urD:"معروف غلط سائٹس نہیں کھلیں گی",on:true},
+ {id:"search",en:"SafeSearch",ur:"SafeSearch",enD:"Hide explicit search results",urD:"تلاش میں غلط نتائج چھپائیں",on:true},
+ {id:"video",en:"YouTube Restricted Mode",ur:"YouTube محدود موڈ",enD:"Hide mature videos and comments",urD:"نامناسب ویڈیوز چھپائیں",on:true}
+];
+var FLOATS=[
+ {id:"autoShow",en:"Show PG button automatically",ur:"PG بٹن خود دکھائیں",enD:"Appears when a selected app opens",urD:"منتخب ایپ کھلتے ہی آئے گا",on:true},
+ {id:"remember",en:"Remember blur per app",ur:"ہر ایپ کا بلر یاد رکھیں",enD:"Blur stays ON next time that app opens",urD:"اگلی بار بھی بلر آن رہے گا",on:false}
+];
+var TABS=[
+ {id:"home",en:"Home",ur:"ہوم",svg:'<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>'},
+ {id:"protection",en:"Protection",ur:"حفاظت",svg:'<path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M8.5 12.2l2.4 2.4 4.6-4.9"/>'},
+ {id:"websites",en:"Websites",ur:"ویب سائٹس",svg:'<circle cx="12" cy="12" r="9"/><path d="M3.5 12h17M12 3c2.4 2.5 3.6 5.6 3.6 9s-1.2 6.5-3.6 9c-2.4-2.5-3.6-5.6-3.6-9S9.6 5.5 12 3z"/>'},
+ {id:"apps",en:"My Apps",ur:"میری ایپس",svg:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'},
+ {id:"settings",en:"Settings",ur:"ترتیبات",svg:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/>'}
+];
+var STR={
+ en:{on:"Protection ON",off:"Protection OFF",modeMen:"For Men mode: women's face + body will blur with one tap.",modeWomen:"For Women mode: men's face + body will blur with one tap.",modeFamily:"Family mode: both men and women will blur, with strict blocking.",copied:"Copied: ",blurOnMsg:"Blur ON — face + body blurred together.",blurOffMsg:"Blur OFF.",noBtn:"This app is OFF in My Apps, so no PG button appears. Turn it ON in My Apps.",btnReady:"PG button is showing at the side of the phone. Tap it to turn blur ON.",masterOffMsg:"Protection is OFF — the PG button will not appear.",appsNote:function(n){return n+" app(s) protected. The PG button appears when any of them opens."},added:"App added and protected.",blocked:"⛔ Blocked by family filter — this site will not open.",allowed:"✅ Allowed — this site opens normally.",caution:"⚠️ Caution — social/media site. Keep the PG blur ON while using it.",reset:"Settings reset. English, For Men mode."},
+ ur:{on:"حفاظت آن",off:"حفاظت بند",modeMen:"مردوں کا موڈ: ایک ٹیپ سے خواتین کا چہرہ + جسم بلر۔",modeWomen:"خواتین کا موڈ: ایک ٹیپ سے مردوں کا چہرہ + جسم بلر۔",modeFamily:"خاندانی موڈ: مرد و خواتین دونوں بلر، سخت بلاکنگ۔",copied:"کاپی ہو گیا: ",blurOnMsg:"بلر آن — چہرہ + جسم دونوں بلر۔",blurOffMsg:"بلر بند۔",noBtn:"یہ ایپ My Apps میں بند ہے، اس لیے PG بٹن نہیں آیا۔ My Apps میں آن کریں۔",btnReady:"PG بٹن فون کی سائیڈ پر آ گیا ہے۔ بلر آن کرنے کے لیے دبائیں۔",masterOffMsg:"حفاظت بند ہے — PG بٹن نہیں آئے گا۔",appsNote:function(n){return n+" ایپس محفوظ ہیں۔ ان میں سے کوئی کھلے تو PG بٹن آئے گا۔"},added:"ایپ شامل اور محفوظ ہو گئی۔",blocked:"⛔ خاندانی فلٹر سے بلاک — یہ سائٹ نہیں کھلے گی۔",allowed:"✅ اجازت ہے — یہ سائٹ عام کھلے گی۔",caution:"⚠️ احتیاط — سوشل/میڈیا سائٹ۔ استعمال کے وقت PG بلر آن رکھیں۔",reset:"ترتیبات ری سیٹ۔ English، مردوں کا موڈ۔"}
+};
+function t(k){return STR[lang][k]}
+var toastTimer;
+function toast(msg){var el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove("show")},3200)}
+
+/* feed people: illustrated figures */
+function personSVG(gender,bg,cloth,skin){
+  var hair = gender==="woman"
+    ? '<path d="M150 38c34 0 52 26 52 62 0 26-8 44-16 58l10 57H104l10-57c-8-14-16-32-16-58 0-36 18-62 52-62z" fill="#3a2a20"/>'
+    : '<path d="M112 78c0-26 16-42 38-42s38 16 38 42c0 4-1 8-2 12-8-14-20-20-36-20s-28 6-36 20c-1-4-2-8-2-12z" fill="#222"/>';
+  var body = gender==="woman"
+    ? '<path d="M96 215l18-72c6-20 20-30 36-30s30 10 36 30l18 72z" fill="'+cloth+'"/>'
+    : '<path d="M92 215v-58c0-26 24-44 58-44s58 18 58 44v58z" fill="'+cloth+'"/>';
+  return '<svg viewBox="0 0 300 215" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'
+    +'<rect width="300" height="215" fill="'+bg+'"/><circle cx="258" cy="36" r="20" fill="#f6d67c" opacity=".9"/>'
+    +'<ellipse cx="52" cy="196" rx="90" ry="26" fill="#000" opacity=".08"/><ellipse cx="252" cy="200" rx="90" ry="24" fill="#000" opacity=".08"/>'
+    +'<g class="person" data-gender="'+gender+'">'+hair
+    +'<circle cx="150" cy="82" r="34" fill="'+skin+'"/>'
+    +'<circle cx="138" cy="80" r="3.4" fill="#222"/><circle cx="162" cy="80" r="3.4" fill="#222"/>'
+    +'<path d="M140 96q10 8 20 0" stroke="#8a5a3b" stroke-width="3" fill="none" stroke-linecap="round"/>'
+    + body +'</g></svg>';
+}
+var POSTS=[
+ {name:"Ayesha Khan",time:"2h",gender:"woman",bg:"#dcefe8",cloth:"#7c4d9e",skin:"#e8b98d",cap:"Family picnic day 🌿",likes:"♥ 248"},
+ {name:"Bilal Ahmed",time:"4h",gender:"man",bg:"#dbe9f6",cloth:"#2563eb",skin:"#c98d5f",cap:"Morning walk by the lake",likes:"♥ 132"},
+ {name:"Fatima Noor",time:"6h",gender:"woman",bg:"#f6e3dc",cloth:"#c2517a",skin:"#f0c39a",cap:"New book, happy heart 📚",likes:"♥ 391"},
+ {name:"Usman Ali",time:"8h",gender:"man",bg:"#e6f0dc",cloth:"#0e7a64",skin:"#d9a06b",cap:"Cricket with friends 🏏",likes:"♥ 207"}
+];
+function renderFeed(){
+  $("feed").innerHTML=POSTS.map(function(p){
+    var init=p.name.split(" ").map(function(w){return w[0]}).join("");
+    return '<article class="post" data-gender="'+p.gender+'"><div class="post-top"><span class="avatar" style="background:'+p.cloth+'">'+init+'</span><span><b>'+p.name+'</b><small>'+p.time+' · Public</small></span></div>'
+      +'<div class="scene">'+personSVG(p.gender,p.bg,p.cloth,p.skin)+'<span class="blur-label">PG · Face + body blurred</span></div>'
+      +'<div class="post-actions"><span>'+p.likes+'</span><span>💬 Comment</span><span>↗ Share</span></div>'
+      +'<div style="padding:0 12px 12px;font-size:.9rem">'+p.cap+'</div></article>';
+  }).join("");
+  applyBlur();
+}
+function shouldBlur(gender){
+  if(!blurOn||!master) return false;
+  if(mode==="family") return true;
+  if(mode==="men") return gender==="woman";
+  return gender==="man";
+}
+function applyBlur(){
+  var strength=+$("strengthRange").value, style=$("styleSelect").value;
+  document.querySelectorAll(".post").forEach(function(post){
+    var on=shouldBlur(post.dataset.gender);
+    post.classList.toggle("blurred",on);
+    var person=post.querySelector(".person");
+    if(person) person.style.filter = on ? (style==="veil" ? "blur("+strength+"px) brightness(.55) saturate(.3)" : "blur("+(style==="strong"?strength+8:strength)+"px)") : "";
+  });
+  var btn=$("pgBtn");
+  btn.classList.toggle("on",blurOn&&master);
+  btn.setAttribute("aria-pressed",String(blurOn&&master));
+  $("pgState").textContent=(blurOn&&master)?"ON":"OFF";
+  $("statBlur").textContent=(blurOn&&master)?"ON":"OFF";
+  updateDemoNote();
+}
+function appOn(name){var a=APPS.find(function(x){return x.name===name});return !!(a&&a.on)}
+function updatePgVisibility(){
+  var show=master&&appOn(currentApp)&&FLOATS[0].on;
+  $("pgBtn").classList.toggle("hidden-btn",!show);
+  if(!show&&blurOn){blurOn=false}
+  applyBlur();
+}
+function updateDemoNote(){
+  var n=$("demoNote"); if(!n) return;
+  if(!master) n.textContent=t("masterOffMsg");
+  else if(!appOn(currentApp)) n.textContent=t("noBtn");
+  else if(blurOn) n.textContent=t("blurOnMsg");
+  else n.textContent=t("btnReady");
+}
+function setBlur(on,announce){
+  if(on&&(!master||!appOn(currentApp))){toast(!master?t("masterOffMsg"):t("noBtn"));updateDemoNote();return}
+  blurOn=on; applyBlur();
+  if(announce) toast(on?t("blurOnMsg"):t("blurOffMsg"));
+}
+$("pgBtn").addEventListener("click",function(){setBlur(!blurOn,true)});
+$("pgToggle2").addEventListener("click",function(){setBlur(!blurOn,true)});
+
+/* tabs */
+function renderTabs(){
+  $("tabbar").innerHTML=TABS.map(function(tb){
+    return '<button type="button" class="tab'+(tb.id==="home"?" active":"")+'" data-tab="'+tb.id+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+tb.svg+'</svg><span>'+tb[lang]+'</span></button>';
+  }).join("");
+  document.querySelectorAll(".tab").forEach(function(b){b.addEventListener("click",function(){goto(b.dataset.tab)})});
+}
+function goto(id){
+  document.querySelectorAll(".page").forEach(function(p){p.classList.toggle("active",p.id==="page-"+id)});
+  document.querySelectorAll(".tab").forEach(function(b){b.classList.toggle("active",b.dataset.tab===id)});
+  window.scrollTo({top:0,behavior:"smooth"});
+  if(id==="protection") updatePgVisibility();
+}
+document.querySelectorAll("[data-goto]").forEach(function(b){b.addEventListener("click",function(){goto(b.dataset.goto)})});
+
+/* apps */
+function renderApps(){
+  $("appRows").innerHTML=APPS.map(function(a,i){
+    return '<div class="row"><span class="app-ico" style="background:'+a.color+'">'+a.icon+'</span><div class="row-text"><h4>'+a.name+'</h4><p>'+(a.on?(lang==="ur"?"PG بٹن آئے گا":"PG button will appear"):(lang==="ur"?"بند ہے":"Turned off"))+'</p></div>'
+      +'<label class="switch"><input type="checkbox" autocomplete="off" data-app="'+i+'" '+(a.on?"checked":"")+' aria-label="'+a.name+' protection"><span class="track"></span><span class="thumb"></span></label></div>';
+  }).join("");
+  document.querySelectorAll("[data-app]").forEach(function(cb){
+    /* Force the switch to match the app state (off apps start unchecked),
+       so switch, "Turned off" label and protected count always agree —
+       even if the browser restores a previous checkbox state. */
+    cb.checked=APPS[+cb.dataset.app].on;
+    cb.addEventListener("change",function(){APPS[+cb.dataset.app].on=cb.checked;renderApps();renderDemoChips();updateStats();updatePgVisibility()});
+  });
+  $("appsNote").textContent=STR[lang].appsNote(APPS.filter(function(a){return a.on}).length);
+}
+function renderDemoChips(){
+  $("demoChips").innerHTML=APPS.map(function(a){
+    return '<button type="button" class="chip'+(a.name===currentApp?" active":"")+'" data-demo="'+a.name+'">'+a.name+(a.on?"":" · OFF")+'</button>';
+  }).join("");
+  document.querySelectorAll("[data-demo]").forEach(function(b){
+    b.addEventListener("click",function(){
+      currentApp=b.dataset.demo;
+      var a=APPS.find(function(x){return x.name===currentApp});
+      $("feedApp").textContent=a.name;$("feedIco").textContent=a.icon;$("feedIco").style.background=a.color;
+      $("feedSub").textContent=lang==="ur"?"ہوم فیڈ":"Home feed";
+      if(!FLOATS[1].on) blurOn=false;
+      renderDemoChips();updatePgVisibility();
+      toast(a.name+(lang==="ur"?" کھل گئی (ڈیمو)":" opened (demo)"));
+    });
+  });
+}
+$("addAppForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var name=$("newAppName").value.trim(); if(!name) return;
+  if(APPS.some(function(a){return a.name.toLowerCase()===name.toLowerCase()})){toast(name+" ✓");return}
+  var colors=["#0e7a64","#7c4d9e","#c2517a","#2563eb","#b98f2e"];
+  APPS.push({name:name,icon:name[0].toUpperCase(),color:colors[APPS.length%colors.length],on:true});
+  $("newAppName").value="";renderApps();renderDemoChips();updateStats();toast(t("added"));
+});
+
+/* toggle rows */
+function renderRows(elId,list){
+  $(elId).innerHTML=list.map(function(r,i){
+    return '<div class="row"><div class="row-text"><h4>'+r[lang]+'</h4><p>'+r[lang+"D"]+'</p></div><label class="switch"><input type="checkbox" data-row="'+elId+":"+i+'" '+(r.on?"checked":"")+' aria-label="'+r.en+'"><span class="track"></span><span class="thumb"></span></label></div>';
+  }).join("");
+  document.querySelectorAll('[data-row^="'+elId+':"]').forEach(function(cb){
+    cb.addEventListener("change",function(){list[+cb.dataset.row.split(":")[1]].on=cb.checked;updatePgVisibility()});
+  });
+}
+
+/* mode / master / stats */
+function updateStats(){
+  $("statApps").textContent=APPS.filter(function(a){return a.on}).length;
+  $("statMode").textContent=mode==="men"?(lang==="ur"?"مرد":"Men"):mode==="women"?(lang==="ur"?"خواتین":"Women"):(lang==="ur"?"خاندان":"Family");
+  $("modeNote").textContent=t(mode==="men"?"modeMen":mode==="women"?"modeWomen":"modeFamily");
+}
+function setMode(m){
+  mode=m;
+  document.querySelectorAll(".mode-card").forEach(function(c){c.setAttribute("aria-checked",String(c.dataset.mode===m))});
+  $("modeSelect").value=m;updateStats();applyBlur();
+}
+document.querySelectorAll(".mode-card").forEach(function(c){c.addEventListener("click",function(){setMode(c.dataset.mode)})});
+$("modeSelect").addEventListener("change",function(){setMode(this.value)});
+$("masterSwitch").addEventListener("change",function(){
+  master=this.checked;
+  $("statusPill").classList.toggle("off",!master);
+  $("statusText").textContent=master?t("on"):t("off");
+  $("masterDesc").textContent=master
+    ?(lang==="ur"?"آن ہے — منتخب سوشل ایپ کھلتے ہی PG بٹن آ جائے گا۔":"ON — the PG button will appear when a selected social app opens.")
+    :(lang==="ur"?"بند ہے — PG بٹن نہیں آئے گا۔":"OFF — the PG button will not appear.");
+  if(!master) blurOn=false;
+  updatePgVisibility();
+});
+$("strengthRange").addEventListener("input",function(){$("strengthOut").textContent=this.value;applyBlur()});
+$("styleSelect").addEventListener("change",applyBlur);
+
+/* copy + checker */
+document.querySelectorAll(".copy-btn").forEach(function(b){
+  b.addEventListener("click",function(){
+    var txt=b.dataset.copy;
+    function done(){toast(t("copied")+txt)}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){toast(txt)})}
+    else toast(txt);
+  });
+});
+var BLOCKED=["adult","xxx","18plus","erotic","onlyfans"];
+var CAUTION=["instagram","tiktok","facebook","youtube","snapchat","twitter","x.com","reddit"];
+$("checkerForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var v=$("urlInput").value.trim().toLowerCase(); if(!v) return;
+  var r=$("checkResult");r.style.display="block";
+  if(BLOCKED.some(function(w){return v.indexOf(w)>-1})) r.textContent=t("blocked");
+  else if(CAUTION.some(function(w){return v.indexOf(w)>-1})) r.textContent=t("caution");
+  else r.textContent=t("allowed");
+});
+
+/* language */
+function setLang(l){
+  lang=l;
+  document.documentElement.lang=l;
+  document.documentElement.dir=(l==="ur")?"rtl":"ltr";
+  $("langEn").classList.toggle("active",l==="en");
+  $("langUr").classList.toggle("active",l==="ur");
+  $("langSelect").value=l;
+  document.querySelectorAll("[data-en]").forEach(function(el){el.textContent=el.dataset[l]});
+  document.querySelectorAll("[data-en-ph]").forEach(function(el){el.placeholder=el.dataset[l+"Ph"]});
+  $("statusText").textContent=master?t("on"):t("off");
+  var active=document.querySelector(".tab.active");
+  renderTabs();
+  if(active) goto(active.dataset.tab);
+  renderApps();renderDemoChips();renderRows("blockRows",BLOCKS);renderRows("floatRows",FLOATS);updateStats();updateDemoNote();
+}
+$("langEn").addEventListener("click",function(){setLang("en")});
+$("langUr").addEventListener("click",function(){setLang("ur")});
+$("langSelect").addEventListener("change",function(){setLang(this.value)});
+$("resetBtn").addEventListener("click",function(){
+  APPS.forEach(function(a,i){a.on=i<4});
+  BLOCKS.forEach(function(b){b.on=true});FLOATS[0].on=true;FLOATS[1].on=false;
+  master=true;$("masterSwitch").checked=true;blurOn=false;currentApp="Facebook";
+  $("strengthRange").value=14;$("strengthOut").textContent=14;$("styleSelect").value="soft";
+  setMode("men");setLang("en");renderFeed();updatePgVisibility();toast(t("reset"));
+});
+
+/* clock */
+function clock(){var d=new Date();$("feedClock").textContent=d.getHours()%12||12; $("feedClock").textContent+=(":"+String(d.getMinutes()).padStart(2,"0"))}
+clock();setInterval(clock,30000);
+
+/* init — English default */
+renderTabs();renderFeed();renderApps();renderDemoChips();
+renderRows("blockRows",BLOCKS);renderRows("floatRows",FLOATS);
+setMode("men");updatePgVisibility();
+})();
+</script>
+</body>
+</html>
