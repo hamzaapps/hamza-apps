@@ -4,16 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chashma Bazaar — چشمہ بازار</title>
-<meta name="theme-color" content="#1D4ED8">
-<link rel="manifest" href="chashma-bazaar.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="chashma-icon-192.png">
-<link rel="apple-touch-icon" sizes="180x180" href="chashma-icon-180.png">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Chashma Bazaar">
-<meta name="description" content="Chashma (Mianwali) ki local khareed-o-farokht app — Made by Hamza Habib Shah">
-
 <!--
   CHASHMA BAZAAR v1.5 — single-file app for APK (WebView) + browser testing.
   Backend: Firebase (free Spark plan) — Firestore shared data + Firebase Auth.
@@ -938,6 +928,18 @@ body.dark .sellbar{background:linear-gradient(180deg,rgba(11,18,32,0),var(--bg) 
 .appad-btn{margin-top:6px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px;background:linear-gradient(135deg,#25D366,#128C4B);color:#fff;font-weight:900;font-size:10.5px;padding:4px 9px;white-space:normal;line-height:1.35;border-radius:999px;box-shadow:0 7px 16px rgba(18,140,75,.45);line-height:1.8}
 .appad-btn .nm{font-family:system-ui,sans-serif;font-weight:800}
 .appad-btn{text-decoration:none}
+
+/* v1.8.31 preview: featured payment */
+.featplan{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.featplan button{border:2px solid #d9a521;background:linear-gradient(180deg,#fff8e1,#fff);border-radius:16px;padding:14px 8px;cursor:pointer;font:inherit;color:#141E33}
+.featplan .fp-days{font-weight:800;font-size:17px}
+.featplan .fp-price{font-weight:800;font-size:20px;color:#1D4ED8;margin-top:2px}
+.featplan .fp-tag{font-size:12px;color:#8a6d1a;font-weight:700;margin-top:2px}
+.paybox{border:1.5px dashed #15803d;background:#f0fdf4;border-radius:16px;padding:14px;margin:12px 0;line-height:1.7;font-size:14.5px}
+.paybox .paynum{font-size:22px;font-weight:800;letter-spacing:.5px;color:#14532d}
+.payrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.payrow .btn{flex:1;min-width:140px}
+.adm-days{width:auto!important;display:inline-block;padding:6px 8px;border-radius:10px}
 </style>
 <style>/* Loading card — compact premium (Shah g, 22 Dec 2026) */
 #shahLoadOverlay{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:22px;pointer-events:none;transition:opacity .35s ease,visibility .35s;background:radial-gradient(560px 380px at 85% -10%,rgba(230,200,90,.20),transparent 60%),radial-gradient(520px 420px at -15% 110%,rgba(37,99,235,.35),transparent 60%),linear-gradient(160deg,#0a1e4a 0%,#071233 55%,#040b24 100%);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#fff;overflow:hidden}
@@ -1024,8 +1026,8 @@ body.dark .sellbar{background:linear-gradient(180deg,rgba(11,18,32,0),var(--bg) 
 const FIREBASE_CONFIG = {apiKey:"AIzaSyD9Q5Z5dK7zZy1CJKPKLHzP0sqRuTMA0ac",authDomain:"chashma-bazaar.firebaseapp.com",projectId:"chashma-bazaar",storageBucket:"chashma-bazaar.firebasestorage.app",messagingSenderId:"658558218497",appId:"1:658558218497:web:3061ed26bb77976db06b00"}; // Firebase project chashma-bazaar (Spark free, Firestore asia-south1)
 const ADMIN_WHATSAPP = '923442805977';
 const ADMIN_EMAIL = 'hhamzaa644@gmail.com'; // Firebase Auth admin user (password set by owner in Console)
-const CURRENT_VERSION_CODE = 39;
-const CURRENT_VERSION_NAME = '1.8.30'; // v1.8.30 — Home par chhota English app banner Categories ke neeche, WhatsApp rabta (Shah g 25 Dec 2026) // v1.8.29 — Kharabi fixes: fee paigham theek (fee sirf Easypaisa), mehman ko number login ke baad, admin Urdu, bottom patti padding, update check har 5 minute (Shah g 25 Dec 2026) // v1.8.28 — Admin member detail: member card click se uski tafseel aur tamam ads ki list (Shah g 25 Dec 2026) // v1.8.27 — Admin duplicate muqabla: purani post ka box farq ke nishano ke sath, admin card mein ad tasveer, click se ad khule (Shah g 25 Dec 2026) // // v1.8.26 — Note ticker: Play Store khushkhabri + testing ke liye Gmail admin ko bhejein (Shah g, 23 Dec 2026) // v1.8.25 — Alert/notification click seedha mutaliqa screen khole: admin alert Profile>Admin Panel ke sahi tab par (pehle go('admin') se kuch nahi khulta tha), toast tap bhi seedha wahi jagah, offer/credits/idver alerts bhi seedha apne section par (Shah g, 23 Dec 2026) // v1.8.24 — Battery setting button fix: native intent badla (bina restricted permission), web par rehnumai wala message (Shah g, 23 Dec 2026) // v1.8.23 — Members ka alag tab khatam, Members Accounts tab ke andar band halat mein (Shah g, 23 Dec 2026) // v1.8.22 — Profile mein Free feature credits + Mere Bumps band halat mein, heading click se tafseel khule (Shah g, 23 Dec 2026) // v1.8.12 — Har tab ke neeche footer mein app version line "Chashma Bazaar v1.8.12 · Made by Hamza Habib Shah" (version hamesha isi constant se; Shah g, 20 Dec 2026 19:51 PKT) + v1.8.11 — Ad share behtar: image card par seller ka naam + "Web par dekhein · App download karein" patti, caption mein web ad deep-link (#ad=) aur download link dono, deep link se ad seedha khulta hai, APK native image share (Shah g, 20 Dec 2026 19:25 PKT) + v1.8.10
+const CURRENT_VERSION_CODE = 40;
+const CURRENT_VERSION_NAME = '1.8.31'; // v1.8.31 PREVIEW — Featured earning: payment sheet (Easypaisa+WhatsApp), admin days set/extend/remove (Shah g 26 Dec 2026, preview only) // v1.8.30 — Home par chhota English app banner Categories ke neeche, WhatsApp rabta (Shah g 25 Dec 2026) // v1.8.29 — Kharabi fixes: fee paigham theek (fee sirf Easypaisa), mehman ko number login ke baad, admin Urdu, bottom patti padding, update check har 5 minute (Shah g 25 Dec 2026) // v1.8.28 — Admin member detail: member card click se uski tafseel aur tamam ads ki list (Shah g 25 Dec 2026) // v1.8.27 — Admin duplicate muqabla: purani post ka box farq ke nishano ke sath, admin card mein ad tasveer, click se ad khule (Shah g 25 Dec 2026) // // v1.8.26 — Note ticker: Play Store khushkhabri + testing ke liye Gmail admin ko bhejein (Shah g, 23 Dec 2026) // v1.8.25 — Alert/notification click seedha mutaliqa screen khole: admin alert Profile>Admin Panel ke sahi tab par (pehle go('admin') se kuch nahi khulta tha), toast tap bhi seedha wahi jagah, offer/credits/idver alerts bhi seedha apne section par (Shah g, 23 Dec 2026) // v1.8.24 — Battery setting button fix: native intent badla (bina restricted permission), web par rehnumai wala message (Shah g, 23 Dec 2026) // v1.8.23 — Members ka alag tab khatam, Members Accounts tab ke andar band halat mein (Shah g, 23 Dec 2026) // v1.8.22 — Profile mein Free feature credits + Mere Bumps band halat mein, heading click se tafseel khule (Shah g, 23 Dec 2026) // v1.8.12 — Har tab ke neeche footer mein app version line "Chashma Bazaar v1.8.12 · Made by Hamza Habib Shah" (version hamesha isi constant se; Shah g, 20 Dec 2026 19:51 PKT) + v1.8.11 — Ad share behtar: image card par seller ka naam + "Web par dekhein · App download karein" patti, caption mein web ad deep-link (#ad=) aur download link dono, deep link se ad seedha khulta hai, APK native image share (Shah g, 20 Dec 2026 19:25 PKT) + v1.8.10
 const _VN189='1.8.9'; // v1.8.5 — Naya neela rang (Royal Blue) poori app mein + neela dukaan icon (Shah g faisla 19 Dec 2026 15:01 PKT) + v1.8.4 — Renew par ad Taza Posts mein sab se oopar bhi aata hai (renewedAt sorting mein shamil; Shah g 19 Dec 2026 14:43 PKT) + v1.8.3 — Apni ad par ⋮ menu (har member: Edit/Bump/Renew/Bik gayi/Delete tasdeeq ke sath; Shah g 19 Dec 2026 14:29 PKT) + Referral Numayan faida 1 din (pehle 3 din; Shah g 19 Dec 2026 14:28 PKT; paid 3/7 din qeematain barqarar) + Bump referral se (referral account manzoor ho to referrer ko 1 Bump; balance earned-spent se ginna jata hai; Shah g faisla 19 Dec 2026 14:27 PKT) + Renew yaad-dihani: 3 din pehle 'X din baqi hain' nishan (sirf malik ko), khatam ad par home banner + Renew button, Meri Posts mein expired ad numayan (Shah g manzoor 19 Dec 2026 14:26 PKT) + v1.8.2 — Verified badge Namoona 1 (classic scalloped neela tick, Meta tarz; Shah g 19 Dec 2026 14:11 PKT) + "Approved member" aur "Founding member" labels aam user se hataye, status sirf admin panel mein (Shah g 19 Dec 2026 14:13 PKT) + v1.8.1 — footer "Made by Hamza Habib Shah" naam gol "+" button ke peeche chhup jata tha; footer ke neeche tabbar jitni jagah de kar theek kiya (Shah g phone screenshot 19 Dec 2026) + v1.8 — WhatsApp share card, milti julti ads, apne ilaqe ke ads pehle, tasveer watermark + news ticker (chalti hui line; Shah g note 5 manzoor 19 Dec 2026 11:11 PKT) + mazboot settings system (home banner, maintenance note, tagline, category names, Numayan rates — baghair update ke tabdeeli; Shah g 19 Dec 2026 11:15 PKT) + tasveer auto-behtari (pehle/baad chunav ke sath; Shah g 19 Dec 2026 11:18 PKT) + Verified badge ID card (CNIC) tasdeeq se — ratings-auto aur report-hold khatm (Shah g 19 Dec 2026 11:47 PKT) + dawat cards (khali karigar/dukaan) + number ek tap ke peeche + raat ka mode dark (Shah g 19 Dec 2026 12:09 PKT) + v1.7 — loading screen par home page ka skeleton (Shah g 19 Dec 2026) + v1.6 — naya design (sabz gol Bech dein button sunehri kinari ke sath, rang-birange category dairay, numayan qeemat, Naya badge, naram card) + Offer (mol tol) feature (Shah g approved 19 Dec 2026) + header Sample 4 khush-khat design — sunehra naam dohri lakeer aur sitaron ke sath, tagline do sunehri lines ke darmiyan (Shah g 19 Dec 2026 12:43 PKT)
 const VERSION_JSON_URL = 'https://drive.google.com/uc?export=download&id=1seWSucC44SOa7gZSMni9SY7yoEQCDwJq'; // Drive version JSON (Hamza Apps Updates folder)
 const APK_FILE_ID = '1WnbizWMi0V7xIM6ktXPW8aBWG0qzkFzY';
@@ -1091,6 +1093,20 @@ const now=()=>Date.now();
 const fmtRs=n=>n==null?'':('Rs. '+Number(n).toLocaleString('en-PK'));
 const waNum=m=>{m=String(m||'').replace(/\D/g,'');if(m.startsWith('0'))m='92'+m.slice(1);return m};
 const waLink=(m,text)=>'https://wa.me/'+waNum(m)+(text?('?text='+encodeURIComponent(text)):'');
+/* v1.8.31 preview (26 Dec 2026): number ki har shakal aik jaisi —
+   03315643001, +92 331 5643001, 0092-331-5643001, 3315643001 sab
+   03315643001 ban jate hain. Admin member search + Forgot PIN isi
+   se milate hain taake number likhne ki shakal se member gum na ho. */
+function normMobilePk(m){let d=String(m||'').replace(/\D/g,'');if(d.startsWith('0092'))d=d.slice(2);if(d.startsWith('92')&&d.length===12)d='0'+d.slice(2);else if(d.length===10&&d.startsWith('3'))d='0'+d;return d}
+function memberMatchesQ(a,q){
+  q=String(q||'').trim().toLowerCase();if(!q)return true;
+  const hay=((a.name||'')+' '+(a.area||'')).toLowerCase();
+  if(q.split(/\s+/).every(w=>hay.includes(w)))return true;
+  const qd=q.replace(/\D/g,'');if(qd.length<4)return false;
+  const mob=normMobilePk(a.mobile),qn=normMobilePk(q);
+  return mob.includes(qn)||mob.endsWith(qd)||('92'+mob.slice(1)).endsWith(qd);
+}
+function accountByMobileAny(m){const n=normMobilePk(m);if(!/^03\d{9}$/.test(n))return null;return all('accounts').find(a=>normMobilePk(a.mobile)===n)||null}
 function timeAgo(ts){const s=Math.floor((now()-ts)/1000);if(s<60)return L('abhi','just now');const m=Math.floor(s/60);if(m<60)return m+' '+L('minute pehle','min ago');const h=Math.floor(m/60);if(h<24)return h+' '+L('ghante pehle','hrs ago');const d=Math.floor(h/24);if(d<30)return d+' '+L('din pehle','days ago');return new Date(ts).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}
 function todayPKT(){return new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Karachi'})}
 async function sha256(str){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}return (h2>>>0).toString(16)+(h1>>>0).toString(16)+str.length}}
@@ -2207,11 +2223,29 @@ async function submitMigration(){
   }finally{authFlowInFlight=false}
   migAccount=null;closeSheet();setMe(acc.id);toast(T('migDone'));go('profile');
 }
+function forgotPinMsg(acc){
+  return L('Assalamualaikum, main apna Chashma Bazaar PIN bhool gaya hun. Mera naam: '+acc.name+'. Ilaqa: '+(acc.area||'-')+'. Mera number: '+normMobilePk(acc.mobile)+'. Baraye meharbani naya PIN de dein.',
+    'Assalamualaikum, I forgot my Chashma Bazaar PIN. My name: '+acc.name+'. Area: '+(acc.area||'-')+'. My number: '+normMobilePk(acc.mobile)+'. Please reset my PIN.',
+    'السلام علیکم، میں اپنا چشمہ بازار PIN بھول گیا ہوں۔ میرا نام: '+acc.name+'۔ علاقہ: '+(acc.area||'-')+'۔ میرا نمبر: '+normMobilePk(acc.mobile)+'۔ برائے مہربانی نیا PIN دے دیں۔');
+}
 function openForgotPin(){
   const mob=(($('#li-mobile')||{}).value||'').trim();
-  const msg=L('Assalamualaikum, main apna Chashma Bazaar PIN bhool gaya hun. Mera number: '+(mob||'03xxxxxxxxx')+'. Baraye meharbani naya PIN de dein.','Assalamualaikum, I forgot my Chashma Bazaar PIN. My number: '+(mob||'03xxxxxxxxx')+'. Please reset my PIN.','السلام علیکم، میں اپنا چشمہ بازار PIN بھول گیا ہوں۔ میرا نمبر: '+(mob||'03xxxxxxxxx')+'۔ برائے مہربانی نیا PIN دے دیں۔');
-  openSheet('<span class="x" onclick="closeSheet()">×</span><h3>🔑 '+T('forgotPin')+'</h3><div class="note">'+L('Admin aap ko WhatsApp par 8 hindsay ka aarzi PIN dega. Neeche button dabayein — paigham tayyar milega, bas bhej dein. Phir Login par apna number aur wohi aarzi PIN likhein — app aap se naya 6-digit PIN rakhwayegi. Aarzi PIN 24 ghante mein khatam ho jata hai.','The admin will send you an 8-digit temporary PIN on WhatsApp. Tap below — the message is ready, just send it. Then on Login, enter your number and that temporary PIN — the app will ask you to set a new 6-digit PIN. The temporary PIN expires in 24 hours.','ایڈمن آپ کو WhatsApp پر 8 ہندسوں کا عارضی PIN دے گا۔ نیچے بٹن دبائیں — پیغام تیار ملے گا، بس بھیج دیں۔ پھر لاگ ان پر اپنا نمبر اور وہی عارضی PIN لکھیں — ایپ آپ سے نیا 6 ہندسوں کا PIN رکھوائے گی۔ عارضی PIN 24 گھنٹے میں ختم ہو جاتا ہے۔')+'</div>'+
-  '<a class="btn" style="background:#1D4ED8;text-align:center;text-decoration:none" href="'+waLink(ADMIN_WHATSAPP,msg)+'">WhatsApp par admin ko bataein</a>');
+  const acc=accountByMobileAny(mob);
+  const head='<span class="x" onclick="closeSheet()">×</span><h3>🔑 '+T('forgotPin')+'</h3>';
+  if(!acc){
+    /* Number registered nahi: WhatsApp ki bekaar request bhejne ki
+       bajaye saaf bata dein ke number check karein (26 Dec 2026). */
+    openSheet(head+'<div class="note">'+L(
+      'Ye number ('+(mob||'—')+') Chashma Bazaar par registered nahi mila. Baraye meharbani wohi number likhein jis se account banaya tha — 03 se shuru honay wala pura number. Agar account banaya hi nahi to pehle account banayein.',
+      'This number ('+(mob||'—')+') is not registered on Chashma Bazaar. Please enter the exact number you signed up with — the full number starting with 03. If you never made an account, please sign up first.',
+      'یہ نمبر ('+(mob||'—')+') چشمہ بازار پر رجسٹرڈ نہیں ملا۔ برائے مہربانی وہی نمبر لکھیں جس سے اکاؤنٹ بنایا تھا — 03 سے شروع ہونے والا پورا نمبر۔ اگر اکاؤنٹ بنایا ہی نہیں تو پہلے اکاؤنٹ بنائیں۔')+'</div>'+
+    '<button class="btn" onclick="closeSheet()">'+L('Theek hai, number check karta hun','OK, I will check the number','ٹھیک ہے، نمبر چیک کرتا ہوں')+'</button>');
+    return;
+  }
+  const msg=forgotPinMsg(acc);
+  openSheet(head+'<div class="note">'+L('Admin aap ko WhatsApp par 8 hindsay ka aarzi PIN dega. Neeche paigham tayyar hai — aap ka naam aur ilaqa is mein shamil hai taake admin ko pata chal jaye ke ye kis ka account hai. Bas button dabaa kar bhej dein. Phir Login par apna number aur wohi aarzi PIN likhein — app aap se naya 6-digit PIN rakhwayegi. Aarzi PIN 24 ghante mein khatam ho jata hai.','The admin will send you an 8-digit temporary PIN on WhatsApp. The message below is ready — it includes your name and area so the admin knows whose account it is. Just tap the button and send it. Then on Login, enter your number and that temporary PIN — the app will ask you to set a new 6-digit PIN. The temporary PIN expires in 24 hours.','ایڈمن آپ کو WhatsApp پر 8 ہندسوں کا عارضی PIN دے گا۔ نیچے پیغام تیار ہے — آپ کا نام اور علاقہ اس میں شامل ہے تاکہ ایڈمن کو پتہ چل جائے کہ یہ کس کا اکاؤنٹ ہے۔ بس بٹن دبا کر بھیج دیں۔ پھر لاگ ان پر اپنا نمبر اور وہی عارضی PIN لکھیں — ایپ آپ سے نیا 6 ہندسوں کا PIN رکھوائے گی۔ عارضی PIN 24 گھنٹے میں ختم ہو جاتا ہے۔')+'</div>'+
+  '<div class="note" id="forgot-msg-preview" style="white-space:pre-wrap;word-break:break-word">'+esc(msg)+'</div>'+
+  '<a class="btn" id="forgot-wa-btn" style="background:#1D4ED8;text-align:center;text-decoration:none" href="'+waLink(ADMIN_WHATSAPP,msg)+'">'+L('WhatsApp par admin ko bataein','Message admin on WhatsApp','واٹس ایپ پر ایڈمن کو بتائیں')+'</a>');
 }
 /* ---- PIN reset: member aarzi PIN se aata hai, naya PIN rakhta hai ---- */
 let pinResetAccount=null;
@@ -2747,14 +2781,14 @@ async function requestFeature(listingId,days){
   const st=S.settings;let paidVia='free',fee=0;
   if(m.featuredCredits>0){paidVia='credit';days=1;fee=0} // 1 credit = 1 din Numayan muft (Shah g, 19 Dec 2026 14:28 PKT — pehle 3 din tha)
   else if(st.feeOn){paidVia='payment';fee=days===7?st.fee7:st.fee3}
-  const req={id:uid(),listingId,accountId:m.id,days,paidVia,fee,status:'pending',createdAt:now()};
+  const req={id:uid(),listingId,accountId:m.id,days,paidVia,fee,status:'pending',createdAt:now(),listingTitle:l.title||'',sellerName:m.name||''};
   try{
     // Pehle darkhwast, phir credit — rules credit -1 ko isi darkhwast se janchti hain.
     await DB.put('featureRequests',req);
     if(paidVia==='credit'){m.featuredCredits--;m.lastCreditReq=req.id;await DB.put('accounts',m)}
   }catch(e){return toast(saveFailedMsg(e))}
   try{await notify('admin',listingId,'admin_numayan',L('Numayan ki nayi darkhwast: ','A new featured request: ','نمایاں کی نئی درخواست: ')+nTitle(l))}catch(e){}
-  toast(L('Numayan darkhwast bhej di gayi.','Feature request sent.'));closeSheet();render();
+  toast(paidVia==='payment'?L('Darkhwast bhej di gayi — ab Easypaisa screenshot WhatsApp par bhejein, admin tasdeeq ke baad Numayan karega.','Request sent — now WhatsApp your Easypaisa screenshot; admin will feature after confirmation.','درخواست بھیج دی گئی — اب Easypaisa اسکرین شاٹ WhatsApp پر بھیجیں، ایڈمن تصدیق کے بعد نمایاں کرے گا۔'):L('Numayan darkhwast bhej di gayi.','Feature request sent.','نمایاں کی درخواست بھیج دی گئی۔'));closeSheet();render();
 }
 </script>
 <script>
@@ -3320,14 +3354,40 @@ function myPostRow(l){
   (l.status==='live'&&!expd&&!isFeatured(l)?'<button class="btn sm gold" onclick="featureSheet(\''+l.id+'\')">'+T('feature')+'</button>':'')+
   '<button class="btn sm red" onclick="runBtn(this,()=>deleteListing(\''+l.id+'\'))">'+T('del')+'</button></div></div></div>';
 }
+function featWaLink(id,days,fee){
+  const l=byId('listings',id);const m=me();
+  const txt=L('Assalamualaikum! Mein ne Chashma Bazaar par apna ad Numayan karne ki darkhwast bheji hai.\nAd: '+(l?l.title:'')+'\nPlan: '+days+' din — '+fmtRs(fee)+'\nEasypaisa payment ka screenshot bhej raha hoon. Mera naam: '+(m?m.name:''),
+    'Assalamualaikum! I have sent a request to feature my ad on Chashma Bazaar.\nAd: '+(l?l.title:'')+'\nPlan: '+days+' days — '+fmtRs(fee)+'\nI am sending my Easypaisa payment screenshot. My name: '+(m?m.name:''),
+    'السلام علیکم! میں نے چشمہ بازار پر اپنا اشتہار نمایاں کرنے کی درخواست بھیجی ہے۔\nاشتہار: '+(l?l.title:'')+'\nپلان: '+days+' دن — '+fmtRs(fee)+'\nEasypaisa ادائیگی کا اسکرین شاٹ بھیج رہا ہوں۔ میرا نام: '+(m?m.name:''));
+  return 'https://wa.me/923442805977?text='+encodeURIComponent(txt);
+}
+function copyPayNum(){
+  const num='03154219476';
+  const done=()=>toast(L('Easypaisa number copy ho gaya: '+num,'Easypaisa number copied: '+num,'Easypaisa نمبر کاپی ہو گیا: '+num));
+  try{navigator.clipboard.writeText(num).then(done).catch(()=>toast(num))}catch(e){toast(num)}
+}
 function featureSheet(id){
-  const m=me();const st=S.settings;
-  const hasCredit=m.featuredCredits>0;
-  const feeTxt=hasCredit?T('featCredit'):st.feeOn?T('featPay')+'<br><b>3 din: '+fmtRs(st.fee3)+' · 7 din: '+fmtRs(st.fee7)+'</b>':T('featFree');
-  openSheet('<span class="x" onclick="closeSheet()">×</span><h3>★ '+T('feature')+'</h3><div class="note">'+feeTxt+(activeFeatured().length>=st.maxFeatured?'<br>'+T('featFull'):'')+'</div>'+
-  (hasCredit
-    ? '<button class="btn gold" onclick="runBtn(this,()=>requestFeature(\''+id+'\',1),L(\'Darkhwast bheji ja rahi hai…\',\'Sending request…\',\'درخواست بھیجی جا رہی ہے…\'))">★ '+L('1 din','1 day','1 دن')+' — '+L('1 credit se muft','free with 1 credit','1 کریڈٹ سے مفت')+'</button>'
-    : '<div class="rowbtns"><button class="btn gold" onclick="runBtn(this,()=>requestFeature(\''+id+'\',3),L(\'Darkhwast bheji ja rahi hai…\',\'Sending request…\',\'درخواست بھیجی جا رہی ہے…\'))">'+T('feat3')+'</button><button class="btn gold" onclick="runBtn(this,()=>requestFeature(\''+id+'\',7),L(\'Darkhwast bheji ja rahi hai…\',\'Sending request…\',\'درخواست بھیجی جا رہی ہے…\'))">'+T('feat7')+'</button></div>'));
+  const m=me();const st=S.settings;const l=byId('listings',id);
+  const hasCredit=m&&m.featuredCredits>0;
+  const full=activeFeatured().length>=st.maxFeatured;
+  let h='<span class="x" onclick="closeSheet()">×</span><h3>★ '+L('Make Featured','Make Featured','نمایاں کریں')+'</h3>';
+  if(l)h+='<div class="note"><b>'+esc(l.title)+'</b><br>'+L('Featured ad home page par sab se oopar, sunehray ★ Featured badge ke sath nazar aata hai — zyada log dekhtay hain, jaldi bikta hai.','A featured ad appears at the top of the home page with a golden ★ Featured badge — more people see it, it sells faster.','نمایاں اشتہار ہوم پیج پر سب سے اوپر، سنہرے ★ نمایاں بیج کے ساتھ نظر آتا ہے — زیادہ لوگ دیکھتے ہیں، جلدی بکتا ہے۔')+(full?'<br>'+T('featFull'):'')+'</div>';
+  if(hasCredit){
+    h+='<div class="note" style="margin-top:10px">'+T('featCredit')+'</div><button class="btn gold" style="margin-top:10px" onclick="runBtn(this,()=>requestFeature(\''+id+'\',1))">★ '+L('1 din','1 day','1 دن')+' — '+L('1 credit se muft','free with 1 credit','1 کریڈٹ سے مفت')+'</button>';
+  }else if(st.feeOn){
+    h+='<div class="featplan">'+
+      '<button onclick="runBtn(this,()=>requestFeature(\''+id+'\',3))"><div class="fp-days">'+L('3 din','3 days','3 دن')+'</div><div class="fp-price">'+fmtRs(st.fee3)+'</div></button>'+
+      '<button onclick="runBtn(this,()=>requestFeature(\''+id+'\',7))"><div class="fp-days">'+L('7 din','7 days','7 دن')+'</div><div class="fp-price">'+fmtRs(st.fee7)+'</div><div class="fp-tag">★ '+L('Behtareen','Best value','بہترین')+'</div></button></div>'+
+      '<div class="paybox"><b>'+L('Payment ka tareeqa','How to pay','ادائیگی کا طریقہ')+'</b><br>'+
+      '1. '+L('Fee sirf <b>Easypaisa</b> par bhejein:','Send the fee via <b>Easypaisa only</b> to:','فیس صرف <b>Easypaisa</b> پر بھیجیں:')+'<br><span class="paynum" dir="ltr">03154219476</span><br>'+
+      '2. '+L('Plan chunein — darkhwast admin ko chali jayegi.','Choose a plan above — your request goes to the admin.','اوپر پلان چنیں — درخواست ایڈمن کو چلی جائے گی۔')+'<br>'+
+      '3. '+L('Payment ka screenshot WhatsApp par bhejein. Admin tasdeeq ke baad ad Numayan kar dega.','WhatsApp your payment screenshot. After confirmation the admin will feature your ad.','ادائیگی کا اسکرین شاٹ WhatsApp پر بھیجیں۔ تصدیق کے بعد ایڈمن اشتہار نمایاں کر دے گا۔')+
+      '<div class="payrow"><button class="btn ghost" onclick="copyPayNum()">📋 '+L('Number copy karein','Copy number','نمبر کاپی کریں')+'</button>'+
+      '<a class="btn" style="background:#15803d;text-align:center;text-decoration:none" href="'+featWaLink(id,7,st.fee7)+'" target="_blank" rel="noopener">💬 WhatsApp 03442805977</a></div></div>';
+  }else{
+    h+='<div class="note" style="margin-top:10px">'+T('featFree')+'</div><div class="rowbtns" style="margin-top:10px"><button class="btn gold" onclick="runBtn(this,()=>requestFeature(\''+id+'\',3))">'+T('feat3')+'</button><button class="btn gold" onclick="runBtn(this,()=>requestFeature(\''+id+'\',7))">'+T('feat7')+'</button></div>';
+  }
+  openSheet(h);
 }
 function markSeen(){all('notices').filter(n=>n.accountId===meId&&!n.seen).forEach(n=>{n.seen=true;DB.put('notices',n).catch(()=>{})});render()}
 
@@ -3626,19 +3686,23 @@ function openAdmMember(id){
   openSheet(h);
 }
 function admMembersListHtml(){
-  const q=(adminMemberQ||'').trim().toLowerCase();
-  let ms=all('accounts').filter(a=>a.status==='approved'||a.status==='suspended');
-  if(q)ms=ms.filter(a=>(a.name||'').toLowerCase().includes(q)||(a.mobile||'').includes(q)||(a.area||'').toLowerCase().includes(q));
+  const q=(adminMemberQ||'').trim();
+  /* Search ho to pending/rejected bhi dikhen (PIN reset wale member
+     aksar pending hote hain); bina search sirf approved/suspended.
+     Number har shakal mein mile: pura 03…, aakhri 7 hindse, +92,
+     spaces/dashes nazar-andaz (26 Dec 2026). */
+  let ms=all('accounts').filter(a=>q?true:(a.status==='approved'||a.status==='suspended'));
+  if(q)ms=ms.filter(a=>memberMatchesQ(a,q));
   ms.sort((x,y)=>((isOnline(y)?1:0)-(isOnline(x)?1:0))||((y.lastSeen||0)-(x.lastSeen||0))||String(x.name).localeCompare(String(y.name)));
   if(!ms.length)return '<div class="empty">'+L('Koi member nahi mila.','No member found.','کوئی ممبر نہیں ملا۔')+'</div>';
-  return ms.map(a=>{const on=isOnline(a);const soldN=sellerSoldCount(a.id);const adsN=memberAdsCount(a.id);return '<div class="listrow admrow"><div class="admtop admclick" onclick="openAdmMember(\''+a.id+'\')" title="'+L('Member ki ads dekhein','See member ads','ممبر کے اشتہارات دیکھیں')+'">'+miniAv(a)+'<div style="flex:1;min-width:0"><b>'+esc(a.name)+'</b> <span class="pill">'+L('Ads dekhein ›','See ads ›','اشتہارات دیکھیں ›')+'</span>'+(isVerified(a.id)?' <span class="pill vblue">'+vIco(13)+'Verified</span>':'')+(a.trusted?' <span class="pill gold">★ Trusted</span>':'')+(a.status==='suspended'?' <span class="pill rej">Suspended</span>':'')+'<div class="presline"><span class="presdot '+(on?'on':'off')+'"></span>'+presenceTxt(a)+'</div><div class="meta">'+esc(a.mobile)+' · '+esc(a.area)+' · Ads: '+adsN+' · Bik gayein: '+soldN+' · Credits: '+(a.featuredCredits||0)+' · Ratings: '+sellerRatingStats(a.id).count+' (ausat '+sellerRatingStats(a.id).avg.toFixed(1)+'★) · ID: '+(a.idVerified?'✓':'nahi')+(a.verifiedOverride?' · Override: '+a.verifiedOverride:'')+((a.dupAttempts||0)>0?' · ⚠ '+a.dupAttempts+' duplicate koshishein':'')+'</div></div></div><div class="admbtns">'+admWaBtn(a)+'<button class="btn sm ghost" onclick="runBtn(this,()=>admTrusted(\''+a.id+'\'))">'+(a.trusted?'Trusted off':'Trusted on')+'</button>'+(isVerified(a.id)?'<button class="btn sm ghost" onclick="runBtn(this,()=>admVerified(\''+a.id+'\',\'off\'))">Verified hatayein</button>':'<button class="btn sm ghost" onclick="runBtn(this,()=>admVerified(\''+a.id+'\',\'on\'))">Verified dein</button>')+(a.verifiedOverride?'<button class="btn sm ghost" onclick="runBtn(this,()=>admVerified(\''+a.id+'\',null))">Auto (ID)</button>':'')+'<button class="btn sm gold" onclick="runBtn(this,()=>admCredit(\''+a.id+'\'))">+1 Credit</button><button class="btn sm ghost" onclick="openAdmPinReset(\''+a.id+'\')">PIN reset</button>'+(a.photo?'<button class="btn sm ghost" onclick="runBtn(this,()=>admClearPhoto(\'accounts\',\''+a.id+'\'))">DP hatayein</button>':'')+(a.status==='suspended'?'<button class="btn sm" onclick="runBtn(this,()=>admAccount(\''+a.id+'\',\'approved\'))">Restore</button>':'<button class="btn sm red" onclick="runBtn(this,()=>admAccount(\''+a.id+'\',\'suspended\'))">Suspend</button>')+'</div></div>'}).join('');
+  return ms.map(a=>{const on=isOnline(a);const soldN=sellerSoldCount(a.id);const adsN=memberAdsCount(a.id);return '<div class="listrow admrow"><div class="admtop admclick" onclick="openAdmMember(\''+a.id+'\')" title="'+L('Member ki ads dekhein','See member ads','ممبر کے اشتہارات دیکھیں')+'">'+miniAv(a)+'<div style="flex:1;min-width:0"><b>'+esc(a.name)+'</b> <span class="pill">'+L('Ads dekhein ›','See ads ›','اشتہارات دیکھیں ›')+'</span>'+(isVerified(a.id)?' <span class="pill vblue">'+vIco(13)+'Verified</span>':'')+(a.trusted?' <span class="pill gold">★ Trusted</span>':'')+(a.status==='suspended'?' <span class="pill rej">Suspended</span>':'')+(a.status==='pending'?' <span class="pill pend">Pending</span>':'')+(a.status==='rejected'?' <span class="pill rej">Rejected</span>':'')+'<div class="presline"><span class="presdot '+(on?'on':'off')+'"></span>'+presenceTxt(a)+'</div><div class="meta">'+esc(a.mobile)+' · '+esc(a.area)+' · Ads: '+adsN+' · Bik gayein: '+soldN+' · Credits: '+(a.featuredCredits||0)+' · Ratings: '+sellerRatingStats(a.id).count+' (ausat '+sellerRatingStats(a.id).avg.toFixed(1)+'★) · ID: '+(a.idVerified?'✓':'nahi')+(a.verifiedOverride?' · Override: '+a.verifiedOverride:'')+((a.dupAttempts||0)>0?' · ⚠ '+a.dupAttempts+' duplicate koshishein':'')+'</div></div></div><div class="admbtns">'+admWaBtn(a)+'<button class="btn sm ghost" onclick="runBtn(this,()=>admTrusted(\''+a.id+'\'))">'+(a.trusted?'Trusted off':'Trusted on')+'</button>'+(isVerified(a.id)?'<button class="btn sm ghost" onclick="runBtn(this,()=>admVerified(\''+a.id+'\',\'off\'))">Verified hatayein</button>':'<button class="btn sm ghost" onclick="runBtn(this,()=>admVerified(\''+a.id+'\',\'on\'))">Verified dein</button>')+(a.verifiedOverride?'<button class="btn sm ghost" onclick="runBtn(this,()=>admVerified(\''+a.id+'\',null))">Auto (ID)</button>':'')+'<button class="btn sm gold" onclick="runBtn(this,()=>admCredit(\''+a.id+'\'))">+1 Credit</button><button class="btn sm ghost" onclick="openAdmPinReset(\''+a.id+'\')">PIN reset</button>'+(a.photo?'<button class="btn sm ghost" onclick="runBtn(this,()=>admClearPhoto(\'accounts\',\''+a.id+'\'))">DP hatayein</button>':'')+(a.status==='suspended'?'<button class="btn sm" onclick="runBtn(this,()=>admAccount(\''+a.id+'\',\'approved\'))">Restore</button>':'<button class="btn sm red" onclick="runBtn(this,()=>admAccount(\''+a.id+'\',\'suspended\'))">Suspend</button>')+'</div></div>'}).join('');
 }
 function admMembersHtml(){
   const ms=all('accounts').filter(a=>a.status==='approved'||a.status==='suspended');
   const onN=ms.filter(a=>isOnline(a)).length;
   const head='<div class="adm-mem-head'+(adminMembersOpen?' open':'')+'" onclick="adminMembersOpen=!adminMembersOpen;render()" role="button" aria-expanded="'+adminMembersOpen+'"><div><h3>Members ('+ms.length+')</h3>'+(adminMembersOpen?'':'<div class="adm-mem-hint">'+L('Sare members dekhne ke liye yahan tap karein','Tap here to see all members','تمام ممبرز دیکھنے کے لیے یہاں ٹیپ کریں')+'</div>')+'</div><span class="adm-mem-chev">▾</span></div>';
   if(!adminMembersOpen)return head;
-  return head+'<div class="note">🟢 Abhi online: <b>'+onN+'</b> · Kul members: <b>'+ms.length+'</b> · Kul ads: <b>'+all('listings').filter(l=>l.status!=='rejected').length+'</b> · Kul soday (bik gayein): <b>'+totalSoldCount()+'</b></div><label class="fl">Member talash karein (naam / number / ilaqa)</label><input type="text" id="adm-mem-q" value="'+esc(adminMemberQ)+'" oninput="adminMemberQ=this.value;document.getElementById(\'adm-mem-list\').innerHTML=admMembersListHtml()" placeholder="Masalan: Ali, 0300, Kundian"><div id="adm-mem-list">'+admMembersListHtml()+'</div>';
+  return head+'<div class="note">🟢 Abhi online: <b>'+onN+'</b> · Kul members: <b>'+ms.length+'</b> · Kul ads: <b>'+all('listings').filter(l=>l.status!=='rejected').length+'</b> · Kul soday (bik gayein): <b>'+totalSoldCount()+'</b></div><label class="fl">Member talash karein (naam / number / ilaqa)</label><input type="text" id="adm-mem-q" value="'+esc(adminMemberQ)+'" oninput="adminMemberQ=this.value;document.getElementById(\'adm-mem-list\').innerHTML=admMembersListHtml()" placeholder="Masalan: Ali, 03315643001, 5643001, +92 331…, Kundian"><div id="adm-mem-list">'+admMembersListHtml()+'</div>';
 }
 /* v1.8.21 — Nayi (pending) requests sab se upar alag section mein, khuli
    halat mein, taake admin ko foran nazar ayen (Shah g, 23 Dec 2026).
@@ -3676,10 +3740,10 @@ function adminHtml(){
   }
   if(adminTab==='featured'){
     const reqs=all('featureRequests').filter(r=>r.status==='pending');
-    h+='<h3 style="margin-top:10px">'+L('Numayan Darkhwastein','Featured Requests','نمایاں کی درخواستیں')+' ('+reqs.length+')</h3>'+(reqs.length?reqs.map(r=>{const l=byId('listings',r.listingId);const a=byId('accounts',r.accountId);return '<div class="listrow admrow"><div class="admtop"><div><b>'+esc(l?l.title:'')+'</b><div class="meta">'+esc(a?a.name:'')+' · '+r.days+' din · '+r.paidVia+(r.fee?' · '+fmtRs(r.fee):'')+'</div></div></div><div class="admbtns"><button class="btn sm" onclick="runBtn(this,()=>admResolveFeature(\''+r.id+'\',true))">Approve</button><button class="btn sm red" onclick="runBtn(this,()=>admResolveFeature(\''+r.id+'\',false))">Reject</button></div></div>'}).join(''):'<div class="empty">Koi darkhwast nahi.</div>');
+    h+='<h3 style="margin-top:10px">'+L('Featured Requests','Featured Requests','نمایاں کی درخواستیں')+' ('+reqs.length+')</h3>'+(reqs.length?reqs.map(r=>{const l=byId('listings',r.listingId);const a=byId('accounts',r.accountId);const title=l?l.title:(r.listingTitle||'');const seller=a?a.name:(r.sellerName||'');return '<div class="listrow admrow"><div class="admtop">'+((l&&l.photos&&l.photos.length)?'<div class="admthumb" onclick="openListing(\''+l.id+'\')"><img src="'+l.photos[0]+'" alt=""></div>':'')+'<div><b>'+esc(title)+'</b><div class="meta">'+esc(seller)+' · '+L('darkhwast','requested','درخواست')+' '+r.days+' '+L('din','days','دن')+' · '+(r.paidVia==='payment'?('💵 Easypaisa '+(r.fee?fmtRs(r.fee):'')):r.paidVia==='credit'?'★ credit':L('muft','free','مفت'))+' · '+timeAgo(r.createdAt)+'</div><div class="meta">'+L('Manzoori par khatam: ','Ends on approval: ','منظوری پر ختم: ')+new Date(now()+86400000*(r.days||7)).toLocaleDateString('en-GB')+'</div></div></div><div class="admbtns"><label class="meta">'+L('Din:','Days:','دن:')+' <select class="adm-days" id="fdays-'+r.id+'">'+[1,3,7,14,30].map(d=>'<option value="'+d+'"'+(d===r.days?' selected':'')+'>'+d+'</option>').join('')+'</select></label><button class="btn sm" onclick="runBtn(this,()=>admResolveFeature(\''+r.id+'\',true,+document.getElementById(\'fdays-'+r.id+'\').value))">'+L('Approve','Approve','منظور کریں')+'</button><button class="btn sm ghost" onclick="runBtn(this,()=>admResolveFeature(\''+r.id+'\',false))">'+L('Reject','Reject','مسترد کریں')+'</button></div></div>'}).join(''):'<div class="empty">'+L('Koi darkhwast nahi.','No requests.','کوئی درخواست نہیں۔')+'</div>');
     const act=activeFeatured();
-    h+='<h3 style="margin-top:12px">'+L('Abhi Numayan','Currently Featured','ابھی نمایاں')+' ('+act.length+'/'+S.settings.maxFeatured+')</h3>'+act.map(l=>'<div class="kv"><span>'+esc(l.title)+'</span><span>'+new Date(l.featuredUntil).toLocaleDateString('en-GB')+' <button class="btn sm ghost" onclick="runBtn(this,()=>admFeature(\''+l.id+'\',false))">Unfeature</button></span></div>').join('');
-    h+='<h3 style="margin-top:12px">'+L('Numayan Settings','Featured Settings','نمایاں ترتیبات')+'</h3><div class="note">Abhi: '+(S.settings.feeOn?('3 din Rs. '+S.settings.fee3+' · 7 din Rs. '+S.settings.fee7):'Launch muft (fee band hai)')+' · zyada se zyada '+S.settings.maxFeatured+' Numayan. Ye rates Settings tab se bhi badle ja sakte hain — tabdeeli baghair app update ke foran sab users ko nazar aati hai.</div><label class="chk"><input type="checkbox" id="fs-on" '+(S.settings.feeOn?'checked':'')+'><span>Fee ON (band = launch muft)</span></label><label class="fl">Fee 3 din (Rs.)</label><input type="number" id="fs-3" value="'+S.settings.fee3+'"><label class="fl">Fee 7 din (Rs.)</label><input type="number" id="fs-7" value="'+S.settings.fee7+'"><label class="fl">Zyada se zyada Numayan</label><input type="number" id="fs-max" value="'+S.settings.maxFeatured+'"><button class="btn" onclick="runBtn(this,()=>admFeatureSettings())">'+T('save')+'</button>';
+    h+='<h3 style="margin-top:12px">'+L('Currently Featured','Currently Featured','ابھی نمایاں')+' ('+act.length+'/'+S.settings.maxFeatured+')</h3>'+(act.length?act.map(l=>'<div class="listrow admrow"><div class="admtop"><div><b>★ '+esc(l.title)+'</b><div class="meta">'+L('Khatam: ','Ends: ','ختم: ')+new Date(l.featuredUntil).toLocaleDateString('en-GB')+' · '+featDaysTxt(l)+'</div></div></div><div class="admbtns"><button class="btn sm gold" onclick="runBtn(this,()=>admExtendFeature(\''+l.id+'\',7))">+7 '+L('din','days','دن')+'</button><button class="btn sm ghost" onclick="runBtn(this,()=>admFeature(\''+l.id+'\',false))">'+L('Remove featured','Remove featured','نمایاں ہٹائیں')+'</button></div></div>').join(''):'<div class="empty">'+L('Abhi koi Numayan ad nahi.','No featured ads right now.','ابھی کوئی نمایاں اشتہار نہیں۔')+'</div>');
+    h+='<h3 style="margin-top:12px">'+L('Featured Settings','Featured Settings','نمایاں ترتیبات')+'</h3><div class="note">'+L('Abhi: ','Now: ','ابھی: ')+(S.settings.feeOn?('3 '+L('din','days','دن')+' Rs. '+S.settings.fee3+' · 7 '+L('din','days','دن')+' Rs. '+S.settings.fee7):L('Launch muft (fee band hai)','Launch free (fee off)','لانچ مفت (فیس بند ہے)'))+' · '+L('zyada se zyada','max','زیادہ سے زیادہ')+' '+S.settings.maxFeatured+' '+L('Numayan. Fee Easypaisa 03154219476 par aati hai; screenshot WhatsApp 03442805977 par.','featured. Fee comes via Easypaisa 03154219476; screenshot on WhatsApp 03442805977.','نمایاں۔ فیس Easypaisa 03154219476 پر آتی ہے؛ اسکرین شاٹ WhatsApp 03442805977 پر۔')+'</div><label class="chk"><input type="checkbox" id="fs-on" '+(S.settings.feeOn?'checked':'')+'><span>'+L('Fee ON (band = launch muft)','Fee ON (off = launch free)','فیس آن (بند = لانچ مفت)')+'</span></label><label class="fl">'+L('Fee 3 din (Rs.)','Fee 3 days (Rs.)','فیس 3 دن (روپے)')+'</label><input type="number" id="fs-3" value="'+S.settings.fee3+'"><label class="fl">'+L('Fee 7 din (Rs.)','Fee 7 days (Rs.)','فیس 7 دن (روپے)')+'</label><input type="number" id="fs-7" value="'+S.settings.fee7+'"><label class="fl">'+L('Zyada se zyada Numayan','Max featured','زیادہ سے زیادہ نمایاں')+'</label><input type="number" id="fs-max" value="'+S.settings.maxFeatured+'"><button class="btn" onclick="runBtn(this,()=>admFeatureSettings())">'+T('save')+'</button>';
   }
   if(adminTab==='shops'){
     const pend=all('shops').filter(s=>s.status==='pending');const ok=all('shops').filter(s=>s.status==='approved');
@@ -3780,11 +3844,12 @@ async function admCredit(id){const a=byId('accounts',id);a.featuredCredits=(a.fe
 async function admPost(id,status){const l=byId('listings',id);if(!l)return;const prev=l.status;l.status=status;if(status==='live'){l.dupFlag=false;l.dupOf=null;l.renewedAt=now()}await DB.put('listings',l,true);toast('Post: '+status);if(prev!==status){try{if(status==='live')await notify(l.accountId,id,'adlive',L('Mubarak! Aap ka ishtehar live ho gaya hai: ','Congratulations! Your ad is now live: ','مبارک! آپ کا اشتہار لائیو ہو گیا ہے: ')+nTitle(l));else if(status==='rejected')await notify(l.accountId,id,'adrejected',L('Aap ka ishtehar manzoor nahi hua: ','Your ad was not approved: ','آپ کا اشتہار منظور نہیں ہوا: ')+nTitle(l))}catch(e){}}render()}
 async function admDeletePost(id){if(!confirm('Post delete kar dein?'))return;await DB.del('listings',id,true);render()}
 async function admFeature(id,on){const l=byId('listings',id);if(!l)return;const was=!!l.featured;l.featured=on;l.featuredUntil=on?now()+86400000*7:null;await DB.put('listings',l,true);if(on&&!was){try{await notify(l.accountId,id,'numayan',L('Mubarak! Aap ka ishtehar Numayan ho gaya hai: ','Congratulations! Your ad is now featured: ','مبارک! آپ کا اشتہار نمایاں ہو گیا ہے: ')+nTitle(l))}catch(e){}}render()}
-async function admResolveFeature(id,ok){
+async function admExtendFeature(id,days){const l=byId('listings',id);if(!l)return;l.featured=true;l.featuredUntil=Math.max(now(),l.featuredUntil||0)+86400000*(days||7);await DB.put('listings',l,true);toast(L('Numayan muddat barh gayi: ','Featured extended to: ','نمایاں مدت بڑھ گئی: ')+new Date(l.featuredUntil).toLocaleDateString('en-GB'));render()}
+async function admResolveFeature(id,ok,daysOverride){
   const r=byId('featureRequests',id);if(!r)return;
   if(ok){
     if(activeFeatured().length>=S.settings.maxFeatured)return toast('Numayan jagahen bhari hain.');
-    const l=byId('listings',r.listingId);if(l){l.featured=true;l.featuredUntil=now()+86400000*r.days;await DB.put('listings',l,true)}
+    const _days=Math.min(60,Math.max(1,+daysOverride||r.days||7));r.days=_days;const l=byId('listings',r.listingId);if(l){l.featured=true;l.featuredUntil=Math.max(now(),l.featuredUntil||0)+86400000*_days;await DB.put('listings',l,true)}
     r.status='approved';
   }else{
     r.status='rejected';
@@ -4194,7 +4259,7 @@ window.addEventListener('hashchange',()=>{__deepAdDone='';openDeepLinkAd()});
 /* v1.8.17 animations: screen entrance + button ripple (light JS) */
 window.cbAnimIn=function(){try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;const m=$('#main');if(!m)return;m.classList.remove('anim-in');void m.offsetWidth;m.classList.add('anim-in');setTimeout(()=>m.classList.remove('anim-in'),650)}catch(e){}};
 document.addEventListener('pointerdown',function(e){try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;const b=e.target&&e.target.closest?e.target.closest('.btn'):null;if(!b||b.disabled)return;const r=b.getBoundingClientRect();const d=Math.max(r.width,r.height);const sp=document.createElement('span');sp.className='cb-ripple';sp.style.width=sp.style.height=d+'px';sp.style.left=((e.clientX-r.left)-d/2)+'px';sp.style.top=((e.clientY-r.top)-d/2)+'px';b.appendChild(sp);setTimeout(()=>{if(sp.parentNode)sp.parentNode.removeChild(sp)},560)}catch(err){}},true);
-window.CB={go,openListing,openRules,openKarigar,openAelaanat,openDonors,openShop,openChat,startChat,unreadTotal,adminLogin,render,state:()=>S,setView:v=>{view=v;render()},revealAdmin:()=>{adminRevealed=true;go('profile')},fromCache:()=>DB.fromCache,mode:()=>DB.mode,view:()=>view,closeLightbox,openLightbox,setGal,authUser:()=>authUser?{email:authUser.email,uid:authUser.uid}:null,adminOn:()=>adminOn,meId:()=>meId,renewListing,shareListing,isExpiredAd,adDaysLeft,featDaysTxt,daysLeftTxt,myExpiredAds,renewBannerHtml,dismissRenewBanner,openMyExpired,bumpListing,doBump,myBumps,earnedBumps,spentBumps,effTs,toggleDots,dotsMenuHtml,doDeleteListing,deleteListing,dotsId:()=>openDotsId,sellerSoldCount,popSearch,dismissHint,visibleCats,requestFeature,featureSheet,visibleListing,cardHtml,parseOfferMsg,offerState,openOfferSheet,sendOffer,respondOffer,mySellerOffers,myBuyerOffers,offerable,sendThreadText,offerBadgeCount,pendingSellerOffers,quickAsk,prevPriceFor,hasPriceDrop,similarAds,makeShareCard,shareCardNow,downloadShareCard,homePrioArea,shareCardData:()=>shareCardCache,tickerText,renderTicker,tickerNote,admSaveTicker,admTickerDefault,defaultTicker:()=>DEFAULT_TICKER,triText,homeBannerHtml,maintNoteHtml,taglineText,openBannerLink,admSaveBanner,admSaveMaint,admSaveTagline,admSaveCatNames,catName,enhanceDataUrl,setEnhDefault,openPhotoPreview,setPhotoChoice,setDpChoice,setShopChoice,formPhotos:()=>formPhotos,enhDefault:()=>enhDefault,compressPhoto,isVerified,sellerRatingStats,sellerRatingsDedup,admVerified,vBadge,idVerOf,myIdVer,idVerifyHtml,openIdVerifySheet,onIdPhotoPick,compressIdPhoto,submitIdVerify,openIdPhotoView,openIdReject,admIdApprove,admIdReject,admIdDeleteImages,openDeleteIdImagesSheet,submitDeleteIdImages,openDeleteAccountSheet,submitDeleteAccount,verifyMyPin,deleteMyAccountData,stripIdImages,idImgs:()=>({front:idFrontImg,back:idBackImg}),toggleDark,applyDark,isDark:()=>darkMode,maskNum,revealNum,openDawatForm,dawatCardHtml,numRowHtml,revealedNums:()=>[...revealedNums],rateSeller,pickStars,checkUpdate,applyUpdateInfo,updateInfo:()=>updateInfo,updateCardHtml,profileUpdateHtml,dismissUpdateCard,updateDismissedToday,versionCode:()=>CURRENT_VERSION_CODE,versionName:()=>CURRENT_VERSION_NAME,alertsHtml,myNotices,unseenNotices,noticeIcon,checkNewNotices,noticeClick,markSeen,adminNotices,unseenAdminNotices,totalUnseen,adminNoticeClick,markAdminSeen,notify,doSignup,submitListing,regKarigar,submitShop,reportListing,admAccount,admPost,admShop,admKarigar,admResolveFeature,admFeature,rateKarigar,__ntReset:function(back){__ntStart=Date.now()-(back||0);__ntShown.clear();__ntAdmStart=Date.now()-(back||0);__ntShownAdm.clear()},__setAdmin:function(on){adminOn=!!on;if(adminOn)attachAdminNoticeListener();render()},__setIdImgs:function(f,b){idFrontImg=f;idBackImg=b},setMe,setLang:function(l){lang=l;localStorage.setItem('cb-lang',l);applyLangDir();render()},lang:()=>lang,adminTab:()=>adminTab,noticeBgCardHtml,noticeBgToggle,noticeBgAsk,pushNoticeAuth,closeSheet,inviteFriends,inviteText,shareEverywhere,shareDawat,dawatShareText,shareTxt,openDeepLinkAd,heartbeat,isOnline,presenceTxt,cbAnimIn:window.cbAnimIn,toggleFollow,isFollowing,followerCount,myFollows,openSellerAds,checkFollowAds,followRowHtml,markSold,markAvailable,admMembersListHtml,admMembersHtml,admPendingHtml,openAdmMember,adminMembersOpen:()=>adminMembersOpen,setAdminMemberQ:function(q){adminMemberQ=q},adminMemberQ:()=>adminMemberQ,memberAdsCount,totalSoldCount};
+window.CB={go,openListing,openRules,openKarigar,openAelaanat,openDonors,openShop,openChat,startChat,unreadTotal,adminLogin,render,state:()=>S,setView:v=>{view=v;render()},revealAdmin:()=>{adminRevealed=true;go('profile')},fromCache:()=>DB.fromCache,mode:()=>DB.mode,view:()=>view,closeLightbox,openLightbox,setGal,authUser:()=>authUser?{email:authUser.email,uid:authUser.uid}:null,adminOn:()=>adminOn,meId:()=>meId,renewListing,shareListing,isExpiredAd,adDaysLeft,featDaysTxt,daysLeftTxt,myExpiredAds,renewBannerHtml,dismissRenewBanner,openMyExpired,bumpListing,doBump,myBumps,earnedBumps,spentBumps,effTs,toggleDots,dotsMenuHtml,doDeleteListing,deleteListing,dotsId:()=>openDotsId,sellerSoldCount,popSearch,dismissHint,visibleCats,requestFeature,featureSheet,visibleListing,cardHtml,parseOfferMsg,offerState,openOfferSheet,sendOffer,respondOffer,mySellerOffers,myBuyerOffers,offerable,sendThreadText,offerBadgeCount,pendingSellerOffers,quickAsk,prevPriceFor,hasPriceDrop,similarAds,makeShareCard,shareCardNow,downloadShareCard,homePrioArea,shareCardData:()=>shareCardCache,tickerText,renderTicker,tickerNote,admSaveTicker,admTickerDefault,defaultTicker:()=>DEFAULT_TICKER,triText,homeBannerHtml,maintNoteHtml,taglineText,openBannerLink,admSaveBanner,admSaveMaint,admSaveTagline,admSaveCatNames,catName,enhanceDataUrl,setEnhDefault,openPhotoPreview,setPhotoChoice,setDpChoice,setShopChoice,formPhotos:()=>formPhotos,enhDefault:()=>enhDefault,compressPhoto,isVerified,sellerRatingStats,sellerRatingsDedup,admVerified,vBadge,idVerOf,myIdVer,idVerifyHtml,openIdVerifySheet,onIdPhotoPick,compressIdPhoto,submitIdVerify,openIdPhotoView,openIdReject,admIdApprove,admIdReject,admIdDeleteImages,openDeleteIdImagesSheet,submitDeleteIdImages,openDeleteAccountSheet,submitDeleteAccount,verifyMyPin,deleteMyAccountData,stripIdImages,idImgs:()=>({front:idFrontImg,back:idBackImg}),toggleDark,applyDark,isDark:()=>darkMode,maskNum,revealNum,openDawatForm,dawatCardHtml,numRowHtml,revealedNums:()=>[...revealedNums],rateSeller,pickStars,checkUpdate,applyUpdateInfo,updateInfo:()=>updateInfo,updateCardHtml,profileUpdateHtml,dismissUpdateCard,updateDismissedToday,versionCode:()=>CURRENT_VERSION_CODE,versionName:()=>CURRENT_VERSION_NAME,alertsHtml,myNotices,unseenNotices,noticeIcon,checkNewNotices,noticeClick,markSeen,adminNotices,unseenAdminNotices,totalUnseen,adminNoticeClick,markAdminSeen,notify,doSignup,submitListing,regKarigar,submitShop,reportListing,admAccount,admPost,admShop,admKarigar,admResolveFeature,admFeature,admExtendFeature,featWaLink,copyPayNum,rateKarigar,__ntReset:function(back){__ntStart=Date.now()-(back||0);__ntShown.clear();__ntAdmStart=Date.now()-(back||0);__ntShownAdm.clear()},__setAdmin:function(on){adminOn=!!on;if(adminOn)attachAdminNoticeListener();render()},__setIdImgs:function(f,b){idFrontImg=f;idBackImg=b},setMe,setLang:function(l){lang=l;localStorage.setItem('cb-lang',l);applyLangDir();render()},lang:()=>lang,adminTab:()=>adminTab,noticeBgCardHtml,noticeBgToggle,noticeBgAsk,pushNoticeAuth,closeSheet,inviteFriends,inviteText,shareEverywhere,shareDawat,dawatShareText,shareTxt,openDeepLinkAd,heartbeat,isOnline,presenceTxt,cbAnimIn:window.cbAnimIn,toggleFollow,isFollowing,followerCount,myFollows,openSellerAds,checkFollowAds,followRowHtml,markSold,markAvailable,admMembersListHtml,admMembersHtml,admPendingHtml,openAdmMember,normMobilePk,memberMatchesQ,accountByMobileAny,forgotPinMsg,openForgotPin,adminMembersOpen:()=>adminMembersOpen,setAdminMemberQ:function(q){adminMemberQ=q},adminMemberQ:()=>adminMemberQ,memberAdsCount,totalSoldCount};
 })();
 
 /* Back par exit card — 20 Dec 2026 */
@@ -4240,47 +4305,5 @@ try{
  });
 }catch(e){}
 </script>
-<script>(function(){var t=Date.now();function hide(){var o=document.getElementById('shahLoadOverlay');if(!o)return;var wait=Math.max(0,1100-(Date.now()-t));setTimeout(function(){o.classList.add('hide');setTimeout(function(){o.remove()},450)},wait)}if(document.readyState==='complete')hide();else window.addEventListener('load',hide);setTimeout(hide,4500)})();</script><style>
-#pwaInstall{position:fixed;left:12px;right:12px;bottom:calc(82px + env(safe-area-inset-bottom));z-index:9999;max-width:456px;margin:0 auto;background:#fff;border:2px solid #d4af37;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.28);padding:12px;display:none;align-items:center;gap:11px;font-family:system-ui,sans-serif}
-#pwaInstall.on{display:flex}
-#pwaInstall img{width:48px;height:48px;border-radius:12px;flex:none}
-#pwaInstall .tx{flex:1;min-width:0}
-#pwaInstall b{display:block;color:#1E3A8A;font-size:15px}
-#pwaInstall span{display:block;color:#5B6B82;font-size:12.5px;line-height:1.35}
-#pwaInstall button{border:none;cursor:pointer;font-weight:800}
-#pwaInstallBtn{background:#1D4ED8;color:#fff;border-radius:11px;padding:11px 15px;font-size:14px}
-#pwaInstallX{background:transparent;color:#5B6B82;font-size:19px;padding:6px}
-</style>
-<div id="pwaInstall" role="dialog" aria-label="Install Chashma Bazaar">
- <img src="chashma-icon-192.png" alt="">
- <div class="tx"><b>Chashma Bazaar install karein</b><span>Phone ki home screen par app lag jayegi — bilkul free</span></div>
- <button id="pwaInstallBtn">Install</button>
- <button id="pwaInstallX" aria-label="Band karein">×</button>
-</div>
-<script>
-(function(){
- var deferred=null, box=document.getElementById('pwaInstall');
- var standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
- var dismissed=0; try{dismissed=+localStorage.getItem('pwaInstallDismissed')||0}catch(e){}
- var fresh=Date.now()-dismissed>7*24*3600*1000;
- var preview=/[?&]pwa-preview=1/.test(location.search);
- function show(){if(!standalone&&(fresh||preview))box.classList.add('on')}
- window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;show()});
- var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&/safari/i.test(navigator.userAgent);
- if(ios&&!standalone){document.querySelector('#pwaInstall span').textContent='Share button dabayein, phir "Add to Home Screen" chunein';document.getElementById('pwaInstallBtn').textContent='Theek hai';setTimeout(show,2500)}
- if(preview)setTimeout(show,600);
- document.getElementById('pwaInstallBtn').addEventListener('click',function(){
-   if(deferred){deferred.prompt();deferred.userChoice.then(function(){deferred=null;box.classList.remove('on')})}
-   else box.classList.remove('on');
- });
- document.getElementById('pwaInstallX').addEventListener('click',function(){
-   box.classList.remove('on');try{localStorage.setItem('pwaInstallDismissed',Date.now())}catch(e){}
- });
- window.addEventListener('appinstalled',function(){box.classList.remove('on')});
- if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
-   window.addEventListener('load',function(){navigator.serviceWorker.register('chashma-bazaar-sw.js',{scope:'chashma-bazaar-app.html'}).catch(function(){})});
- }
-})();
-</script>
-</body>
+<script>(function(){var t=Date.now();function hide(){var o=document.getElementById('shahLoadOverlay');if(!o)return;var wait=Math.max(0,1100-(Date.now()-t));setTimeout(function(){o.classList.add('hide');setTimeout(function(){o.remove()},450)},wait)}if(document.readyState==='complete')hide();else window.addEventListener('load',hide);setTimeout(hide,4500)})();</script></body>
 </html>
